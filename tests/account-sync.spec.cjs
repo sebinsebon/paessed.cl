@@ -4,7 +4,7 @@ const JSZip = require("jszip");
 const { enableLocalApp } = require("./local-app-fixture.cjs");
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
-test.beforeEach(async ({ page, baseURL }) => { await enableLocalApp(page, baseURL); });
+test.beforeEach(async ({ page, baseURL }) => { await enableLocalApp(page, baseURL, { accountIds: [A, B] }); });
 async function readAccount(page, user, store) {
   return page.evaluate(({ user, store }) => new Promise((resolve, reject) => {
     const request = indexedDB.open(user ? `paessed-account-${user}-v3` : "paessed-learning", 1);

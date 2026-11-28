@@ -168,7 +168,10 @@ test("Actualizar la cuenta conserva el contenido y cambiarla vuelve a cargar el 
     waitForSync.release();
     await expect(status).toHaveCount(0);
     owner = accountB;
-    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event("blur"));
+      window.dispatchEvent(new Event("focus"));
+    });
     await expect(page.getByRole("heading", { name: /¡Hola, Cuenta Dos!/ })).toBeVisible();
     await expect(headingA).toHaveCount(0);
   } finally {

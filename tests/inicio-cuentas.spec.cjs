@@ -228,6 +228,7 @@ test("a new account explores Inicio without interruption, then resumes at the ne
   await expect(page).toHaveURL(/\/diagnostico$/);
   await expect(page.getByRole("heading", { name: "Diagnóstico M1", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Empezar diagnóstico", exact: true }).click();
+  await page.getByRole("dialog", { name: "Recorrido del visor de preguntas" }).getByRole("button", { name: "Omitir" }).click();
   await page.getByRole("radio").first().click();
   await page.getByRole("button", { name: "Confirmar y continuar", exact: true }).click();
   await expect(page.getByText(/Diagnóstico · 2 de 16/).first()).toBeVisible();

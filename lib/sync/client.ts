@@ -27,8 +27,8 @@ let syncIdentityWatchers = 0;
 let identityRequest: { controller: AbortController; revision: string | null; promise: Promise<VerifiedIdentity | undefined> } | undefined;
 let bootstrap: { epoch: number; promise: Promise<void> } | undefined;
 // A tab hidden long enough to verify its owner need not verify twice on return.
-let backgroundCheck: { epoch: number; owner: string | null; revision: string | null } | undefined;
-let lastBackgroundResumeAt = 0;
+let backgroundCheck: VerifiedIdentity | undefined;
+let checkedOnReturn = false;
 const identityListeners = new Set<() => void>();
 let importController: AbortController | undefined;
 let activeRequest: AbortController | undefined;
@@ -132,13 +132,16 @@ async function readIdentity(signal: AbortSignal, revision: string | null): Promi
   }
 }
 
-function verifyIdentity(revalidate = false): Promise<VerifiedIdentity | undefined> {
+function verifyIdentity(revalidate = false, background = false): Promise<VerifiedIdentity | undefined> {
   const revision = browserSessionRevision();
-  if (identityRequest && identityRequest.revision === revision) return identityRequest.promise;
-  if (identityRequest || identity.status === "verified" && verifiedRevision !== revision) invalidateIdentity("checking");
-  if (!revalidate && identity.status === "verified" && getVerifiedAccount() &&
-      (Date.now() < verifiedUntil || !navigator.onLine)) return Promise.resolve(identity);
-  if (identity.status !== "checking") publishIdentity({ status: "checking", epoch: identity.epoch });
+  if (identityRequest && identityRequest.revision !== revision ||
+      identity.status === "verified" && verifiedRevision !== revision) invalidateIdentity("checking");
+  const current = identity;
+  const fresh = current.status === "verified" && current.owner === getSyncOwner() && Date.now() < verifiedUntil;
+  if (!revalidate && fresh) return identityRequest?.promise ?? Promise.resolve(current);
+  // Expiry and reconnect can make an already pending background check blocking.
+  if (!(background && fresh) && identity.status !== "checking") publishIdentity({ status: "checking", epoch: identity.epoch });
+  if (identityRequest) return identityRequest.promise;
   const controller = new AbortController();
   const promise = readIdentity(controller.signal, revision).finally(() => {
     if (identityRequest?.controller === controller) identityRequest = undefined;
@@ -179,42 +182,50 @@ function scheduleIdentityExpiry() {
   }
 }
 function resumeIdentity(event?: Event) {
-  if (recheckBrowserSession() || document.visibilityState !== "visible" || !navigator.onLine || identityRequest) return;
+  if (recheckBrowserSession()) return;
   const returning = event?.type === "focus" || event?.type === "visibilitychange";
-  if (returning && Date.now() - lastBackgroundResumeAt < 750) return;
-  const previous = backgroundCheck;
+  if (returning && document.visibilityState !== "visible") return;
+  const now = Date.now();
+  if (!navigator.onLine) {
+    if (identity.status === "verified" && now >= verifiedUntil) publishIdentity({ status: "checking", epoch: identity.epoch });
+    return;
+  }
+  const routine = returning && identity.status === "verified" && now < verifiedUntil;
+  if (returning) {
+    // Visibility and focus can arrive in either order for the same return.
+    if (routine && checkedOnReturn) return;
+    checkedOnReturn = true;
+  }
+  const checkedWhileHidden = backgroundCheck === identity;
   backgroundCheck = undefined;
-  if (returning && previous && identity.status === "verified" &&
-      previous.epoch === identity.epoch && previous.owner === identity.owner &&
-      previous.revision === browserSessionRevision() && matchesBrowserSession() &&
-      Date.now() < verifiedUntil) {
-    // The same owner was checked after the tab became hidden. Reuse that
-    // verification instead of hiding the question for a duplicate GET.
-    lastBackgroundResumeAt = Date.now();
+  if (routine && checkedWhileHidden) {
     if (syncIdentityWatchers && authenticated) void synchronize();
     return;
   }
-  refreshIdentity();
+  if (!routine || !identityRequest) refreshIdentity(routine);
+}
+function lostFocus() {
+  checkedOnReturn = false;
 }
 function visibilityChanged(event: Event) {
   if (document.visibilityState !== "hidden") { resumeIdentity(event); return; }
+  lostFocus();
   backgroundCheck = undefined;
-  if (!navigator.onLine || identity.status !== "verified" || !matchesBrowserSession()) return;
-  const { epoch, owner } = identity, revision = browserSessionRevision();
-  // Verify while hidden; a changed/revoked identity still invalidates the
-  // workspace, but a successful same-owner check finishes before returning.
-  void verifyIdentity(true).then(verified => {
-    if (verified && identity === verified && verified.epoch === epoch &&
-        verified.owner === owner && revision === browserSessionRevision() &&
-        matchesBrowserSession() && document.visibilityState === "hidden") {
-      backgroundCheck = { epoch, owner, revision };
-    }
-  });
+  if (recheckBrowserSession() || !navigator.onLine || identity.status !== "verified" || identityRequest) return;
+  refreshIdentity(true);
 }
-function refreshIdentity() {
+function refreshIdentity(background = false) {
   const previousEpoch = identity.epoch;
-  void verifyIdentity(true).then(verified => {
-    if (!verified || identity !== verified || !syncIdentityWatchers || !authenticated || !matchesBrowserSession()) return;
+  const pending = identityRequest;
+  const verification = verifyIdentity(true, background);
+  if (pending?.promise === verification) return;
+  void verification.then(verified => {
+    if (!verified || identity !== verified || !matchesBrowserSession()) return;
+    if (background && document.visibilityState === "hidden") {
+      backgroundCheck = verified;
+      if (verified.epoch === previousEpoch) return;
+    }
+    if (!syncIdentityWatchers || !authenticated) return;
     if (verified.epoch === previousEpoch && bootstrap?.epoch === verified.epoch) return synchronize();
     return ensureSyncBootstrap(verified);
   });
@@ -270,6 +281,7 @@ export function watchSyncIdentity(synchronizeOnRefresh = true) {
   if (++identityWatchers === 1) {
     window.addEventListener("online", resumeIdentity);
     window.addEventListener("focus", resumeIdentity);
+    window.addEventListener("blur", lostFocus);
     window.addEventListener("pagehide", pageHidden);
     window.addEventListener("pageshow", pageRestored);
     document.addEventListener("visibilitychange", visibilityChanged);
@@ -283,8 +295,10 @@ export function watchSyncIdentity(synchronizeOnRefresh = true) {
     if (synchronizeOnRefresh) --syncIdentityWatchers;
     if (--identityWatchers !== 0) return;
     clearTimeout(identityExpiry);
+    lostFocus();
     window.removeEventListener("online", resumeIdentity);
     window.removeEventListener("focus", resumeIdentity);
+    window.removeEventListener("blur", lostFocus);
     window.removeEventListener("pagehide", pageHidden);
     window.removeEventListener("pageshow", pageRestored);
     document.removeEventListener("visibilitychange", visibilityChanged);

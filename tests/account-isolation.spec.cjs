@@ -16,7 +16,7 @@ function hold() {
 }
 
 async function openAccounts(page, baseURL) {
-  await enableLocalApp(page, baseURL);
+  await enableLocalApp(page, baseURL, { accountIds: [accountA, accountB] });
   const other = await page.context().newPage();
   await other.goto(baseURL + "/login");
   await page.bringToFront();
@@ -307,17 +307,22 @@ test("un cambio rápido A → B → A ignora B aunque su respuesta llegue al fin
   }
 });
 
-test("al volver a la pestaña se oculta la vista anterior aunque aún no haya aviso de cambio", async ({ page, baseURL }) => {
+test("al volver se conserva la vista hasta recibir un aviso de cambio de cuenta", async ({ page, baseURL }) => {
   const session = await openAccounts(page, baseURL);
   await page.goto("/app/inicio");
   await expect(greeting(page)).toContainText("Cuenta A");
   await seedProgress(page);
   await page.reload();
   await expect(history(page)).toContainText(exam.title);
-  const next = hold();
+  const routine = hold(), next = hold();
   try {
-    session.set(accountB, next);
+    session.set(accountA, routine);
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => routine.requests).toBe(1);
+    await expect(greeting(page)).toContainText("Cuenta A");
+    await expect(page.getByText(exam.title, { exact: true })).toBeVisible();
+
+    await session.select(accountB, next);
     await expect.poll(() => next.requests).toBeGreaterThan(0);
     await expect(page.getByRole("heading", { name: "¡Hola!", exact: true })).toBeVisible();
     await expect(page.getByText(exam.title, { exact: true })).toBeHidden();
@@ -326,66 +331,91 @@ test("al volver a la pestaña se oculta la vista anterior aunque aún no haya av
     next.release();
     await expect(greeting(page)).toContainText("Cuenta B");
     await expect(page.getByText(exam.title, { exact: true })).toHaveCount(0);
-  } finally { next.release(); }
+  } finally { routine.release(); next.release(); }
 });
 
-test("Playground conserva la pregunta al regresar tras verificar la misma cuenta en segundo plano", async ({ page, baseURL }) => {
-  await enableLocalApp(page, baseURL);
-  let sessionGets = 0;
-  await page.route("**/api/auth/session", route => {
-    sessionGets++;
-    return route.fulfill({ json: {
-      configured: true, user: { id: accountA, providers: ["email"] },
-      profile: { displayName: "Cuenta A" },
-    } });
-  });
-  await page.route("**/api/sync?**", route => route.fulfill({ json: emptySync }));
-  await page.goto("/app/playground");
-  await page.getByRole("button", { name: "Comenzar práctica" }).click();
-  const sheet = page.getByRole("main", { name: "Pregunta de aprendizaje" });
-  await expect(sheet).toBeVisible();
-  const answer = page.getByRole("radio").first();
-  await expect(answer).toBeVisible();
-  await answer.check();
-  await expect(answer).toBeChecked();
-  expect(sessionGets).toBe(1);
-
-  // Simulate the browser hiding the document, then allow the verification to
-  // complete while hidden, before bringing the document back to the foreground.
-  await page.evaluate(() => {
-    Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+async function setTabVisible(page, visible) {
+  await page.evaluate(visible => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: visible ? "visible" : "hidden" });
     document.dispatchEvent(new Event("visibilitychange"));
-  });
-  await expect.poll(() => sessionGets).toBe(2);
-  await expect(sheet).toBeVisible();
+    window.dispatchEvent(new Event(visible ? "focus" : "blur"));
+  }, visible);
+}
 
-  await page.evaluate(() => {
-    window.playgroundReturnFlashed = false;
-    const visible = element => !!element && element.getClientRects().length > 0 &&
-      getComputedStyle(element).visibility === "visible";
-    window.playgroundReturnObserver = new MutationObserver(() => {
-      if (!visible(document.querySelector('main[aria-label="Pregunta de aprendizaje"]')) ||
-          [...document.querySelectorAll("[data-loading-placeholder]")].some(visible)) {
-        window.playgroundReturnFlashed = true;
+for (const returnWhilePending of [false, true]) {
+  test(`Playground conserva la pregunta al regresar con la consulta ${returnWhilePending ? "pendiente" : "completada"}`, async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: 390, height: 540 });
+    await enableLocalApp(page, baseURL, { accountIds: [accountA] });
+    let sessionGets = 0;
+    const next = hold();
+    await page.route("**/api/auth/session", async route => {
+      if (++sessionGets > 1) await next.pending;
+      return route.fulfill({ json: {
+        configured: true, user: { id: accountA, providers: ["email"] },
+        profile: { displayName: "Cuenta A" },
+      } });
+    });
+    await page.route("**/api/sync?**", route => route.fulfill({ json: emptySync }));
+    await page.goto("/app/playground");
+    await page.getByRole("button", { name: "Comenzar práctica" }).click();
+    const sheet = page.getByRole("main", { name: "Pregunta de aprendizaje" });
+    await expect(sheet).toBeVisible();
+    const answer = page.getByRole("radio").first();
+    await expect(answer).toBeVisible();
+    await answer.check();
+    await expect(answer).toBeChecked();
+    const scroller = page.getByTestId("learning-question-scroll");
+    const scrollTop = await scroller.evaluate(element => {
+      element.scrollTop = element.scrollHeight;
+      return element.scrollTop;
+    });
+    expect(scrollTop).toBeGreaterThan(0);
+    expect(sessionGets).toBe(1);
+
+    await page.evaluate(() => {
+      window.playgroundReturnFlashed = false;
+      const visible = element => !!element && element.getClientRects().length > 0 &&
+        getComputedStyle(element).visibility === "visible";
+      window.playgroundReturnObserver = new MutationObserver(() => {
+        if (!visible(document.querySelector('main[aria-label="Pregunta de aprendizaje"]')) ||
+            [...document.querySelectorAll("[data-loading-placeholder]")].some(visible)) {
+          window.playgroundReturnFlashed = true;
+        }
+      });
+      window.playgroundReturnObserver.observe(document.body, {
+        subtree: true, childList: true, attributes: true, characterData: true,
+      });
+    });
+    try {
+      await setTabVisible(page, false);
+      await expect.poll(() => sessionGets).toBe(2);
+      const response = page.waitForResponse("**/api/auth/session");
+      if (returnWhilePending) {
+        await setTabVisible(page, true);
+        for (let i = 0; i < 3; i++) {
+          await setTabVisible(page, false);
+          await setTabVisible(page, true);
+        }
+        await expect(answer).toBeChecked();
       }
+      await page.waitForTimeout(2000);
+      next.release();
+      await (await response).finished();
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      if (!returnWhilePending) await setTabVisible(page, true);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    } finally { next.release(); }
+    const flashed = await page.evaluate(() => {
+      window.playgroundReturnObserver.disconnect();
+      return window.playgroundReturnFlashed;
     });
-    window.playgroundReturnObserver.observe(document.body, {
-      subtree: true, childList: true, attributes: true, characterData: true,
-    });
-    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
-    document.dispatchEvent(new Event("visibilitychange"));
-    window.dispatchEvent(new Event("focus"));
+    expect(flashed).toBe(false);
+    expect(sessionGets).toBe(2);
+    await expect(sheet).toBeVisible();
+    await expect(answer).toBeChecked();
+    expect(await scroller.evaluate(element => element.scrollTop)).toBe(scrollTop);
   });
-  await page.waitForTimeout(250);
-  const flashed = await page.evaluate(() => {
-    window.playgroundReturnObserver.disconnect();
-    return window.playgroundReturnFlashed;
-  });
-  expect(flashed).toBe(false);
-  expect(sessionGets).toBe(2);
-  await expect(sheet).toBeVisible();
-  await expect(answer).toBeChecked();
-});
+}
 
 test("cambiar de cuenta con Playground en segundo plano sigue invalidando la hoja anterior", async ({ page, baseURL }) => {
   const session = await openAccounts(page, baseURL);
@@ -401,7 +431,7 @@ test("cambiar de cuenta con Playground en segundo plano sigue invalidando la hoj
       document.dispatchEvent(new Event("visibilitychange"));
     });
     await expect.poll(() => next.requests).toBeGreaterThan(0);
-    await expect(sheet).toBeHidden();
+    await expect(sheet).toBeVisible();
     session.set(accountB);
     next.release();
     await expect.poll(() => next.finished).toBeGreaterThan(0);
@@ -431,6 +461,33 @@ test("una sesión en memoria se vuelve a verificar al vencer su vigencia", async
   await expect(greeting(page)).toHaveText("¡Hola!");
   await expect(history(page)).not.toContainText(exam.title);
 });
+
+for (const expiresFirst of [false, true]) {
+  test(`una revocación sin aviso oculta la cuenta ${expiresFirst ? "al caducar la verificación" : "al responder el servidor"}`, async ({ page, baseURL }) => {
+    await page.clock.install();
+    const session = await openAccounts(page, baseURL);
+    await page.goto("/app/inicio");
+    await expect(greeting(page)).toContainText("Cuenta A");
+    if (expiresFirst) await page.clock.fastForward(5 * 60_000 - 1000);
+    const next = hold();
+    try {
+      session.set(accountA, next, 401);
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await expect.poll(() => next.requests).toBe(1);
+      await expect(greeting(page)).toContainText("Cuenta A");
+      if (expiresFirst) {
+        await page.clock.fastForward(1000);
+        await expect(page.getByRole("heading", { name: "¡Hola!", exact: true })).toBeVisible();
+        await expect(page.getByRole("heading", { name: /Cuenta A/ })).toHaveCount(0);
+        expect(next.finished).toBe(0);
+        expect(next.requests).toBe(1);
+      }
+      next.release();
+      await expect(page.getByRole("alert").filter({ hasText: "Tu sesión venció" })).toBeVisible();
+      await expect(greeting(page)).toHaveText("¡Hola!");
+    } finally { next.release(); }
+  });
+}
 
 test("un 401 de sincronización descarta el perfil vigente sin esperar a su caducidad", async ({ page, baseURL }) => {
   await page.clock.install();

@@ -18,10 +18,16 @@ for (const width of [390, 1440]) {
   test("volver a los cinco modos visitados no repite el skeleton a " + width + " px", async ({ page, baseURL }) => {
     await page.setViewportSize({ width, height: 900 });
     await enableLocalApp(page, baseURL);
-    await page.route("**/api/auth/session", route => route.fulfill({ json: {
-      configured: true, user: { id: accountId, providers: ["email"] },
-      profile: { displayName: "Cuenta Uno", timezone: "America/Santiago" },
-    } }));
+    let sessionGets = 0;
+    let releaseSession;
+    const pendingSession = new Promise(resolve => { releaseSession = resolve; });
+    await page.route("**/api/auth/session", async route => {
+      if (++sessionGets > 1) await pendingSession;
+      return route.fulfill({ json: {
+        configured: true, user: { id: accountId, providers: ["email"] },
+        profile: { displayName: "Cuenta Uno", timezone: "America/Santiago" },
+      } });
+    });
     await page.route("**/api/sync?**", route => route.fulfill({ json: emptySync }));
     // An intentionally slow RSC round trip must not force a skeleton on revisit.
     await page.route(url => new URL(url).searchParams.has("_rsc"), async route => {
@@ -44,20 +50,37 @@ for (const width of [390, 1440]) {
 
     await page.evaluate(() => {
       window.modeWarmSkeletonFrames = 0;
+      window.modeWarmBlankFrames = 0;
+      const visible = element => element.getClientRects().length > 0 && getComputedStyle(element).visibility === "visible";
       const scan = () => {
-        if ([...document.querySelectorAll("main [data-loading-placeholder]")].some(element =>
-          element.getClientRects().length > 0 && getComputedStyle(element).visibility === "visible"
-        )) window.modeWarmSkeletonFrames++;
+        if ([...document.querySelectorAll("main [data-loading-placeholder]")].some(visible)) window.modeWarmSkeletonFrames++;
+        if (![...document.querySelectorAll("main > *")].some(visible)) window.modeWarmBlankFrames++;
         window.modeWarmSkeletonObserver = requestAnimationFrame(scan);
       };
       window.modeWarmSkeletonObserver = requestAnimationFrame(scan);
     });
     try {
-      for (const [mode, heading] of modes) {
-        await clickMode(mode, heading);
-      }
-      expect(await page.evaluate(() => window.modeWarmSkeletonFrames)).toBe(0);
+      expect(sessionGets).toBe(1);
+      // A window can lose focus without changing document visibility (Alt+Tab).
+      await page.evaluate(() => {
+        window.dispatchEvent(new Event("blur"));
+        window.dispatchEvent(new Event("focus"));
+      });
+      await expect.poll(() => sessionGets).toBe(2);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      expect(await page.evaluate(() => [window.modeWarmSkeletonFrames, window.modeWarmBlankFrames])).toEqual([0, 0]);
+
+      for (const [mode, heading] of modes) await clickMode(mode, heading);
+      expect(sessionGets).toBe(2);
+      await page.waitForTimeout(2000);
+      const response = page.waitForResponse("**/api/auth/session");
+      releaseSession();
+      await response;
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      expect(await page.evaluate(() => [window.modeWarmSkeletonFrames, window.modeWarmBlankFrames])).toEqual([0, 0]);
+      expect(sessionGets).toBe(2);
     } finally {
+      releaseSession();
       await page.evaluate(() => cancelAnimationFrame(window.modeWarmSkeletonObserver));
     }
   });
