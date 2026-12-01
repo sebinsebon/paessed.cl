@@ -24,6 +24,7 @@ import { useEffect,useMemo,useRef,useState,type CSSProperties } from "react";
 
 const PROGRESS_PREFIX = IMPORTED_EXAM_PROGRESS_PREFIX;
 type SavedImportedProgress = {
+  pendingRestore?: string;
   sessionId: string;
   completedAt?: string;
   submittedAnswers?: Record<string, string>;
@@ -66,6 +67,7 @@ function readSavedProgress(id: string, questionCount: number): SavedImportedProg
     const submittedAnswers = completedAt && isRecord(candidate.submittedAnswers)
       ? Object.fromEntries(Object.entries(candidate.submittedAnswers).filter(([key, answer]) => /^\d+$/.test(key) && Number(key) < questionCount && typeof answer === "string")) as Record<string, string> : undefined;
     return { index, answers: submittedAnswers ?? answers, bookmarks, strokes, sessionId, completedAt, submittedAnswers,
+      pendingRestore: typeof candidate.pendingRestore === "string" ? candidate.pendingRestore : undefined,
       evidenceDelivered: candidate.evidenceDelivered === true,
       assisted: validIndices(candidate.assisted),
       legacyExposed: validSessionId ? validIndices(candidate.legacyExposed) : Array.from({ length: questionCount }, (_, i) => i) };
@@ -80,6 +82,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
   const [sourceHash, setSourceHash] = useState("");
   const [sourceRevision, setSourceRevision] = useState("");
   const lastProjection = useRef("");
+  const pendingRestore = useRef<string | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const deliveryInFlight = useRef(false);
@@ -136,7 +139,9 @@ export function ImportedExamViewer({ id }: { id: string }) {
           setSourceHash(hash);
           setSourceRevision(revision);
           const previous = readSavedProgress(id, count);
-          if (synced) {
+          pendingRestore.current = previous.pendingRestore;
+          lastProjection.current = "";
+          if (synced && !previous.pendingRestore) {
             previous.sessionId = synced.id;
             previous.index = Math.min(synced.index, count - 1);
             previous.answers = Object.fromEntries(references.flatMap((key, i) => synced.answers[key] ? [[String(i), synced.answers[key]]] : []));
@@ -176,14 +181,14 @@ export function ImportedExamViewer({ id }: { id: string }) {
       if (saved?.completedAt && !completedAt) {
         setCompletedAt(saved.completedAt); setSubmittedAnswers(saved.submittedAnswers ?? saved.answers); setAnswers(saved.submittedAnswers ?? saved.answers); setEvidenceDelivered(!!saved.evidenceDelivered); return;
       }
-      const next: SavedImportedProgress = { index: active, answers, bookmarks, strokes, sessionId, completedAt, submittedAnswers, evidenceDelivered, assisted, legacyExposed };
+      const next: SavedImportedProgress = { index: active, answers, bookmarks, strokes, sessionId, completedAt, submittedAnswers, evidenceDelivered, assisted, legacyExposed, pendingRestore: pendingRestore.current };
       localStorage.setItem(scopedStorageKey(PROGRESS_PREFIX + id), JSON.stringify(next));
       setProgressError("");
     } catch {
       // Large drawings may exceed localStorage quota. Preserve answers when possible.
       try {
         localStorage.setItem(scopedStorageKey(PROGRESS_PREFIX + id),
-          JSON.stringify({ index: active, answers, bookmarks, strokes: {}, sessionId, completedAt, submittedAnswers, evidenceDelivered, assisted, legacyExposed }));
+          JSON.stringify({ index: active, answers, bookmarks, strokes: {}, sessionId, completedAt, submittedAnswers, evidenceDelivered, assisted, legacyExposed, pendingRestore: pendingRestore.current }));
       } catch {
         setProgressError("No se pudo guardar tu progreso. Libera espacio o habilita el almacenamiento antes de entregar.");
       }
@@ -203,9 +208,21 @@ export function ImportedExamViewer({ id }: { id: string }) {
       assisted: assisted.map(i => refs[i]).filter(Boolean), ...(completedAt ? { completedAt } : {}), evidenceDelivered, sourceRevision };
     const signature = JSON.stringify(session);
     if (signature === lastProjection.current) return;
-    void savePracticeSession("exam", `sha256:${sourceHash}`, session).then(() => { lastProjection.current = signature; })
+    const restore = pendingRestore.current;
+    const key = scopedStorageKey(PROGRESS_PREFIX + id);
+    void savePracticeSession("exam", `sha256:${sourceHash}`, session).then(() => {
+      if (restore && pendingRestore.current === restore) {
+        const stored = JSON.parse(localStorage.getItem(key) ?? "null") as SavedImportedProgress | null;
+        if (stored?.pendingRestore === restore) {
+          delete stored.pendingRestore;
+          localStorage.setItem(key, JSON.stringify(stored));
+        }
+        pendingRestore.current = undefined;
+      }
+      lastProjection.current = signature;
+    })
       .catch(error => setProgressError(error instanceof Error ? error.message : "No se pudo guardar la sesión."));
-  }, [restored, record, sourceHash, sourceRevision, sessionId, active, questions, answers, submittedAnswers, assisted, completedAt, evidenceDelivered]);
+  }, [id, restored, record, sourceHash, sourceRevision, sessionId, active, questions, answers, submittedAnswers, assisted, completedAt, evidenceDelivered]);
   const current = questions[active];
   const currentOptions = useMemo(() => getOptions(current), [current]);
   const aiQuestion = {

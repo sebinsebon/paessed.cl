@@ -2,6 +2,7 @@
 
 import JSZip from "jszip";
 import {readPaessed, validatePaessed} from "@/lib/paessed-package";
+import { findFinalJson } from "@/lib/resource-zip";
 import Link from "next/link";
 import { ChangeEvent, DragEvent, ReactNode, useMemo, useRef, useState } from "react";
 import { PendingLabel } from "./loading-state";
@@ -238,10 +239,7 @@ async function parseFile(file: File): Promise<ParsedPackage> {
   // or nested final.json; only the .paessed extension uses the strict package reader.
   const zip = await JSZip.loadAsync(await file.arrayBuffer());
   const entries = Object.keys(zip.files).filter((name) => !zip.files[name].dir);
-  const finalCandidates = entries
-    .filter((name) => /(^|\/)final\.json$/i.test(name))
-    .sort((a, b) => a.split("/").length - b.split("/").length || a.length - b.length);
-  const finalPath = finalCandidates[0];
+  const finalPath = findFinalJson(entries);
   if (!finalPath) {
     const empty: unknown = {};
     return { summary: buildSummary(empty, file, entries, ""), finalJson: empty, archive: file,

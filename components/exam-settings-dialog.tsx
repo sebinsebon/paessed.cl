@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import JSZip from "jszip";
-import {buildPaessedPackage} from "@/lib/paessed-export";
+import { buildEditedPackage, editedPackageExtension } from "@/lib/paessed-export";
 import {validatePaessed} from "@/lib/paessed-package";
 import { PendingLabel, QuestionLoading } from "./loading-state";
 import { AnimatePresence, motion } from "motion/react";
@@ -11,8 +10,8 @@ import {
   answerCount, applyAdvancedQuestionJson, applyQuestionPatch, getEditableQuestions, inspectQuestion, isJsonObject,
   type QuestionPatch, type QuestionView,
 } from "@/lib/exam-editing";
-import { getImportedExam, saveImportedExam, IMPORTED_EXAM_PROGRESS_PREFIX, type ImportedExamRecord } from "@/lib/local-imports";
-import { createExamBackup, inspectExamBackup, type ExamBackupPreview } from "@/lib/exam-backup";
+import { getImportedExam, saveImportedExam, type ImportedExamRecord } from "@/lib/local-imports";
+import { createExamBackup, inspectExamBackup, restoreExamBackup, type ExamBackupPreview } from "@/lib/exam-backup";
 
 type EditorTab = "basic" | "advanced" | "backups";
 
@@ -34,22 +33,12 @@ function previewFor(document: unknown) {
 }
 
 async function exportPackage(record: ImportedExamRecord): Promise<void> {
-  let result: Blob;
-  if (isJsonObject(record.finalJson) && record.finalJson.format === "paessed-benchmark") {
-    result = await buildPaessedPackage(record);
-  } else {
-    const zip = record.archive ? await JSZip.loadAsync(record.archive) : new JSZip();
-    const existing = Object.keys(zip.files)
-      .filter((path) => /(^|\/)final\.json$/i.test(path))
-      .sort((a, b) => a.split("/").length - b.split("/").length);
-    zip.file(existing[0] ?? "final.json", JSON.stringify(record.finalJson, null, 2));
-    result = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
-  }
+  const result = await buildEditedPackage(record);
   const url = URL.createObjectURL(result);
   const name = record.summary.fileName.replace(/\.(zip|json|paessed)$/i, "") || "ensayo";
   const link = document.createElement("a");
   link.href = url;
-  link.download = name + "-editado.paessed";
+  link.download = name + "-editado." + editedPackageExtension(record);
   document.body.append(link);
   link.click();
   link.remove();
@@ -286,10 +275,7 @@ export function ExamSettingsDialog({ examId, onClose, onSaved }: EditorProps) {
     setError("");
     try {
       const restored = backupPreview.record;
-      await saveImportedExam(restored);
-      const key = IMPORTED_EXAM_PROGRESS_PREFIX + examId;
-      if (backupPreview.progress === null) localStorage.removeItem(key);
-      else localStorage.setItem(key, backupPreview.progress);
+      await restoreExamBackup(backupPreview);
       setRecord(restored);
       setActive(0);
       setAdvancedText(JSON.stringify(getEditableQuestions(restored.finalJson)[0], null, 2) ?? "");
@@ -604,7 +590,7 @@ export function ExamSettingsDialog({ examId, onClose, onSaved }: EditorProps) {
 
           <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--surface)] px-5 py-4 sm:px-6">
             <button type="button" disabled={!record || dirty || saving || exporting || backupBusy} onClick={() => { void download(); }} className="soft-button inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-[11px] font-bold disabled:cursor-not-allowed disabled:opacity-40">
-              <PendingLabel pending={exporting} label="Preparando ZIP…"><ArrowDownToLine size={15} />Descargar .paessed</PendingLabel>
+              <PendingLabel pending={exporting} label="Preparando ZIP…"><ArrowDownToLine size={15} />{record ? "Descargar ." + editedPackageExtension(record) : "Descargar paquete"}</PendingLabel>
             </button>
             <div className="flex items-center gap-2">
               <button type="button" onClick={dismiss} disabled={saving || exporting || backupBusy} className="rounded-xl px-3.5 py-2.5 text-[12px] font-bold text-[var(--muted)] hover:bg-[var(--surface-2)] disabled:opacity-40">

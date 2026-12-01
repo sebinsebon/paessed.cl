@@ -2,6 +2,21 @@ import JSZip from 'jszip';
 import {readPaessed,sha256,validatePaessed} from './paessed-package';
 import {resolveImportedResources} from './imported-resources';
 import type {ImportedExamRecord} from './local-imports';
+import { findFinalJson } from './resource-zip';
+import { isJsonObject } from './exam-editing';
+
+export function editedPackageExtension(record: ImportedExamRecord): "zip" | "paessed" {
+  return isJsonObject(record.finalJson) && record.finalJson.format === "paessed-benchmark" ? "paessed" : "zip";
+}
+
+export async function buildEditedPackage(record: ImportedExamRecord): Promise<Blob> {
+  if (editedPackageExtension(record) === "paessed") return buildPaessedPackage(record);
+  const zip = record.archive ? await JSZip.loadAsync(await record.archive.arrayBuffer()) : new JSZip();
+  const finalPath = findFinalJson(Object.keys(zip.files).filter(path => !zip.files[path].dir));
+  zip.file(finalPath ?? "final.json", JSON.stringify(record.finalJson, null, 2));
+  return zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+}
+
 export async function buildPaessedPackage(record:ImportedExamRecord):Promise<Blob>{
  const validation=validatePaessed(record.finalJson);
  const original=await resolveImportedResources(record);
