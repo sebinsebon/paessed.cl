@@ -55,6 +55,11 @@ function inspect(bytes:Uint8Array, LIMITS:ZipLimits):Map<string,Entry>{
  return entries;
 }
 
+export function findFinalJson(paths: Iterable<string>): string | undefined {
+  return Array.from(paths).filter(path => /(^|\/)final\.json$/i.test(path))
+    .sort((a, b) => a.split("/").length - b.split("/").length || a.length - b.length)[0];
+}
+
 export async function openResourceZip(input:Blob,cancelled:()=>boolean=()=>false,limits:ZipLimits=Validator.LIMITS){
  Validator.assert(input.size<=limits.archiveBytes,'ZIP','archivo demasiado grande');
  const bytes=new Uint8Array(await input.arrayBuffer());
@@ -96,7 +101,7 @@ export async function openResourceZip(input:Blob,cancelled:()=>boolean=()=>false
    });stream.resume();
   });cache.set(name,promise);return promise;
  }
- const finalPath=[...entries.keys()].filter(name=>/(^|\/)final\.json$/i.test(name)).sort((a,b)=>a.split('/').length-b.split('/').length||a.length-b.length)[0];
+ const finalPath=findFinalJson(entries.keys());
  const base=finalPath?.includes('/')?finalPath.slice(0,finalPath.lastIndexOf('/')+1):'';
  function locate(path:string):string|undefined{
   Validator.safePath(path);

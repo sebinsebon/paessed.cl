@@ -161,16 +161,31 @@ function castLike(original: unknown, value: string): string | number {
   return value.trim();
 }
 
+function questionNumber(question: unknown, index: number): string {
+  if (isJsonObject(question)) {
+    const field = NUMBER_FIELDS.find(key => scalar(question[key]));
+    if (field) return String(question[field]);
+  }
+  return String(index + 1);
+}
+
+function updateQuestionNumber(document: unknown, index: number, question: JsonObject) {
+  const packaged = isJsonObject(document) && document.format === "paessed-benchmark";
+  const number = questionNumber(question, index);
+  const duplicate = getEditableQuestions(document).some((other, position) =>
+    position !== index && questionNumber(other, position) === number &&
+    (!packaged || (isJsonObject(other) && other.source_id === question.source_id)));
+  if (duplicate) throw new Error("Ya existe una pregunta con ese identificador.");
+  if (packaged && isJsonObject(document.exam) && Array.isArray(document.exam.expected_questions)) {
+    const expected = document.exam.expected_questions.find(item => isJsonObject(item) && item.id === question.id);
+    if (isJsonObject(expected)) expected.number = question.number;
+  }
+}
+
 export function applyQuestionPatch(source: unknown, index: number, patch: QuestionPatch): unknown {
   const originalView = inspectQuestion(source, index);
   const number = patch.number.trim();
   if (!number) throw new Error("El número o identificador de la pregunta no puede estar vacío.");
-  const questionsBefore = getEditableQuestions(source);
-  for (let i = 0; i < questionsBefore.length; i++) {
-    if (i !== index && inspectQuestion(source, i).number === number) {
-      throw new Error("Ya existe una pregunta con ese identificador.");
-    }
-  }
   const location = locateQuestions(source);
   if (!location) throw new Error("No se encontró una lista de preguntas compatible.");
   const cloned = structuredClone(source);
@@ -181,6 +196,7 @@ export function applyQuestionPatch(source: unknown, index: number, patch: Questi
     const path = originalView.numberPath;
     if(!path) throw new Error("Esta pregunta no tiene un número editable. El ID permanece inmutable.");
     writePath(question, path, castLike(readPath(question, path), number));
+    updateQuestionNumber(cloned, index, question);
   }
   if (patch.stem !== originalView.stem) {
     if (!originalView.stemPath) throw new Error("El enunciado contiene bloques complejos y no se puede editar como texto simple.");
@@ -212,9 +228,6 @@ export function applyQuestionPatch(source: unknown, index: number, patch: Questi
     const contentChanged=patch.stem!==originalView.stem || patch.options.some((text,i)=>text!==originalView.options[i]?.text);
     const identityChanged=number!==originalView.number;
     const answerChanged=patch.answer!==originalView.answer;
-    if(identityChanged && isJsonObject(cloned.exam) && Array.isArray(cloned.exam.expected_questions)){
-      for(const expected of cloned.exam.expected_questions)if(isJsonObject(expected)&&expected.id===question.id)expected.number=number;
-    }
     if(contentChanged||identityChanged){
       question.fidelity={status:'pending',review_ref:null};
       if(contentChanged && isJsonObject(question.curriculum)){question.curriculum={eje:null,subeje:null,en_temario:'dudoso'};}
@@ -243,7 +256,7 @@ export function applyAdvancedQuestionJson(source: unknown, index: number, source
   if (!isJsonObject(proposed)) throw new Error("La pregunta debe ser un objeto JSON.");
   const original = getEditableQuestions(source)[index];
   if (!isJsonObject(original)) throw new Error("La pregunta original tiene un formato incompatible.");
-  if (proposed.id !== original.id) {
+  if (["id", "question_id", "questionId"].some(key => proposed[key] !== original[key])) {
     throw new Error("El ID interno de la pregunta no puede cambiar: rompería referencias y respuestas guardadas.");
   }
   const cloned = structuredClone(source);
@@ -251,6 +264,9 @@ export function applyAdvancedQuestionJson(source: unknown, index: number, source
   if (!location || index < 0 || index >= location.questions.length) throw new Error("No se encontró la pregunta seleccionada.");
 
   const edited = structuredClone(proposed);
+  if (questionNumber(original, index) !== questionNumber(edited, index)) {
+    updateQuestionNumber(cloned, index, edited);
+  }
   const changed = JSON.stringify(original) !== JSON.stringify(proposed);
   if (changed && isJsonObject(cloned) && cloned.format === "paessed-benchmark") {
     // Editing rich blocks voids prior content/gold checks even if a valid answer remains.
