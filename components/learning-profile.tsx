@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { MotionConfig, motion } from "motion/react";
 import { ArrowUpRight, BarChart3, CheckCheck, Database, Flag, Moon, Settings2, Sun, Zap } from "lucide-react";
 import { AppShell } from "./app-shell";
 import { AccountPanel } from "./account-panel";
@@ -10,6 +11,7 @@ import { LocalStorageDashboard } from "./local-storage-dashboard";
 import { ProfileSectionsSkeleton } from "./page-skeletons";
 import { usePersistentAppShell } from "./persistent-app-shell";
 import { ProfileAvatar } from "./profile-avatar";
+import { StreakBadge } from "./profile-streak";
 import { useAccount } from "./use-account";
 import { getLearningStats } from "@/lib/learning/engine";
 import { M1_AXES } from "@/lib/m1-curriculum";
@@ -21,29 +23,6 @@ const sections = [
   { id: "datos", title: "Datos locales", icon: Database, href: "/app/perfil?seccion=datos" },
 ] as const;
 
-function ProfileStreak({ days }: { days: number | null }) {
-  const count = days?.toLocaleString("es-CL");
-  const label = days === 1 ? "día de racha" : "días de racha";
-  return <div className={styles.streak} data-active={days !== null && days > 0} role="img"
-    aria-label={days === null ? "Racha no disponible" : `${count} ${label}`}>
-    <div className={styles.streakArtwork} aria-hidden="true">
-      <div className={styles.streakShadow} />
-      <div className={styles.streakDepth}>
-        <div className={styles.streakFlame}>
-          <span className={styles.flameSide} />
-          <span className={styles.flameFace} />
-          <span className={styles.flameCore} />
-          <span className={styles.flameGlint} />
-          <span className={styles.streakCount} data-compact={Boolean(count && count.length >= 4)}>{count ?? "—"}</span>
-        </div>
-      </div>
-      <span className={styles.ember} />
-      <span className={styles.ember} />
-      <span className={styles.ember} />
-    </div>
-    <span className={styles.streakCaption} aria-hidden="true">{label}</span>
-  </div>;
-}
 
 function StudyProgress({ learning, stats }: {
   learning: ReturnType<typeof useLearning>;
@@ -92,16 +71,22 @@ function StudyProgress({ learning, stats }: {
       <div className="flex items-center gap-2"><Flag size={18} aria-hidden className="text-orange-700 [html.dark_&]:text-orange-300" /><h2 className="text-xl font-extrabold tracking-tight">Meta diaria</h2></div>
       <p className="mt-4 text-sm"><strong className="text-2xl font-extrabold tabular-nums">{stats.today} / {stats.goal}</strong> nodos hoy</p>
       <div aria-hidden className="mt-3 flex w-full max-w-56 gap-1.5">
-        {Array.from({ length: stats.goal }, (_, index) => <span key={index} className={`h-1.5 flex-1 rounded-full ${index < stats.today ? "bg-[var(--primary)]" : "bg-[var(--surface-3)]"}`} />)}
+        {Array.from({ length: stats.goal }, (_, index) => <motion.span layout key={index} className={`h-1.5 flex-1 rounded-full transition-colors ${index < stats.today ? "bg-[var(--primary)]" : "bg-[var(--surface-3)]"}`} />)}
       </div>
       <fieldset className="mt-5">
         <legend className="text-xs font-bold text-[var(--muted)]">Tu meta en nodos</legend>
-        <div className="mt-2 flex flex-wrap gap-1.5">{([1, 2, 3] as const).map(goal => <button key={goal} type="button"
-          aria-pressed={(state.pendingGoal?.goal ?? stats.goal) === goal}
-          className="min-h-11 rounded-xl border border-[var(--border)] px-3 text-sm font-bold hover:bg-[var(--surface-2)] aria-pressed:border-orange-400 aria-pressed:bg-[var(--primary-soft)] aria-pressed:text-orange-800 [html.dark_&]:aria-pressed:text-orange-300"
-          onClick={() => void learning.dispatch({ type: "set-goal", goal })}>{goal} {goal === 1 ? "nodo" : "nodos"}</button>)}</div>
+        <div className="mt-2 flex flex-wrap gap-1.5">{([1, 2, 3] as const).map(goal => {
+          const selected = (state.pendingGoal?.goal ?? stats.goal) === goal;
+          return <motion.button key={goal} type="button" aria-pressed={selected} whileTap={{ scale: .94 }}
+            className="relative isolate min-h-11 rounded-xl border border-[var(--border)] px-3 text-sm font-bold transition-colors hover:bg-[var(--surface-2)] aria-pressed:border-transparent aria-pressed:text-orange-800 [html.dark_&]:aria-pressed:text-orange-300"
+            onClick={() => void learning.dispatch({ type: "set-goal", goal })}>
+            {selected && <motion.span layoutId="profile-goal-selection" aria-hidden="true" transition={{ type: "spring", stiffness: 410, damping: 30 }}
+              className="pointer-events-none absolute -inset-px -z-10 rounded-xl border border-orange-400 bg-[var(--primary-soft)]" />}
+            {goal} {goal === 1 ? "nodo" : "nodos"}
+          </motion.button>;
+        })}</div>
       </fieldset>
-      {state.pendingGoal && <p role="status" className="mt-2 text-xs text-[var(--muted)]">Tu nueva meta comienza mañana.</p>}
+      {state.pendingGoal && <p role="status" className={`${styles.panelEnter} mt-2 text-xs text-[var(--muted)]`}>Tu nueva meta comienza mañana.</p>}
       <div className="mt-auto pt-5"><Link href="/app/aprender" className="soft-button inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold">Ir a Aprender <ArrowUpRight size={15} aria-hidden /></Link></div>
     </section>
   </div>;
@@ -115,7 +100,7 @@ export function LearningProfilePage() {
   const { dark, setDark } = usePersistentAppShell();
   const learning = useLearning();
   const stats = learning.state && !learning.error ? getLearningStats(learning.state) : null;
-  return <AppShell title="Perfil">
+  return <MotionConfig reducedMotion="user"><AppShell title="Perfil">
     <div className="mx-auto max-w-[1040px]">
       <header className={styles.cover}>
         <div aria-hidden className={styles.graphPaper} />
@@ -127,27 +112,31 @@ export function LearningProfilePage() {
               <h1 className="break-words text-[24px] font-extrabold leading-tight tracking-[-.04em] sm:text-4xl">{name || "Mi perfil"}</h1>
             </div>
           </div>
-          <ProfileStreak days={stats?.streak ?? null} />
+          <StreakBadge placement="banner" />
         </div>
       </header>
       <nav aria-label="Secciones del perfil" className="my-4 flex gap-1 border-b border-[var(--border)] sm:my-5 sm:gap-3">
         {sections.map(({ id, title, icon: Icon, href }) => <Link key={id} href={href} scroll={false} aria-current={id === section.id ? "page" : undefined}
-          className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 border-b-[3px] border-transparent px-1 text-xs font-bold text-[var(--muted)] hover:text-[var(--text)] aria-[current=page]:border-[var(--primary)] aria-[current=page]:text-[var(--text)] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
+          className="relative inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-t-lg px-1 text-xs font-bold text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)] aria-[current=page]:text-[var(--text)] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
           <Icon size={16} aria-hidden />{title}
+          {id === section.id && <motion.span layoutId="profile-section-indicator" aria-hidden="true" transition={{ type: "spring", stiffness: 390, damping: 32 }}
+            className="pointer-events-none absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[var(--primary)]" />}
         </Link>)}
       </nav>
+      <div key={section.id} className={styles.panelEnter}>
       {section.id === "progreso" && <StudyProgress learning={learning} stats={stats} />}
       {section.id === "cuenta" && <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <AccountPanel />
         <section className="surface rounded-2xl p-5 sm:p-6">
           <h2 className="text-lg font-extrabold">Apariencia</h2>
-          <button className="soft-button mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold" onClick={() => setDark(!dark)}>
+          <motion.button type="button" whileTap={{ scale: .96 }} className="soft-button mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold" onClick={() => setDark(!dark)}>
             {dark ? <Sun size={16} /> : <Moon size={16} />}{dark ? "Usar tema claro" : "Usar tema oscuro"}
-          </button>
+          </motion.button>
         </section>
       </div>}
       {section.id === "datos" && <LocalStorageDashboard />}
+      </div>
       <footer className="mt-6 text-right"><Link href="/reportar" className="text-xs font-semibold text-[var(--muted)] underline underline-offset-4">Reportar un problema</Link></footer>
     </div>
-  </AppShell>;
+  </AppShell></MotionConfig>;
 }

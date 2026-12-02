@@ -15,6 +15,61 @@ const modes = [
   ["perfil", /^Cuenta Uno$/],
 ];
 
+test("la llama viaja entre el sidebar y el banner en ambos sentidos", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await enableLocalApp(page, baseURL, { accountIds: [accountId] });
+  await page.route("**/api/auth/session", route => route.fulfill({ json: {
+    configured: true, user: { id: accountId, providers: ["email"] }, profile: { displayName: "Emilia Rojas" },
+  } }));
+  await page.route("**/api/sync?**", route => route.fulfill({ json: emptySync }));
+  await page.goto("/app/ensayos");
+  const sidebar = page.locator('[data-streak-placement="sidebar"]');
+  const banner = page.locator('[data-streak-placement="banner"]');
+  await expect(sidebar).toHaveAttribute("aria-label", "0 días de racha");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.evaluate(() => {
+    window.streakFlights = [];
+    new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node instanceof HTMLElement && node.hasAttribute("data-streak-travel")) {
+            window.streakFlights.push(node.dataset.placement);
+            if (node.dataset.placement === "banner") {
+              window.streakPositions = [];
+              const sample = () => {
+                if (!node.isConnected) return;
+                window.streakPositions.push(node.getBoundingClientRect().x);
+                requestAnimationFrame(sample);
+              };
+              requestAnimationFrame(sample);
+            }
+          }
+        }
+      }
+    }).observe(document.body, { childList: true });
+  });
+  await page.getByRole("link", { name: /Racha de estudio/ }).click();
+  await expect(page).toHaveURL(/\/app\/perfil$/);
+  await expect(sidebar).toHaveCount(0);
+  await expect(banner).toHaveAttribute("aria-label", "0 días de racha");
+  await expect.poll(() => page.evaluate(() => window.streakFlights)).toEqual(["banner"]);
+  await expect.poll(() => page.evaluate(() => {
+    const positions = window.streakPositions ?? [];
+    return positions.length > 1 && positions.at(-1) - positions[0] > 100;
+  })).toBe(true);
+  await expect(page.locator("[data-streak-travel]")).toHaveCount(0);
+  await page.locator('a.paessed-sidebar-nav-link[href="/app/ensayos"]').click();
+  await expect(sidebar).toBeVisible();
+  await expect(banner).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.streakFlights)).toEqual(["banner", "sidebar"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator('a.paessed-sidebar-nav-link[href="/app/perfil"]').click();
+  await expect(banner).toBeVisible();
+  await expect(page.locator("[data-streak-travel]")).toHaveCount(0);
+  expect(await page.evaluate(() => window.streakFlights)).toEqual(["banner", "sidebar"]);
+});
+
 for (const width of [390, 1440]) {
   test("el menú de perfil, la apariencia y los accesos de cuenta a " + width + " px", async ({ page, baseURL }, info) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });

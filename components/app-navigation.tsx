@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useIsPresent } from "motion/react";
 import { sileo } from "sileo";
 import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Play, Settings2, Sun, Moon, Target } from "lucide-react";
 import { DEMO_EXAM_EVENT, DEMO_EXAM_QUESTION_COUNT, answeredDemoExamCount, readDemoExamProgress, type DemoExamProgress } from "@/lib/demo-exam-progress";
-import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { ProfileAvatar } from "./profile-avatar";
+import { StreakBadge } from "./profile-streak";
 import { useAccount } from "./use-account";
+import profileStyles from "./profile.module.css";
 
 export function announce(title: string, subtitle: string, variant: "info" | "success" = "info") {
   sileo.clear();
@@ -109,7 +111,7 @@ export function Sidebar({
   const goalGap = Math.max(goal - lastScore, 0);
 
   return (
-    <MotionConfig reducedMotion="user"><aside
+    <MotionConfig reducedMotion="user"><motion.aside layoutScroll
       aria-hidden={collapsed}
       inert={collapsed}
       className={`paessed-soft-nav fixed inset-y-0 left-0 z-50 hidden w-[264px] overflow-hidden border-r border-[var(--border)] bg-[var(--surface)] transition-transform duration-[240ms] ease-[cubic-bezier(.22,1,.36,1)] lg:block ${collapsed ? "-translate-x-full pointer-events-none" : "translate-x-0"}`}
@@ -189,7 +191,7 @@ export function Sidebar({
                 </motion.section>
               )}
             </AnimatePresence>
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
+            <motion.div layout="position" className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-[var(--muted)]">
                 <Target size={14} className="text-[var(--primary)]" />
                 Meta del mes
@@ -207,10 +209,17 @@ export function Sidebar({
                   className="h-full rounded-full bg-[var(--primary)]"
                 />
               </div>
-            </div>
+            </motion.div>
+            {!collapsed && pathname !== "/app/perfil" && (
+              <Link href="/app/perfil" prefetch onClick={(event) => selectLink(event, "/app/perfil")} className={profileStyles.sidebarStreakCard}>
+                <StreakBadge placement="sidebar" />
+                <span>Racha de estudio</span>
+                <ChevronRight size={15} aria-hidden />
+              </Link>
+            )}
           </div>
       </div>
-    </aside></MotionConfig>
+    </motion.aside></MotionConfig>
   );
 }
 
@@ -327,6 +336,28 @@ export function SidebarToggle({
   );
 }
 
+const profileMenuRow = {
+  closed: { opacity: 0, y: -4 },
+  open: { opacity: 1, y: 0, transition: { duration: .18 } },
+};
+
+function ProfileMenu({ id, children }: { id: string; children: ReactNode }) {
+  const present = useIsPresent();
+  return <motion.div id={id} inert={!present} aria-hidden={!present}
+    initial="closed" animate="open" exit="closed"
+    variants={{
+      closed: { opacity: 0, y: -5, scale: .97, transition: { duration: .13, when: "withChildren" } },
+      open: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 380, damping: 28, staggerChildren: .028 } },
+    }}
+    className="surface-raised absolute right-0 top-[calc(100%+8px)] z-[80] w-[min(17rem,calc(100vw-2rem))] origin-top-right rounded-2xl p-1.5"
+  >
+    {children}
+  </motion.div>;
+}
+
+const ProfileMenuLink = motion.create(Link);
+const profileMenuAction = "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[13px] font-bold transition-colors hover:bg-[var(--surface-2)]";
+
 function HomeActions({
   dark,
   setDark,
@@ -418,46 +449,41 @@ function HomeActions({
           aria-expanded={profileOpen}
           aria-controls={profileOpen ? panelId : undefined}
           onClick={() => setProfileOpen((value) => !value)}
-          className="surface flex min-h-11 items-center gap-2 rounded-[14px] py-1 pl-1.5 pr-2.5 text-[13px] font-extrabold hover:border-[var(--border-strong)] aria-expanded:border-[var(--nav-active-border)]"
+          className="surface flex min-h-11 items-center gap-2 rounded-[14px] py-1 pl-1.5 pr-2.5 text-[13px] font-extrabold transition-colors hover:border-[var(--border-strong)] aria-expanded:border-[var(--nav-active-border)]"
         >
           <ProfileAvatar name={name} />
           <span>Perfil</span>
           <ChevronDown aria-hidden size={14} className={`text-[var(--muted)] motion-safe:transition-transform ${profileOpen ? "rotate-180" : ""}`} />
         </motion.button>
 
+        <AnimatePresence initial={false}>
         {profileOpen && (
-          <motion.div
-            id={panelId}
-            initial={{ opacity: 0, y: -8, scale: .97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: .16, ease: [.22, 1, .36, 1] }}
-            className="surface-raised absolute right-0 top-[calc(100%+8px)] z-[80] w-[min(17rem,calc(100vw-2rem))] rounded-2xl p-1.5"
-          >
-            <Link href="/app/perfil" onClick={() => setProfileOpen(false)} className="flex items-center gap-3 rounded-[11px] px-3 py-3 transition-colors hover:bg-[var(--surface-2)]">
+          <ProfileMenu id={panelId}>
+            <ProfileMenuLink variants={profileMenuRow} whileTap={{ scale: .97 }} href="/app/perfil" onClick={() => setProfileOpen(false)} className="flex items-center gap-3 rounded-[11px] px-3 py-3 transition-colors hover:bg-[var(--surface-2)]">
               <ProfileAvatar name={name} />
               <div className="min-w-0">
                 <div className="truncate text-sm font-extrabold">{name || "Mi perfil"}</div>
                 <div className="text-xs text-[var(--muted)]">Ver mi progreso</div>
               </div>
               <ChevronRight aria-hidden size={16} className="ml-auto shrink-0 text-[var(--muted)]" />
-            </Link>
+            </ProfileMenuLink>
             <div className="mx-2 my-1 border-t border-[var(--border)]" />
-            <Link href="/app/perfil?seccion=cuenta" onClick={() => setProfileOpen(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[13px] font-bold hover:bg-[var(--surface-2)]">
+            <ProfileMenuLink variants={profileMenuRow} whileTap={{ scale: .97 }} href="/app/perfil?seccion=cuenta" onClick={() => setProfileOpen(false)} className={profileMenuAction}>
               <Settings2 aria-hidden size={17} className="text-[var(--muted)]" /> Ajustes de cuenta
-            </Link>
+            </ProfileMenuLink>
 
-            <button type="button" onClick={() => setDark(!dark)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[13px] font-bold hover:bg-[var(--surface-2)]">
+            <motion.button variants={profileMenuRow} whileTap={{ scale: .97 }} type="button" onClick={() => setDark(!dark)} className={profileMenuAction}>
               {dark ? <Sun size={17} className="text-[var(--muted)]" /> : <Moon size={17} className="text-[var(--muted)]" />}
               {dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
-            </button>
+            </motion.button>
 
-            <button type="button" onClick={openTour} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[13px] font-bold hover:bg-[var(--surface-2)]">
+            <motion.button variants={profileMenuRow} whileTap={{ scale: .97 }} type="button" onClick={openTour} className={profileMenuAction}>
               <CircleHelp size={17} className="text-[var(--muted)]" />
               Recorrido de ayuda
-            </button>
-
-          </motion.div>
+            </motion.button>
+          </ProfileMenu>
         )}
+        </AnimatePresence>
       </div>
     </div></MotionConfig>
   );

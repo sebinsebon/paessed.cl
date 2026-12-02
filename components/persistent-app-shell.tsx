@@ -6,6 +6,7 @@ import { sileo, Toaster } from "sileo";
 import { DashboardTopNav, MobileNav, Sidebar, SidebarToggle, useSidebarCollapsed } from "@/components/app-navigation";
 import { useTheme } from "@/components/theme-provider";
 import { useSyncIdentity } from "./use-sync-identity";
+import { ProfileStreakProvider } from "./profile-streak";
 
 type AppNavigationContextValue = {
   dark: boolean;
@@ -99,6 +100,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
 
   return (
     <AppNavigationContext.Provider value={context}>
+      <ProfileStreakProvider identity={identity}>
       <div className="min-h-screen bg-[var(--canvas)]" style={{ "--sidebar-width": visuallyCollapsed ? "0px" : "264px" } as CSSProperties}>
         <Toaster
           position="top-right"
@@ -126,6 +128,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
         {children}
         {!standaloneResult && !immersiveNav && <MobileNav />}
       </div>
+      </ProfileStreakProvider>
     </AppNavigationContext.Provider>
   );
 }
