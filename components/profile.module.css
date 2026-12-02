@@ -14,24 +14,192 @@
   width: 43%;
   z-index: -1;
   pointer-events: none;
-  color: color-mix(in srgb, var(--primary) 54%, transparent);
-  background-color: var(--primary-soft);
+  color: color-mix(in srgb, var(--primary) 25%, transparent);
   background-image: linear-gradient(to right, currentColor 1px, transparent 1px),
     linear-gradient(to bottom, currentColor 1px, transparent 1px);
   background-size: 24px 24px;
-  mask-image: linear-gradient(to right, transparent, #000 68%);
+  mask-image: linear-gradient(to right, transparent, #000 46%);
 }
 
-.graphPaper::before, .graphPaper::after {
-  content: "";
+.coverContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 166px;
+  padding: 10px 52px 10px 32px;
+}
+
+.profileIdentity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.streak {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 148px;
+  padding-bottom: 3px;
+}
+
+.streakArtwork {
+  position: relative;
+  width: 126px;
+  height: 124px;
+  perspective: 520px;
+  isolation: isolate;
+}
+
+.streakShadow {
   position: absolute;
-  border: 2px solid currentColor;
+  inset: auto 15px 1px 16px;
+  height: 14px;
   border-radius: 50%;
+  background: radial-gradient(ellipse, #9a360854, transparent 73%);
 }
 
-.graphPaper::before { width: 168px; height: 168px; right: 24px; bottom: -85px; }
-.graphPaper::after { width: 96px; height: 96px; right: 108px; bottom: -49px; }
+.streakDepth, .streakFlame {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.streakDepth {
+  transform: rotateX(8deg) rotateY(-17deg) rotateZ(-5deg);
+  transition: transform 350ms ease-out;
+}
+
+.streakFlame {
+  --outline: path("M 55 4 C 69 9 87 22 91 42 C 94 47 99 42 104 33 C 109 34 115 47 117 57 C 128 94 100 120 66 122 C 32 124 9 110 8 84 C 7 65 18 52 31 42 C 31 53 34 58 40 60 C 50 52 57 29 52 11 Q 50 3 55 4 Z");
+  transform-origin: 50% 79%;
+}
+
+.flameSide, .flameFace, .flameCore, .flameGlint, .streakCount {
+  position: absolute;
+  inset: 0;
+}
+
+.flameSide {
+  clip-path: var(--outline);
+  transform: translate(6px, 4px) translateZ(-8px);
+  background: linear-gradient(155deg, #ffae35 0%, #d4470c 49%, #98260c 100%);
+}
+
+.flameFace {
+  clip-path: var(--outline);
+  background: radial-gradient(ellipse at 34% 7%, #fff6be 0%, #ffd970 22%, transparent 53%),
+    linear-gradient(146deg, #ffcd60 10%, #ff9a26 49%, #f46013 76%, #ce360a 100%);
+}
+
+.flameCore {
+  clip-path: path("M 62 48 C 71 54 69 64 77 70 Q 85 75 91 63 C 101 71 104 86 96 100 C 89 113 75 116 60 116 C 39 116 25 104 28 87 C 29 78 36 71 42 69 Q 43 81 50 78 C 52 68 62 61 62 48 Z");
+  background: linear-gradient(154deg, #fff7ca 42%, #ffe480 73%, #ffb635 100%);
+  transform: translateZ(1px);
+}
+
+.flameGlint {
+  clip-path: path("M 55 8 C 65 10 77 24 82 36 C 82 38 79 39 78 36 C 72 27 64 19 54 17 C 51 15 51 9 55 8 Z M 23 65 C 24 63 27 65 26 68 C 22 75 20 83 22 91 C 21 94 19 93 18 90 C 15 81 18 72 23 65 Z");
+  background: #fff9da;
+  opacity: .8;
+  transform: translateZ(2px);
+}
+
+.streakCount {
+  inset: 67px 9px auto;
+  text-align: center;
+  color: #732504;
+  font-size: 39px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.07em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px #fff4be;
+  transform: translateZ(10px) rotateZ(5deg) rotateY(12deg);
+}
+
+.streakCount[data-compact="true"] {
+  font-size: 23px;
+  line-height: 39px;
+}
+
+.streakCaption {
+  margin-top: 2px;
+  color: var(--text-warm);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+
+.ember {
+  position: absolute;
+  top: 38px;
+  left: 17px;
+  width: 6px;
+  height: 8px;
+  border-radius: 5px;
+  background: linear-gradient(#ffd36a, #f97316);
+  opacity: 0;
+  transform: rotate(20deg);
+}
+
+.ember:nth-last-child(2) { top: 35px; right: 3px; left: auto; width: 5px; height: 7px; }
+.ember:last-child { top: 32px; left: 33px; width: 4px; height: 5px; }
+
+.streak[data-active="false"] .streakDepth { filter: saturate(.52); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .streak[data-active="true"] .streakFlame { animation: flame-sway 3.4s ease-in-out infinite; }
+  .streak[data-active="true"] .streakShadow { animation: flame-shadow 3.4s ease-in-out infinite; }
+  .streak[data-active="true"] .ember { animation: rise 2.8s linear infinite; }
+  .streak[data-active="true"] .ember:nth-last-child(2) { animation-delay: -.7s; }
+  .streak[data-active="true"] .ember:last-child { animation-delay: -1.45s; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .streak:hover .streakDepth { transform: rotateX(-3deg) rotateY(11deg) rotateZ(3deg) scale(1.04); }
+}
+
+@keyframes flame-sway {
+  0%, 100% { transform: translateY(0) rotateZ(-2deg); }
+  50% { transform: translateY(-5px) rotateZ(3deg) scaleY(1.025); }
+}
+
+@keyframes flame-shadow {
+  0%, 100% { transform: scaleX(1); opacity: .9; }
+  50% { transform: scaleX(.86); opacity: .55; }
+}
+
+@keyframes rise {
+  0%, 9% { transform: translate(0, 10px) rotate(23deg) scale(.45); opacity: 0; }
+  25% { opacity: .9; }
+  68%, 100% { transform: translate(7px, -27px) rotate(-25deg) scale(.25); opacity: 0; }
+}
 
 @media (max-width: 639px) {
-  .graphPaper { width: 26%; opacity: .65; }
+  .graphPaper { width: 38%; background-size: 19px 19px; }
+  .coverContent { min-height: 134px; gap: 10px; padding: 10px 13px 10px 16px; }
+  .profileIdentity { gap: 10px; }
+  .profileIdentity > :first-child { width: 48px; height: 48px; font-size: 18px; border-radius: 14px; }
+  .streak { width: 88px; }
+  .streakArtwork { height: 90px; width: 126px; }
+  .streakDepth { inset: 0 0 auto; height: 124px; transform: translateY(-18px) scale(.72) rotateX(8deg) rotateY(-13deg) rotateZ(-5deg); }
+  .streakShadow { inset: auto 28px 0; }
+  .ember { left: 25px; }
+  .ember:nth-last-child(2) { right: 19px; }
+  .ember:last-child { left: 44px; }
+  .streakCaption { font-size: 10px; }
+}
+
+@media (max-width: 639px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .streak:hover .streakDepth { transform: translateY(-18px) scale(.74) rotateY(8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streakDepth { transition: none; }
 }

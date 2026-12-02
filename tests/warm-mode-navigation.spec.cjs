@@ -1,5 +1,6 @@
 const { test, expect } = require("@playwright/test");
 const { enableLocalApp } = require("./local-app-fixture.cjs");
+const { questions } = require("../lib/default-catalog.json");
 
 const accountId = "11111111-1111-4111-8111-111111111111";
 const emptySync = {
@@ -25,6 +26,43 @@ for (const width of [390, 1440]) {
     await page.goto("/app/perfil");
     await expect(page.getByRole("heading", { name: "Emilia Rojas" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Dominio por eje" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "0 días de racha" })).toBeVisible();
+    await page.evaluate(({ accountId, items }) => new Promise((resolve, reject) => {
+      const dbRequest = indexedDB.open("paessed-account-" + accountId + "-v3", 1);
+      dbRequest.onerror = () => reject(dbRequest.error);
+      dbRequest.onsuccess = () => {
+        const db = dbRequest.result;
+        const tx = db.transaction("state", "readwrite");
+        const store = tx.objectStore("state");
+        const request = store.get("current");
+        request.onsuccess = () => {
+          const state = request.result;
+          const at = new Date().toISOString();
+          const node = {
+            id: "completed-streak-node", position: 0, type: "M", state: "completed",
+            axisId: items[0].axisId, unitId: items[0].unitId, index: 5,
+            questionIds: items.map(item => item.id),
+            answers: Object.fromEntries(items.map(item => [item.id, item.correct])),
+            corrections: {}, startedAt: at, completedAt: at, originalCorrect: 5, xp: 25,
+          };
+          store.put({ ...state, nodes: [node], revision: state.revision + 1 }, "current");
+        };
+        tx.oncomplete = () => {
+          db.close();
+          const channel = new BroadcastChannel("paessed-account-" + accountId + "-v3");
+          channel.postMessage("updated");
+          channel.close();
+          resolve();
+        };
+        tx.onabort = () => { db.close(); reject(tx.error); };
+      };
+    }), { accountId, items: questions.filter(item => item.eligible && item.unitId === questions[0].unitId).slice(0, 5) });
+    const streak = page.getByRole("img", { name: "1 día de racha" });
+    await expect(streak).toBeVisible();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(() => streak.evaluate(element => element.getAnimations({ subtree: true }).length)).toBeGreaterThan(0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(() => streak.evaluate(element => element.getAnimations({ subtree: true }).length)).toBe(0);
     await page.screenshot({ path: info.outputPath("perfil.png"), animations: "disabled" });
     const trigger = page.getByRole("button", { name: "Abrir perfil" }).filter({ visible: true }).first();
     await trigger.focus();
@@ -44,6 +82,7 @@ for (const width of [390, 1440]) {
     await page.screenshot({ path: info.outputPath("menu-oscuro.png"), animations: "disabled" });
     await page.getByRole("link", { name: "Ajustes de cuenta" }).click();
     await expect(page.getByRole("textbox", { name: "Nombre", exact: true })).toHaveValue("Emilia Rojas");
+    await expect(streak).toBeVisible();
     await page.getByRole("link", { name: "Datos locales", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Almacenamiento local" })).toBeVisible();
     await page.goBack();

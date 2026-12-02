@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, BarChart3, CheckCheck, Database, Flame, Flag, Moon, Settings2, Sun, Zap } from "lucide-react";
+import { ArrowUpRight, BarChart3, CheckCheck, Database, Flag, Moon, Settings2, Sun, Zap } from "lucide-react";
 import { AppShell } from "./app-shell";
 import { AccountPanel } from "./account-panel";
 import { useLearning } from "./learning/use-learning";
@@ -21,20 +21,44 @@ const sections = [
   { id: "datos", title: "Datos locales", icon: Database, href: "/app/perfil?seccion=datos" },
 ] as const;
 
-function StudyProgress() {
-  const learning = useLearning();
+function ProfileStreak({ days }: { days: number | null }) {
+  const count = days?.toLocaleString("es-CL");
+  const label = days === 1 ? "día de racha" : "días de racha";
+  return <div className={styles.streak} data-active={days !== null && days > 0} role="img"
+    aria-label={days === null ? "Racha no disponible" : `${count} ${label}`}>
+    <div className={styles.streakArtwork} aria-hidden="true">
+      <div className={styles.streakShadow} />
+      <div className={styles.streakDepth}>
+        <div className={styles.streakFlame}>
+          <span className={styles.flameSide} />
+          <span className={styles.flameFace} />
+          <span className={styles.flameCore} />
+          <span className={styles.flameGlint} />
+          <span className={styles.streakCount} data-compact={Boolean(count && count.length >= 4)}>{count ?? "—"}</span>
+        </div>
+      </div>
+      <span className={styles.ember} />
+      <span className={styles.ember} />
+      <span className={styles.ember} />
+    </div>
+    <span className={styles.streakCaption} aria-hidden="true">{label}</span>
+  </div>;
+}
+
+function StudyProgress({ learning, stats }: {
+  learning: ReturnType<typeof useLearning>;
+  stats: ReturnType<typeof getLearningStats> | null;
+}) {
   if (learning.error) return <p role="alert" className="surface rounded-2xl p-5">{learning.error} <button onClick={() => void learning.refresh()} className="soft-button rounded-lg px-3 py-2">Reintentar</button></p>;
-  if (learning.loading || !learning.state) return <ProfileSectionsSkeleton />;
+  if (learning.loading || !learning.state || !stats) return <ProfileSectionsSkeleton />;
   const { state } = learning;
-  const stats = getLearningStats(state);
   const metrics = [
-    { title: "Días de racha", value: stats.streak, icon: Flame, color: "text-orange-700 [html.dark_&]:text-orange-300" },
     { title: "XP ganados", value: stats.xp, icon: Zap, color: "text-indigo-700 [html.dark_&]:text-indigo-300" },
     { title: "Nodos completados", value: state.nodes.filter(node => node.state === "completed").length, icon: CheckCheck, color: "text-emerald-700 [html.dark_&]:text-emerald-300" },
   ];
   return <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
     <section aria-label="Tu actividad" className="surface overflow-hidden rounded-2xl lg:col-span-2">
-      <dl className="grid grid-cols-3 divide-x divide-[var(--border)]">
+      <dl className="grid grid-cols-2 divide-x divide-[var(--border)]">
         {metrics.map(({ title, value, icon: Icon, color }) => <div key={title} className="flex min-w-0 flex-col items-start px-3 py-4 sm:px-6">
           <dt className="order-2 mt-1 text-xs font-semibold text-[var(--muted)]">{title}</dt>
           <dd className="flex flex-wrap items-center gap-2 text-2xl font-extrabold leading-none tracking-tight tabular-nums sm:text-3xl">
@@ -89,16 +113,21 @@ export function LearningProfilePage() {
   const { account } = useAccount();
   const name = account?.user ? account.profile?.displayName?.trim() : "";
   const { dark, setDark } = usePersistentAppShell();
+  const learning = useLearning();
+  const stats = learning.state && !learning.error ? getLearningStats(learning.state) : null;
   return <AppShell title="Perfil">
     <div className="mx-auto max-w-[1040px]">
       <header className={styles.cover}>
         <div aria-hidden className={styles.graphPaper} />
-        <div className="flex items-center gap-4 px-5 py-7 sm:gap-5 sm:px-8 sm:py-9">
-          <ProfileAvatar name={name} large />
-          <div className="min-w-0 max-w-[76%]">
-            <p className="mb-1 text-xs font-bold text-[var(--muted)]">Matemática M1</p>
-            <h1 className="break-words text-[28px] font-extrabold leading-tight tracking-[-.04em] sm:text-4xl">{name || "Mi perfil"}</h1>
+        <div className={styles.coverContent}>
+          <div className={styles.profileIdentity}>
+            <ProfileAvatar name={name} large />
+            <div className="min-w-0">
+              <p className="mb-1 text-xs font-bold text-[var(--muted)]">Matemática M1</p>
+              <h1 className="break-words text-[24px] font-extrabold leading-tight tracking-[-.04em] sm:text-4xl">{name || "Mi perfil"}</h1>
+            </div>
           </div>
+          <ProfileStreak days={stats?.streak ?? null} />
         </div>
       </header>
       <nav aria-label="Secciones del perfil" className="my-4 flex gap-1 border-b border-[var(--border)] sm:my-5 sm:gap-3">
@@ -107,7 +136,7 @@ export function LearningProfilePage() {
           <Icon size={16} aria-hidden />{title}
         </Link>)}
       </nav>
-      {section.id === "progreso" && <StudyProgress />}
+      {section.id === "progreso" && <StudyProgress learning={learning} stats={stats} />}
       {section.id === "cuenta" && <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <AccountPanel />
         <section className="surface rounded-2xl p-5 sm:p-6">
