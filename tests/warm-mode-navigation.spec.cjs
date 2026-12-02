@@ -11,10 +11,46 @@ const modes = [
   ["aprender", /^Aprender$/],
   ["ensayos", /^Tus ensayos$/],
   ["playground", /^Playground$/],
-  ["perfil", /^Tu ritmo\. Tu progreso\.$/],
+  ["perfil", /^Cuenta Uno$/],
 ];
 
 for (const width of [390, 1440]) {
+  test("el menú de perfil, la apariencia y los accesos de cuenta a " + width + " px", async ({ page, baseURL }, info) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await enableLocalApp(page, baseURL, { accountIds: [accountId] });
+    await page.route("**/api/auth/session", route => route.fulfill({ json: {
+      configured: true, user: { id: accountId, providers: ["email"] }, profile: { displayName: "Emilia Rojas" },
+    } }));
+    await page.route("**/api/sync?**", route => route.fulfill({ json: emptySync }));
+    await page.goto("/app/perfil");
+    await expect(page.getByRole("heading", { name: "Emilia Rojas" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Dominio por eje" })).toBeVisible();
+    await page.screenshot({ path: info.outputPath("perfil.png"), animations: "disabled" });
+    const trigger = page.getByRole("button", { name: "Abrir perfil" }).filter({ visible: true }).first();
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: /Emilia Rojas Ver mi progreso/ })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await trigger.click();
+    const initials = trigger.getByText("ER", { exact: true });
+    const lightColor = await initials.evaluate(element => getComputedStyle(element).color);
+    await page.getByRole("button", { name: "Cambiar a tema oscuro" }).click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    expect(await initials.evaluate(element => getComputedStyle(element).color)).not.toBe(lightColor);
+    await page.screenshot({ path: info.outputPath("menu-oscuro.png"), animations: "disabled" });
+    await page.getByRole("link", { name: "Ajustes de cuenta" }).click();
+    await expect(page.getByRole("textbox", { name: "Nombre", exact: true })).toHaveValue("Emilia Rojas");
+    await page.getByRole("link", { name: "Datos locales", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Almacenamiento local" })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("navigation", { name: "Secciones del perfil" }).getByRole("link", { name: "Cuenta" })).toHaveAttribute("aria-current", "page");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
   test("volver a los cinco modos visitados no repite el skeleton a " + width + " px", async ({ page, baseURL }) => {
     await page.setViewportSize({ width, height: 900 });
     await enableLocalApp(page, baseURL);

@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { sileo } from "sileo";
-import { Bell, Check, ChevronLeft, ChevronRight, CircleHelp, Clock3, Play, Sun, Moon, Target, X } from "lucide-react";
+import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Play, Settings2, Sun, Moon, Target } from "lucide-react";
 import { DEMO_EXAM_EVENT, DEMO_EXAM_QUESTION_COUNT, answeredDemoExamCount, readDemoExamProgress, type DemoExamProgress } from "@/lib/demo-exam-progress";
-import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { getSyncOwner } from "@/lib/sync/local";
+import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
+import { ProfileAvatar } from "./profile-avatar";
+import { useAccount } from "./use-account";
 
 export function announce(title: string, subtitle: string, variant: "info" | "success" = "info") {
   sileo.clear();
@@ -338,9 +339,15 @@ function HomeActions({
   floating?: boolean;
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
+  const { account } = useAccount();
+  const name = account?.user ? account.profile?.displayName?.trim() : "";
+  const panelId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
   const notificationOpen = useRef(false);
   const notificationTimer = useRef<number | null>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  useEffect(() => setProfileOpen(false), [pathname]);
 
   const toggleNotifications = () => {
     if (notificationOpen.current) {
@@ -394,62 +401,63 @@ function HomeActions({
         <span className="absolute right-[9px] top-[9px] h-1.5 w-1.5 rounded-full bg-[#fb923c]" />
       </motion.button>
 
-      <div ref={profileRef} className="relative">
+      <div ref={profileRef} className="relative"
+        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setProfileOpen(false); }}
+        onKeyDown={event => {
+          if (event.key === "Escape" && profileOpen) {
+            event.stopPropagation();
+            setProfileOpen(false);
+            trigger.current?.focus();
+          }
+        }}>
         <motion.button
+          ref={trigger}
+          type="button"
           whileTap={{ scale: .94 }}
           aria-label="Abrir perfil"
           aria-expanded={profileOpen}
+          aria-controls={profileOpen ? panelId : undefined}
           onClick={() => setProfileOpen((value) => !value)}
-          className="soft-button grid h-10 w-10 place-items-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[11px] font-extrabold text-[var(--text)]"
+          className="surface flex min-h-11 items-center gap-2 rounded-[14px] py-1 pl-1.5 pr-2.5 text-[13px] font-extrabold hover:border-[var(--border-strong)] aria-expanded:border-[var(--nav-active-border)]"
         >
-          MI
+          <ProfileAvatar name={name} />
+          <span>Perfil</span>
+          <ChevronDown aria-hidden size={14} className={`text-[var(--muted)] motion-safe:transition-transform ${profileOpen ? "rotate-180" : ""}`} />
         </motion.button>
 
-        <AnimatePresence>
-          {profileOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -8, scale: .97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -6, scale: .98 }}
-              transition={{ duration: .16, ease: [.22, 1, .36, 1] }}
-              className="surface-raised absolute right-0 top-[calc(100%+10px)] z-[80] w-[300px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-2xl"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-sm font-extrabold text-[var(--text)]">Tu perfil</h2>
-                <button type="button" aria-label="Cerrar perfil" onClick={() => setProfileOpen(false)} className="soft-button grid h-8 w-8 place-items-center rounded-lg">
-                  <X size={16} />
-                </button>
+        {profileOpen && (
+          <motion.div
+            id={panelId}
+            initial={{ opacity: 0, y: -8, scale: .97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: .16, ease: [.22, 1, .36, 1] }}
+            className="surface-raised absolute right-0 top-[calc(100%+8px)] z-[80] w-[min(17rem,calc(100vw-2rem))] rounded-2xl p-1.5"
+          >
+            <Link href="/app/perfil" onClick={() => setProfileOpen(false)} className="flex items-center gap-3 rounded-[11px] px-3 py-3 transition-colors hover:bg-[var(--surface-2)]">
+              <ProfileAvatar name={name} />
+              <div className="min-w-0">
+                <div className="truncate text-sm font-extrabold">{name || "Mi perfil"}</div>
+                <div className="text-xs text-[var(--muted)]">Ver mi progreso</div>
               </div>
+              <ChevronRight aria-hidden size={16} className="ml-auto shrink-0 text-[var(--muted)]" />
+            </Link>
+            <div className="mx-2 my-1 border-t border-[var(--border)]" />
+            <Link href="/app/perfil?seccion=cuenta" onClick={() => setProfileOpen(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[13px] font-bold hover:bg-[var(--surface-2)]">
+              <Settings2 aria-hidden size={17} className="text-[var(--muted)]" /> Ajustes de cuenta
+            </Link>
 
-              <Link href="/app/perfil" onClick={() => setProfileOpen(false)} className="mt-3 flex items-center gap-3 rounded-xl p-2.5 transition-colors hover:bg-[var(--surface-2)]">
-                <div
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full border text-[11px] font-extrabold"
-                  style={{ borderColor: "color-mix(in srgb, var(--primary) 28%, var(--border))", background: "var(--surface-2)", color: "var(--text)" }}
-                >
-                  MI
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-extrabold text-[var(--text)]">Mi perfil</div>
-                  <div className="mt-0.5 text-[11px] font-medium text-[var(--muted)]">Estudiante · Matemática M1</div>
-                </div>
-              </Link>
+            <button type="button" onClick={() => setDark(!dark)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[13px] font-bold hover:bg-[var(--surface-2)]">
+              {dark ? <Sun size={17} className="text-[var(--muted)]" /> : <Moon size={17} className="text-[var(--muted)]" />}
+              {dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
+            </button>
 
-              <div className="my-2 border-t border-[var(--border)]" />
+            <button type="button" onClick={openTour} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[13px] font-bold hover:bg-[var(--surface-2)]">
+              <CircleHelp size={17} className="text-[var(--muted)]" />
+              Recorrido de ayuda
+            </button>
 
-              <button type="button" onClick={() => setDark(!dark)} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left text-xs font-bold text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]">
-                {dark ? <Sun size={17} className="text-[#ffb86a]" /> : <Moon size={17} className="text-[var(--secondary)]" />}
-                {dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
-              </button>
-
-              <button type="button" onClick={openTour} className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left text-xs font-bold text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]">
-                <CircleHelp size={17} className="text-[var(--muted)]" />
-                Recorrido de ayuda
-              </button>
-
-              <div className="mt-2 px-2.5 pt-2 text-[10px] font-medium text-[var(--muted-2)]">{getSyncOwner() ? "Cuenta personal" : "Modo invitado · Solo este dispositivo"}</div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+          </motion.div>
+        )}
       </div>
     </div></MotionConfig>
   );

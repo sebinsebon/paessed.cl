@@ -30,7 +30,7 @@ export function validFlow(value: Record<string, unknown> | null, nonce: string |
 /** Return destinations are fixed by the server; never accept next/redirect URL inputs. */
 export function authDestination(purpose: AuthPurpose, setupPassword = false): string {
   if (purpose === "recover" || (purpose === "reauth" && setupPassword)) return "/auth/password";
-  return purpose === "link" || purpose === "reauth" ? "/app/perfil" : "/bienvenida";
+  return purpose === "link" || purpose === "reauth" ? "/app/perfil?seccion=cuenta" : "/bienvenida";
 }
 
 export function canSetGooglePassword(user: { email?: string; email_confirmed_at?: string; identities?: { provider: string }[] }): boolean {

@@ -36,6 +36,7 @@ test("guest, separate accounts, explicit logout and pending queues stay isolated
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "2 nodos", exact: true })).toHaveAttribute("aria-pressed", "true");
   expect((await readAccount(page, A, "state"))[0].goal).toBe(1);
+  await page.getByRole("link", { name: "Cuenta", exact: true }).click();
   await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/app/perfil");
@@ -57,7 +58,7 @@ test("an open profile keeps the account shown on screen when another tab changes
     requestedAccount = route.request().headers()["x-paessed-account"];
     return route.fulfill({ status: 409, json: { error: "La cuenta cambió en otra pestaña." } });
   });
-  await page.goto("/app/perfil");
+  await page.goto("/app/perfil?seccion=cuenta");
   const name = page.getByRole("textbox", { name: "Nombre", exact: true });
   await expect(name).toHaveValue("Cuenta Uno");
   user = B;
@@ -76,7 +77,7 @@ test("a student with only Google can start setting the first password from their
     revision: 0, generation: 0, catalogRevision: "gold-0.7-sync-1", acknowledgements: [], changes: [], conflicts: [], hasMore: false, cursor: 0,
   } }));
   await page.route("**/api/auth/reauth-google", route => route.fulfill({ json: { ok: true } }));
-  await page.goto("/app/perfil");
+  await page.goto("/app/perfil?seccion=cuenta");
   await expect(page.getByRole("button", { name: /contraseña por correo/ })).toHaveCount(0);
   const requestPromise = page.waitForRequest(request => request.url().endsWith("/api/auth/reauth-google"));
   await page.getByRole("button", { name: "Añadir contraseña con Google" }).click();
@@ -116,18 +117,21 @@ test("legacy version 2 backups restore the learning state through the current pr
   const zip = new JSZip();
   zip.file("manifest.json", JSON.stringify({ format: "paessed-browser-backup", version: 2, createdAt: "2026-11-01T12:00:00Z", categories: ["learning"], items: [], exams: [],
     learning: { state: { version: 1, learnerId: A, seed: 42, revision: 0, goal: 3, attempts: [], exposures: [], nodes: [], diagnostic: null }, sessions: {} } }));
-  await page.goto("/app/perfil");
+  await page.goto("/app/perfil?seccion=datos");
   await expect(page.getByTestId("backup-panel")).toHaveAttribute("data-ready", "true");
   const input = page.locator('input[aria-label="Seleccionar respaldo PAESSED"]');
   const backup = await zip.generateAsync({ type: "nodebuffer" });
   await input.setInputFiles({ name: "respaldo-incompleto.zip", mimeType: "application/zip", buffer: backup.subarray(0, -12) });
   await expect(page.getByText(/directorio final ausente/)).toBeVisible();
+  await page.getByRole("link", { name: "Mi progreso", exact: true }).click();
   await expect(page.getByRole("button", { name: "2 nodos", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "Datos locales", exact: true }).click();
   await input.setInputFiles({ name: "respaldo-v2.zip", mimeType: "application/zip", buffer: backup });
   await expect(page.getByTestId("backup-import-preview")).toBeVisible();
   await page.getByRole("button", { name: "Restaurar datos", exact: true }).click();
   await page.getByRole("button", { name: "Confirmar restauración", exact: true }).click();
   await expect(page.getByText(/Restauración terminada/)).toBeVisible();
+  await page.getByRole("link", { name: "Mi progreso", exact: true }).click();
   await expect(page.getByRole("button", { name: "3 nodos", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.screenshot({ path: "test-results/backend-profile.png", fullPage: true });
 });

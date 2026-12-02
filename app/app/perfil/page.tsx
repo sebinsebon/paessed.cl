@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description: "Paessed - Dashboard - Perfil",
 };
 
-import { LearningProfilePage } from "@/components/learning-overview";
+import { LearningProfilePage } from "@/components/learning-profile";
 
 export default function ProfilePage() {
   return <LearningProfilePage />;

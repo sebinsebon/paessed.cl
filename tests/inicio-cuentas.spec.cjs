@@ -303,10 +303,12 @@ test("dev registration, logout, email login and Google simulation make no remote
   page.on("request", request => { if (/\/api\/(auth|sync|onboarding)|\/auth\/v1|accounts\.google/.test(request.url())) remote.push(request.url()); });
   await registerTestAccount(page);
   const firstId = await page.evaluate(() => localStorage.getItem("paessed-dev:active-account"));
-  await page.goto("/app/perfil");
+  await page.goto("/app/perfil?seccion=cuenta");
   await expect(page.getByText("estudiante@example.test", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Mi progreso", exact: true }).click();
   await page.getByRole("button", { name: "3 nodos", exact: true }).click();
   await expect.poll(async () => (await devAccountState(page))?.goal).toBe(3);
+  await page.getByRole("link", { name: "Cuenta", exact: true }).click();
   await page.getByRole("button", { name: "Cerrar sesión", exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.getByRole("button", { name: "Continuar con correo", exact: true }).click();
