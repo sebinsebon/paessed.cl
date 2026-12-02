@@ -90,7 +90,7 @@ test("Inicio y Perfil comparten la consulta de sesión de la entrada privada", a
     if (path === "perfil") await page.getByRole("button", { name: "Abrir perfil" }).filter({ visible: true }).first().click();
     await page.locator(`a[href="/app/${path}"]:visible`).first().click();
     await expect(page).toHaveURL(new RegExp(`/app/${path}$`));
-    if (path === "perfil") await expect(page.getByRole("textbox", { name: "Nombre", exact: true })).toHaveValue("Cuenta A");
+    if (path === "perfil") await expect(page.getByRole("heading", { name: "Cuenta A", exact: true })).toBeVisible();
     if (path === "inicio") await expect(greeting(page)).toContainText("Cuenta A");
   }
   expect(sessions).toBe(1);
@@ -133,7 +133,7 @@ test("guardar Perfil actualiza la sesión compartida con una sola revalidación"
     displayName = "Nombre confirmado";
     return route.fulfill({ json: { ok: true } });
   });
-  await page.goto("/app/perfil");
+  await page.goto("/app/perfil?seccion=cuenta");
   const name = page.getByRole("textbox", { name: "Nombre", exact: true });
   await expect(name).toHaveValue("Cuenta A");
   const opened = sessions;
@@ -629,7 +629,7 @@ test("un respaldo antiguo elegido en Perfil recupera el resultado demo solo para
     format: "paessed-browser-backup", version: 1, createdAt: "2026-11-01T12:00:00Z",
     categories: ["sessions"], items: [{ key: "paessed-last-exam", category: "sessions", value: result }], exams: [],
   }));
-  await page.goto("/app/perfil");
+  await page.goto("/app/perfil?seccion=datos");
   await expect(page.getByTestId("backup-panel")).toHaveAttribute("data-ready", "true");
   await page.locator('input[aria-label="Seleccionar respaldo PAESSED"]').setInputFiles({
     name: "respaldo-demo-v1.zip", mimeType: "application/zip", buffer: await zip.generateAsync({ type: "nodebuffer" }),

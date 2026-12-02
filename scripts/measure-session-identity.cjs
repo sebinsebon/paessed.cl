@@ -36,8 +36,8 @@ async function withPage(browser, origin, width, work) {
           const elapsed = Math.round(performance.now() - start);
           if (location.pathname === pathname) {
             if (mode === "profile") {
-              const input = document.querySelector('[aria-labelledby="account-title"] input[autocomplete="name"]');
-              if (visible(input) && input.value === name) return resolve({ personalizedMs: elapsed });
+              const heading = [...document.querySelectorAll("main h1")].find(visible);
+              if (heading?.textContent === name) return resolve({ personalizedMs: elapsed });
             } else {
               const heading = document.querySelector("main h1");
               const actions = [...document.querySelectorAll('main a[href="/app/ensayos"]')];

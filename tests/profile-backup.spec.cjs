@@ -7,7 +7,7 @@ const JSZip = require("jszip");
 
 test("Perfil exports only selected slices and restores drawings without replacing answers", async ({ page }) => {
   const key = "paessed-imported-essay-progress-v1-backup-test";
-  await page.goto("/app/perfil");
+  await page.goto("/app/perfil?seccion=datos");
   await page.evaluate((storageKey) => {
     localStorage.setItem(storageKey, JSON.stringify({
       index: 1, answers: { "0": "A" }, bookmarks: [1],
@@ -58,7 +58,7 @@ test("Perfil can export and reimport the source archive of a local exam", async 
   });
   await page.getByRole("button", { name: "Importar ensayo", exact: true }).click();
   await page.getByRole("button", { name: "Importado", exact: true }).waitFor();
-  await page.goto("/app/perfil");
+  await page.goto("/app/perfil?seccion=datos");
   await expect(page.getByText(/^ENSAYO TESLA M1/)).toBeVisible();
   const downloadEvent = page.waitForEvent("download");
   await page.getByRole("button", { name: "Descargar respaldo" }).click();

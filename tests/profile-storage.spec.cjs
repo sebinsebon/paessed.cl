@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 test("Perfil measures local categories and removes drawings without touching answers", async ({ page }) => {
-  await page.goto("/app/perfil");
+  await page.goto("/app/perfil?seccion=datos");
   await page.evaluate(() => {
     localStorage.setItem("paessed-imported-essay-progress-v1-test", JSON.stringify({
       index: 1,
@@ -39,7 +39,7 @@ test("Perfil lists stored exam weight and deletes only a confirmed local package
   await page.locator('input[type="file"]').setInputFiles({ name: "TESLA.paessed", mimeType: "application/zip", buffer });
   await page.getByRole("button", { name: "Importar ensayo", exact: true }).click();
   await page.getByRole("button", { name: "Importado", exact: true }).waitFor();
-  await page.goto("/app/perfil");
+  await page.goto("/app/perfil?seccion=datos");
   await expect(page.getByRole("heading", { name: "Almacenamiento local" })).toBeVisible();
   await expect(page.getByText(/^ENSAYO TESLA M1/)).toBeVisible();
   const exam = page.getByRole("button", { name: /Eliminar ensayo ENSAYO TESLA/ });

@@ -64,9 +64,9 @@ test("OAuth destinations never accept external destinations", () => {
   assert.equal(authDestination("signin"), "/bienvenida");
   assert.equal(authDestination("signup"), "/bienvenida");
   assert.equal(authDestination("recover"), "/auth/password");
-  assert.equal(authDestination("link"), "/app/perfil");
+  assert.equal(authDestination("link"), "/app/perfil?seccion=cuenta");
   assert.equal(authDestination("reauth", true), "/auth/password");
-  assert.equal(authDestination("reauth"), "/app/perfil");
+  assert.equal(authDestination("reauth"), "/app/perfil?seccion=cuenta");
   assert.equal(authDestination("signin", true), "/bienvenida");
   assert.equal(configuredOrigin("https://paessed.cl"), "https://paessed.cl");
   assert.equal(configuredOrigin("http://localhost:3000"), "http://localhost:3000");

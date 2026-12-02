@@ -20,7 +20,7 @@ test("Default exam delivers real evidence, resumes, and an encrypted backup rest
   await expect.poll(async()=> (await state(page)).attempts.length).toBe(1);
   const before=await state(page);expect(before.attempts).toHaveLength(1);expect(before.attempts[0].eligible).toBe(true);expect(before.attempts[0].correct).toBe(true);
   await page.reload();await expect(page.getByRole("heading",{name:"Ensayo finalizado"})).toBeVisible();expect((await state(page)).attempts).toHaveLength(1);
-  await page.goto("/app/perfil");
+  await page.goto("/app/perfil?seccion=datos");
   await expect(page.getByRole("heading",{name:"Copias de seguridad"})).toBeVisible();
   const download=page.waitForEvent("download");await page.getByRole("button",{name:"Descargar respaldo"}).click();
   const bytes=fs.readFileSync(await(await download).path());
@@ -33,7 +33,7 @@ test("Default exam delivers real evidence, resumes, and an encrypted backup rest
   const decipher = createDecipheriv("aes-256-gcm", key, iv);
   decipher.setAuthTag(cipher.getAuthTag());
   const decrypted = Buffer.concat([decipher.update(encrypted), decipher.final()]);
-  const fresh=await browser.newContext({baseURL});const target=await fresh.newPage();await enableLocalApp(target,baseURL);await target.goto("/app/perfil");
+  const fresh=await browser.newContext({baseURL});const target=await fresh.newPage();await enableLocalApp(target,baseURL);await target.goto("/app/perfil?seccion=datos");
   await expect(target.getByTestId("backup-panel")).toHaveAttribute("data-ready","true");
   await target.locator('input[aria-label="Seleccionar respaldo PAESSED"]').setInputFiles({name:"PAESSED.zip",mimeType:"application/zip",buffer:decrypted});
   await expect(target.getByTestId("backup-import-preview")).toBeVisible();await target.getByRole("button",{name:"Restaurar datos",exact:true}).click();await target.getByRole("button",{name:"Confirmar restauración"}).click();await expect(target.getByText(/Restauración terminada/)).toBeVisible();
