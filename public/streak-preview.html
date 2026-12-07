@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="es" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAESSED — Animaciones de racha</title><style>
+:root{color-scheme:light;--surface:#fff;--border:#e2e8f0;--text:#0f172a;--text-warm:#584237;--primary-soft:#ffedd5;--nav-active-border:#df935b;--muted:#64748b;--shadow-1:0 2px 8px #0001;--canvas:#f8fafc}html.dark{color-scheme:dark;--surface:#111827;--border:#404e65;--text:#f8fafc;--text-warm:#e6d5cc;--primary-soft:#3a1d0d;--nav-active-border:#c7783f;--muted:#9aa8bc;--shadow-1:0 2px 8px #0003;--canvas:#0b1020}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--text);font:15px/1.5 system-ui,sans-serif;min-height:100vh}main{max-width:1000px;margin:auto;padding:28px 18px 60px}h1{font-size:30px;margin:0}h2{font-size:18px;margin:0 0 12px}p{color:var(--muted)}button,select{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:9px 13px;border-radius:10px;cursor:pointer}button:hover{border-color:#fb923c}button:focus-visible,select:focus-visible{outline:2px solid #fb923c;outline-offset:2px}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.tile{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:14px;display:grid;justify-items:center;text-align:center;gap:4px}.tile small{color:var(--muted)}.stage{display:grid;grid-template-columns:minmax(170px,230px) 1fr;gap:20px;align-items:stretch;margin:20px 0 28px}.demoSidebar{border:1px solid var(--border);border-radius:18px;background:var(--surface);min-height:245px;display:flex;flex-direction:column;padding:14px;overflow:hidden}.demoSidebar .label{font-weight:800}.sideSlot{margin-top:auto}.demoBanner{min-height:245px;display:flex;align-items:center}.demoBanner .coverContent{width:100%}.simulated-exit{animation:preview-exit .27s cubic-bezier(.22,1,.36,1) both}.simulated-return{animation:preview-return .27s cubic-bezier(.22,1,.36,1) both}@keyframes preview-exit{to{opacity:0;transform:translateY(24px)}}@keyframes preview-return{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.hidden{display:none!important}.status{font-size:13px;color:var(--muted)}@media(max-width:600px){.stage{grid-template-columns:1fr}.demoSidebar{min-height:140px}.demoBanner{min-height:145px}}@media(prefers-reduced-motion:reduce){.simulated-exit,.simulated-return{animation:none}}
+.cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: var(--shadow-1);
+}
+
+html.dark .cover { background: linear-gradient(105deg, var(--surface) 0%, var(--surface) 55%, #0d1423 100%); }
+
+.coverContent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 166px;
+  padding: 10px 52px 10px 32px;
+}
+
+.profileIdentity {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.streakAnchor {
+  position: relative;
+  width: 148px;
+  height: 145px;
+}
+
+.streakVisual {
+  position: absolute;
+  inset: 0;
+}
+
+.sidebarStreakCard {
+  display: grid;
+  grid-template-columns: 73px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 76px;
+  padding-inline: 9px 13px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary-soft) 33%, var(--surface));
+  color: var(--text-warm);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.sidebarStreakCard:hover {
+  border-color: var(--nav-active-border);
+  background: color-mix(in srgb, var(--primary-soft) 68%, var(--surface));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sidebarStreakCard { transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease; }
+  .sidebarStreakCard:active { transform: translateY(2px) scale(.985); }
+}
+
+.sidebarStreakCard .streakAnchor {
+  width: 73px;
+  height: 72px;
+}
+
+.streakVisual[data-placement="sidebar"] .streak {
+  transform: translate(-5px, -3px) scale(.55);
+  transform-origin: top left;
+}
+
+.streakVisual[data-placement="sidebar"] .streakCaption { display: none; }
+
+.streak {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 148px;
+  padding-bottom: 3px;
+}
+
+.streakArtwork {
+  position: relative;
+  width: 126px;
+  height: 124px;
+  perspective: 520px;
+  isolation: isolate;
+}
+
+.streakShadow {
+  position: absolute;
+  inset: auto 15px 1px 16px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #9a360854, transparent 73%);
+}
+
+.streakDepth, .streakFlame {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.streakDepth {
+  transform: rotateX(8deg) rotateY(-17deg) rotateZ(-5deg);
+}
+
+.streakFlame {
+  --outline: path("M 55 4 C 69 9 87 22 91 42 C 94 47 99 42 104 33 C 109 34 115 47 117 57 C 128 94 100 120 66 122 C 32 124 9 110 8 84 C 7 65 18 52 31 42 C 31 53 34 58 40 60 C 50 52 57 29 52 11 Q 50 3 55 4 Z");
+  transform-origin: 50% 79%;
+}
+
+.flameSide, .flameFace, .flameCore, .flameGlint, .streakCount {
+  position: absolute;
+  inset: 0;
+}
+
+.flameSide {
+  clip-path: var(--outline);
+  transform: translate(6px, 4px) translateZ(-8px);
+  background: linear-gradient(155deg, #ffae35 0%, #d4470c 49%, #98260c 100%);
+}
+
+.flameFace {
+  clip-path: var(--outline);
+  background: radial-gradient(ellipse at 34% 7%, #fff6be 0%, #ffd970 22%, transparent 53%),
+    linear-gradient(146deg, #ffcd60 10%, #ff9a26 49%, #f46013 76%, #ce360a 100%);
+}
+
+.flameCore {
+  clip-path: path("M 62 48 C 71 54 69 64 77 70 Q 85 75 91 63 C 101 71 104 86 96 100 C 89 113 75 116 60 116 C 39 116 25 104 28 87 C 29 78 36 71 42 69 Q 43 81 50 78 C 52 68 62 61 62 48 Z");
+  background: linear-gradient(154deg, #fff7ca 42%, #ffe480 73%, #ffb635 100%);
+  transform: translateZ(1px);
+}
+
+.flameGlint {
+  clip-path: path("M 55 8 C 65 10 77 24 82 36 C 82 38 79 39 78 36 C 72 27 64 19 54 17 C 51 15 51 9 55 8 Z M 23 65 C 24 63 27 65 26 68 C 22 75 20 83 22 91 C 21 94 19 93 18 90 C 15 81 18 72 23 65 Z");
+  background: #fff9da;
+  opacity: .8;
+  transform: translateZ(2px);
+}
+
+.streakCount {
+  inset: 67px 9px auto;
+  text-align: center;
+  color: #732504;
+  font-size: 39px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.07em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px #fff4be;
+  transform: translateZ(10px) rotateZ(5deg) rotateY(12deg);
+}
+
+.streakCount[data-compact="true"] {
+  font-size: 23px;
+  line-height: 39px;
+}
+
+.streakCaption {
+  margin-top: 2px;
+  color: var(--text-warm);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+}
+
+.ember {
+  position: absolute;
+  top: 38px;
+  left: 17px;
+  width: 6px;
+  height: 8px;
+  border-radius: 5px;
+  background: linear-gradient(#ffd36a, #f97316);
+  opacity: 0;
+  transform: rotate(20deg);
+}
+
+.ember:nth-last-child(2) { top: 35px; right: 3px; left: auto; width: 5px; height: 7px; }
+.ember:last-child { top: 32px; left: 33px; width: 4px; height: 5px; }
+
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .streakVisual[data-lit="true"] .streakFlame { animation: flame-sway 3.4s ease-in-out infinite; }
+  .streakVisual[data-lit="true"] .streakShadow { animation: flame-shadow 3.4s ease-in-out infinite; }
+  .streakVisual[data-lit="true"] .ember { animation: rise 2.8s linear infinite; }
+  .streakVisual[data-lit="true"] .ember:nth-last-child(2) { animation-delay: -.7s; }
+  .streakVisual[data-lit="true"] .ember:last-child { animation-delay: -1.45s; }
+  .panelEnter { animation: panel-enter 270ms cubic-bezier(.22,1,.36,1) both; }
+}
+
+@keyframes panel-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes flame-sway {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2px) scaleY(1.025); }
+}
+
+@keyframes flame-shadow {
+  0%, 100% { transform: scaleX(1); opacity: .9; }
+  50% { transform: scaleX(.86); opacity: .55; }
+}
+
+@keyframes rise {
+  0%, 9% { transform: translate(0, 10px) rotate(23deg) scale(.45); opacity: 0; }
+  25% { opacity: .9; }
+  68%, 100% { transform: translate(7px, -27px) rotate(-25deg) scale(.25); opacity: 0; }
+}
+
+@media (max-width: 639px) {
+  .coverContent { min-height: 134px; gap: 10px; padding: 10px 13px 10px 16px; }
+  .profileIdentity { gap: 10px; }
+  .profileIdentity > :first-child { width: 48px; height: 48px; font-size: 18px; border-radius: 14px; }
+  .streakAnchor { width: 88px; height: 110px; }
+  .streak { width: 88px; }
+  .streakArtwork { height: 90px; width: 126px; }
+  .streakDepth { inset: 0 0 auto; height: 124px; transform: translateY(-18px) scale(.72) rotateX(8deg) rotateY(-13deg) rotateZ(-5deg); }
+  .streakShadow { inset: auto 28px 0; }
+  .ember { left: 25px; }
+  .ember:nth-last-child(2) { right: 19px; }
+  .ember:last-child { left: 44px; }
+  .streakCaption { font-size: 10px; }
+}
+
+/* Warm fill is independent of the streak count and is clipped to daily progress. */
+.streakVisual { --flame-speed: 3s; --ember-speed: 3s; --glow-alpha: .18; }
+.streakVisual[data-tier="warm"] { --flame-speed: 2.5s; --ember-speed: 2.5s; --glow-alpha: .32; }
+.streakVisual[data-tier="blaze"] { --flame-speed: 1.9s; --ember-speed: 1.9s; --glow-alpha: .48; }
+.streakVisual[data-tier="legend"] { --flame-speed: 1.5s; --ember-speed: 1.5s; --glow-alpha: .65; }
+.flameEmptySide, .flameEmpty, .flameFill { position: absolute; inset: 0; }
+.flameEmptySide { clip-path: var(--outline); transform: translate(6px,4px) translateZ(-8px); background: #83766e; }
+.flameEmpty { clip-path: var(--outline); background: linear-gradient(150deg,#e9e1da,#b8aca1 58%,#8d8179); }
+.flameFill { clip-path: inset(var(--flame-empty) -10px -8px -8px); transition: clip-path 750ms cubic-bezier(.22,1,.36,1); transform: translateZ(2px); }
+.streakVisual[data-lit="false"] .streakCount { color: #433a33; text-shadow: 0 1px #e9e1da; }
+.streakVisual[data-lit="false"] .streakShadow { background: radial-gradient(ellipse,#75675d55,transparent 73%); }
+.streakVisual[data-tier="unknown"] .ash { display: none; }
+.streakGlow { position: absolute; inset: 6px 2px 0; border-radius: 50%; background: radial-gradient(ellipse,#ffac3055,transparent 68%); opacity: 0; pointer-events:none; }
+.streakVisual[data-full="true"] .streakGlow { opacity: var(--glow-alpha); }
+/* Cold ash: matte, fractured flakes and a small deposit at the base.
+   The ash never uses the warm glow or the ember animation. */
+.ash {
+  position: absolute;
+  z-index: 2;
+  bottom: 25px;
+  left: 14px;
+  width: 10px;
+  height: 7px;
+  clip-path: polygon(0 38%, 25% 10%, 64% 0, 100% 34%, 79% 62%, 58% 100%, 20% 80%);
+  background: linear-gradient(152deg, #e0d8cf 0 31%, #a99d91 32% 65%, #796e64 66%);
+  opacity: 0;
+  pointer-events: none;
+  --ash-x: -10px;
+  --ash-y: 22px;
+  --ash-turn: -105deg;
+}
+.ash:nth-of-type(2) {
+  left: auto;
+  right: 8px;
+  bottom: 42px;
+  width: 9px;
+  height: 6px;
+  clip-path: polygon(0 0, 61% 12%, 100% 52%, 67% 100%, 18% 74%);
+  --ash-x: 5px;
+  --ash-y: 38px;
+  --ash-turn: 95deg;
+}
+.ash:nth-of-type(3) {
+  left: 23px;
+  bottom: 52px;
+  width: 7px;
+  height: 5px;
+  clip-path: polygon(12% 0, 100% 27%, 71% 100%, 0 73%);
+  --ash-x: -5px;
+  --ash-y: 48px;
+  --ash-turn: -65deg;
+}
+.streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash { opacity: .85; }
+.streakVisual[data-lit="false"]:not([data-tier="unknown"]) .streakArtwork::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: auto 13px 1px;
+  height: 12px;
+  pointer-events: none;
+  background:
+    linear-gradient(145deg, #b3a99f 50%, #766d64 51%) 13% 82% / 11px 5px no-repeat,
+    linear-gradient(35deg, #82776d 40%, #c0b6ac 41%) 31% 62% / 8px 5px no-repeat,
+    linear-gradient(160deg, #c8c1b8 45%, #8a8077 46%) 47% 82% / 14px 6px no-repeat,
+    linear-gradient(30deg, #756b62 48%, #a99f95 49%) 69% 75% / 12px 5px no-repeat,
+    linear-gradient(145deg, #c5bbb1 40%, #8f8378 41%) 86% 85% / 8px 4px no-repeat,
+    radial-gradient(ellipse at 50% 85%, #82766b88, transparent 66%);
+  clip-path: polygon(0 100%, 0 80%, 10% 56%, 21% 72%, 34% 35%, 44% 57%, 56% 24%, 68% 60%, 80% 45%, 92% 72%, 100% 88%, 100% 100%);
+}
+@media (max-width: 639px) {
+  .ash { left: 25px; }
+  .ash:nth-of-type(2) { right: 22px; }
+  .ash:nth-of-type(3) { left: 35px; }
+  .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .streakArtwork::after { inset-inline: 33px; }
+}
+
+/* Hover highlights the existing silhouette, without changing its perspective.
+   Cold flames retain a neutral halo; lit flames get a warm one. */
+.streakVisual { --hover-halo: #a39a91a0; --hover-edge: #c8bfb775; }
+.streakVisual[data-lit="true"] { --hover-halo: #ff9c3475; --hover-edge: #ffc86c90; }
+@media (hover: hover) {
+  .streak:hover .streakArtwork,
+  .sidebarStreakCard:hover .streakArtwork {
+    filter: drop-shadow(0 0 3px var(--hover-edge)) drop-shadow(0 0 9px var(--hover-halo));
+  }
+}
+.sidebarStreakCard:focus-visible .streakArtwork {
+  filter: drop-shadow(0 0 3px var(--hover-edge)) drop-shadow(0 0 9px var(--hover-halo));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .streakArtwork { transition: filter 240ms ease, transform 240ms cubic-bezier(.2,.7,.3,1); }
+  @media (hover: hover) {
+    .streak:hover .streakArtwork,
+    .sidebarStreakCard:hover .streakArtwork { transform: scale(1.035); }
+  }
+  .sidebarStreakCard:focus-visible .streakArtwork { transform: scale(1.035); }
+}
+.streakVisual:not([data-full="true"]) .ember:nth-last-child(2), .streakVisual:not([data-full="true"]) .ember:last-child { display: none; }
+.streakVisual[data-tier="spark"] .ember:last-child { display: none; }
+.dailyProgress { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; font-weight: 700; line-height: 1.25; }
+@media (prefers-reduced-motion: no-preference) {
+  .streakVisual[data-lit="true"] .streakFlame { animation: flame-sway var(--flame-speed) ease-in-out infinite; }
+  .streakVisual[data-lit="true"] .ember { animation-duration: var(--ember-speed); }
+  .streakVisual[data-full="true"] .streakGlow { animation: streak-glow 2s ease-in-out infinite; }
+  .streakVisual[data-full="true"] .flameFill { animation: streak-ignite .7s cubic-bezier(.22,1,.36,1) both; }
+  .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash { animation: ash-drift 5.6s ease-in-out infinite; }
+  .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash:nth-of-type(2) { animation-delay: -1.9s; animation-duration: 6.2s; }
+  .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash:nth-of-type(3) { animation-delay: -4s; animation-duration: 7s; }
+}
+@keyframes streak-glow { 0%,100% { opacity: var(--glow-alpha); transform: scale(.96); } 50% { opacity: calc(var(--glow-alpha) + .2); transform: scale(1.07); } }
+@keyframes streak-ignite { 0% { filter: brightness(1); } 35% { filter: brightness(1.35); } 100% { filter: brightness(1); } }
+@keyframes ash-drift {
+  0% { transform: translate(0,-4px) rotate(-15deg); opacity: 0; }
+  12% { opacity: .95; }
+  42% { transform: translate(calc(var(--ash-x) * .4), calc(var(--ash-y) * .35)) rotate(calc(var(--ash-turn) * .5)); opacity: 1; }
+  66% { transform: translate(var(--ash-x), var(--ash-y)) rotate(var(--ash-turn)); opacity: .9; }
+  73%, 86% { transform: translate(var(--ash-x), var(--ash-y)) rotate(var(--ash-turn)) scaleY(.65); opacity: .85; }
+  100% { transform: translate(var(--ash-x), var(--ash-y)) rotate(var(--ash-turn)) scaleY(.65); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .flameFill { transition: none; } }
+
+/* Independent route handoff: sidebar exits below; banner enters from above. */
+@media (prefers-reduced-motion: no-preference) {
+  .streakAnchor[data-streak-placement="banner"] { animation: streak-banner-enter 460ms cubic-bezier(.22,1,.36,1) 90ms both; }
+}
+@keyframes streak-banner-enter {
+  from { opacity: 0; transform: translateY(-18px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+</style></head><body><main><h1>Animaciones de racha</h1><p>Vista de pruebas con los mismos estilos del componente de PAESSED. No modifica tu progreso ni necesita una cuenta.</p><div class="controls"><button id="theme" type="button">Cambiar tema</button><button id="play" type="button">Reproducir todas las etapas</button><button id="stop" type="button">Detener</button><button id="handoff" type="button">Ir al perfil / volver</button><label>Días <select id="days"><option>0</option><option>1</option><option>7</option><option>15</option><option>30</option><option>100</option><option value="unknown">Sin datos</option></select></label><label>Nodos hoy <select id="today"><option>0</option><option>1</option><option>2</option><option>3</option></select> / 3</label></div><div id="status" class="status" aria-live="polite">0 días · 0/3 nodos · apagado</div><div class="stage"><div class="demoSidebar"><span class="label">PAESSED · Sidebar</span><div class="sideSlot" id="sideSlot"><div class="sidebarStreakCard"><div class="streakAnchor" data-streak-placement="sidebar"><div class="streakVisual" data-placement="sidebar" data-tier="ash" data-lit="false" data-full="false"><div class="streak"><div class="streakArtwork"><div class="streakShadow"></div><div class="streakGlow"></div><div class="streakDepth"><div class="streakFlame"><span class="flameEmptySide"></span><span class="flameEmpty"></span><span class="flameFill" style="--flame-empty:100%"><span class="flameSide"></span><span class="flameFace"></span><span class="flameCore"></span><span class="flameGlint"></span></span><span class="streakCount">0</span></div></div><span class="ash"></span><span class="ash"></span><span class="ash"></span><span class="ember"></span><span class="ember"></span><span class="ember"></span></div><span class="streakCaption">días de racha</span></div></div></div><span>Racha de estudio<span class="dailyProgress">0/3 nodos hoy</span></span><span>›</span></div></div></div><div class="cover demoBanner"><div class="coverContent"><div><small>Matemática M1</small><h2>Mi perfil</h2></div><div id="bannerSlot" class="hidden"><div class="streakAnchor" data-streak-placement="banner"><div class="streakVisual" data-placement="banner" data-tier="ash" data-lit="false" data-full="false"><div class="streak"><div class="streakArtwork"><div class="streakShadow"></div><div class="streakGlow"></div><div class="streakDepth"><div class="streakFlame"><span class="flameEmptySide"></span><span class="flameEmpty"></span><span class="flameFill" style="--flame-empty:100%"><span class="flameSide"></span><span class="flameFace"></span><span class="flameCore"></span><span class="flameGlint"></span></span><span class="streakCount">0</span></div></div><span class="ash"></span><span class="ash"></span><span class="ash"></span><span class="ember"></span><span class="ember"></span><span class="ember"></span></div><span class="streakCaption">días de racha</span></div></div></div></div></div></div></div><h2>Todos los estados</h2><p>Pasa el cursor sobre cada fuego para ver su hover. El progreso diario se reinicia cada día; los umbrales determinan la intensidad, no la fracción de llenado.</p><div class="tiles" id="tiles"></div></main><script>
+const badgeHTML="<div class=\"streakAnchor\" data-streak-placement=\"banner\"><div class=\"streakVisual\" data-placement=\"banner\" data-tier=\"ash\" data-lit=\"false\" data-full=\"false\"><div class=\"streak\"><div class=\"streakArtwork\"><div class=\"streakShadow\"></div><div class=\"streakGlow\"></div><div class=\"streakDepth\"><div class=\"streakFlame\"><span class=\"flameEmptySide\"></span><span class=\"flameEmpty\"></span><span class=\"flameFill\" style=\"--flame-empty:100%\"><span class=\"flameSide\"></span><span class=\"flameFace\"></span><span class=\"flameCore\"></span><span class=\"flameGlint\"></span></span><span class=\"streakCount\">0</span></div></div><span class=\"ash\"></span><span class=\"ash\"></span><span class=\"ash\"></span><span class=\"ember\"></span><span class=\"ember\"></span><span class=\"ember\"></span></div><span class=\"streakCaption\">días de racha</span></div></div></div>";
+const tierFor=d=>d===null?'unknown':d===0?'ash':d>=30?'legend':d>=15?'blaze':d>=7?'warm':'spark';
+const nameFor={unknown:'Sin datos',ash:'Cenizas',spark:'Chispa',warm:'Cálido',blaze:'Intenso',legend:'Legendario'};
+const apply=(root,days,today)=>{const v=root.querySelector('.streakVisual');if(!v)return;const progress=today/3;v.dataset.tier=tierFor(days);v.dataset.lit=String(progress>0);v.dataset.full=String(progress===1);v.querySelector('.flameFill').style.setProperty('--flame-empty',((1-progress)*100)+'%');const count=v.querySelector('.streakCount');count.textContent=days===null?'—':String(days);count.dataset.compact=String(days!==null&&String(days).length>=4);v.querySelector('.streakCaption').textContent=days===1?'día de racha':'días de racha';const daily=root.querySelector('.dailyProgress');if(daily)daily.textContent=today+'/3 nodos hoy';};
+const days=document.getElementById('days'),today=document.getElementById('today'),side=document.getElementById('sideSlot'),banner=document.getElementById('bannerSlot'),status=document.getElementById('status');let atProfile=false,timer=null;
+function update(){const d=days.value==='unknown'?null:Number(days.value),t=Number(today.value);apply(side,d,t);apply(banner,d,t);status.textContent=(d===null?'Sin datos':d+' días')+' · '+t+'/3 nodos · '+nameFor[tierFor(d)];}
+function set(d,t){days.value=d===null?'unknown':String(d);today.value=String(t);update();}
+function stop(){if(timer!==null)clearTimeout(timer);timer=null;}
+function handoff(){atProfile=!atProfile;if(atProfile){side.classList.remove('simulated-return');side.classList.add('simulated-exit');banner.classList.remove('hidden');}else{banner.classList.add('hidden');side.classList.remove('simulated-exit');side.classList.add('simulated-return');}}
+document.getElementById('theme').onclick=()=>document.documentElement.classList.toggle('dark');
+document.getElementById('handoff').onclick=handoff;document.getElementById('stop').onclick=stop;days.onchange=today.onchange=()=>{stop();update()};
+document.getElementById('play').onclick=()=>{stop();if(!atProfile)handoff();const sequence=[[0,0],[0,1],[0,2],[1,3],[1,0],[1,1],[1,2],[7,3],[7,0],[15,3],[15,0],[30,3],[30,0],[100,3]];let i=0;function next(){set(...sequence[i]);i++;if(i<sequence.length)timer=setTimeout(next,2400);else timer=null}next()};
+const states=[[0,0,'Apagado'],[0,1,'Primer nodo'],[0,2,'Segundo nodo'],[1,3,'Encendido'],[1,0,'Reinicio diario'],[7,3,'7 días'],[15,3,'15 días'],[30,3,'30 días'],[100,3,'100 días'],[null,0,'Sin datos']];
+states.forEach(([d,t,label])=>{const tile=document.createElement('article');tile.className='tile';tile.innerHTML='<strong>'+label+'</strong>'+badgeHTML+'<small>'+t+'/3 nodos · '+nameFor[tierFor(d)]+'</small>';document.getElementById('tiles').append(tile);apply(tile,d,t)});update();
+</script></body></html>

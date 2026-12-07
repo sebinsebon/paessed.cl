@@ -229,7 +229,7 @@ export function LearningRouteDashboard({
           CABECERA LIMPIA Y SOBRIA (PAESSED REAL)
           ========================================================================== */}
       <header className={styles.headerClean}>
-        <div><h1 className={styles.title}>Aprender</h1><p className={styles.muted}>Tu ruta de práctica en Matemática M1.</p></div>
+        <div><h1 className={`${styles.title} paessed-section-title-entry`}>Aprender</h1><p className={styles.muted}>Tu ruta de práctica en Matemática M1.</p></div>
         <button type="button" className={styles.mapButton} onClick={() => setMapaM1Open(true)} aria-label="Mapa M1"><Compass size={18} />Mapa M1<ArrowRight size={16} /></button>
       </header>
       <div className={styles.routeLayout}>

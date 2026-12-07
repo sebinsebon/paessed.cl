@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { MotionConfig, motion } from "motion/react";
 import { ArrowUpRight, BarChart3, CheckCheck, Database, Flag, Moon, Settings2, Sun, Zap } from "lucide-react";
 import { AppShell } from "./app-shell";
+import { PageHeadingTransition } from "./app-page-transition";
 import { AccountPanel } from "./account-panel";
 import { useLearning } from "./learning/use-learning";
 import { LocalStorageDashboard } from "./local-storage-dashboard";
@@ -108,7 +109,7 @@ export function LearningProfilePage() {
             <ProfileAvatar name={name} large />
             <div className="min-w-0">
               <p className="mb-1 text-xs font-bold text-[var(--muted)]">Matemática M1</p>
-              <h1 className="break-words text-[24px] font-extrabold leading-tight tracking-[-.04em] sm:text-4xl">{name || "Mi perfil"}</h1>
+              <PageHeadingTransition><h1 className="break-words text-[24px] font-extrabold leading-tight tracking-[-.04em] sm:text-4xl">{name || "Mi perfil"}</h1></PageHeadingTransition>
             </div>
           </div>
           <StreakBadge placement="banner" />
