@@ -430,6 +430,7 @@ export function ExamsExperience() {
   const [importedExams, setImportedExams] = useState<ImportedExamSummary[]>([]);
   const [importError, setImportError] = useState(false);
   const [personalSources, setPersonalSources] = useState<Array<{ hash: string; answers: number }>>([]);
+  const [personalSourcesLoading, setPersonalSourcesLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOrder>("recent");
   const [page, setPage] = useState(1);
@@ -461,7 +462,7 @@ export function ExamsExperience() {
     let live = true;
     const refresh = () => { void listPracticeSessions().then(items => {
       if (live) setPersonalSources(items.filter(item => item.mode === "exam" && item.sourceId.startsWith("sha256:")).map(item => ({ hash: item.sourceId.slice(7), answers: Object.keys(item.session.answers).length })));
-    }).catch(() => { if (live) setImportError(true); }); };
+    }).catch(() => { if (live) setImportError(true); }).finally(() => { if (live) setPersonalSourcesLoading(false); }); };
     refresh(); window.addEventListener(LOCAL_CHANGED, refresh);
     return () => { live = false; window.removeEventListener(LOCAL_CHANGED, refresh); };
   }, []);
@@ -562,6 +563,9 @@ export function ExamsExperience() {
   const currentPage = Math.min(page, pageCount);
   const visible = matches.slice((currentPage - 1) * EXAMS_PER_PAGE, currentPage * EXAMS_PER_PAGE);
   const emptyLocalDropZone = source === "local" && importedExams.length === 0 && !term && !importError;
+  const missingSources = personalSources.filter(item => !importedExams.some(exam => exam.sourceHash === item.hash));
+  // A late import notice changes the page origin. Do not project elements through it.
+  const stableLayout = !libraryLoading && !personalSourcesLoading && missingSources.length === 0 && !reduceMotion;
 
   const onDrop = async (event: DragEvent<HTMLElement>) => {
     event.preventDefault();
@@ -590,28 +594,28 @@ export function ExamsExperience() {
 
   return (
     <AppShell title="Ensayos" eyebrow="Historial y práctica" wide>
-      {!libraryLoading && personalSources.filter(item => !importedExams.some(exam => exam.sourceHash === item.hash)).map(item => <section key={item.hash} className="surface mx-auto mb-4 max-w-[1460px] rounded-xl p-4"><h2 className="font-bold">Requiere importar el archivo</h2><p className="mt-2 text-sm text-[var(--muted)]">{item.answers} respuestas guardadas de una fuente personal. Importa el mismo archivo para continuar.</p><p className="mt-2 break-all font-mono text-xs text-[var(--muted)]">{item.hash.slice(0, 16)}…</p><button type="button" className="soft-button mt-3 rounded-xl px-4 py-3 text-sm font-bold" onClick={() => setShowImportPanel(true)}>Importar archivo coincidente</button></section>)}
-      <AnimatePresence initial={false} mode="popLayout">
+      {!libraryLoading && missingSources.map(item => <section key={item.hash} className="surface mx-auto mb-4 max-w-[1460px] rounded-xl p-4"><h2 className="font-bold">Requiere importar el archivo</h2><p className="mt-2 text-sm text-[var(--muted)]">{item.answers} respuestas guardadas de una fuente personal. Importa el mismo archivo para continuar.</p><p className="mt-2 break-all font-mono text-xs text-[var(--muted)]">{item.hash.slice(0, 16)}…</p><button type="button" className="soft-button mt-3 rounded-xl px-4 py-3 text-sm font-bold" onClick={() => setShowImportPanel(true)}>Importar archivo coincidente</button></section>)}
+      <AnimatePresence initial={false} mode="wait">
         {!showImportPanel ? (
           <motion.div
             key="exams-home"
-            initial={{ opacity: 0, y: 12 }}
+            initial={reduceMotion ? false : { opacity: 0, y: stableLayout ? 12 : 0 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -18, scale: 0.99 }}
+            exit={{ opacity: 0, y: stableLayout ? -8 : 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto w-full max-w-[1460px] pb-5"
           >
         <header className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <motion.div
-            layoutId="exams-import-heading"
+            layoutId={stableLayout ? "exams-import-heading" : undefined}
             transition={{ type: "spring", stiffness: 280, damping: 35 }}
             className="min-w-0">
             <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--primary)]">
               Historial y práctica
             </p>
-            <PageHeadingTransition>
+            {stableLayout ? <PageHeadingTransition>
               <h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Tus ensayos</h1>
-            </PageHeadingTransition>
+            </PageHeadingTransition> : <h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Tus ensayos</h1>}
             <p className="mt-1.5 max-w-[640px] text-[13px] leading-[1.6] text-[var(--muted)] sm:text-sm">
               Revisa tus resultados, explora las preguntas y continúa practicando.
             </p>
@@ -642,7 +646,7 @@ export function ExamsExperience() {
                   (source === option.id ? "text-[var(--text)]" : "text-[var(--muted)] hover:text-[var(--text)]")}
               >
                 {source === option.id && (
-                  <motion.span layoutId="exam-active-source-pill" aria-hidden="true"
+                  <motion.span layoutId={stableLayout ? "exam-active-source-pill" : undefined} aria-hidden="true"
                     transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 400, damping: 36 }}
                     className="pointer-events-none absolute inset-0 z-0 rounded-[10px] bg-[var(--surface)] shadow-[var(--shadow-1)]" />
                 )}
@@ -773,7 +777,7 @@ export function ExamsExperience() {
               )}
             </div>
           ) : visible.map((exam) => (
-            <motion.div key={exam.id} layout
+            <motion.div key={exam.id} layout={stableLayout}
               initial={reduceMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.985 }}
@@ -838,14 +842,15 @@ export function ExamsExperience() {
         ) : (
           <motion.div
             key="exams-import"
-            initial={{ opacity: 0, y: 14 }}
+            initial={reduceMotion ? false : { opacity: 0, y: stableLayout ? 14 : 0 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
+            exit={{ opacity: 0, y: stableLayout ? 12 : 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto w-full max-w-[1460px] pb-5"
           >
             <ImportExamPanel
               embedded
+              animateHeading={stableLayout}
               onBack={() => {
                 setShowImportPanel(false);
                 void listImportedExams().then(setImportedExams).catch(() => setImportError(true));
