@@ -9,6 +9,7 @@ import { ThemeToggle } from "./theme-provider";
 import styles from "./landing/landing.module.css";
 import { useAccount } from "./use-account";
 import { AuthDialog } from "./auth-dialog";
+import { EarlyAccessRibbon } from "./early-access-ribbon";
 
 export function Landing({ accountsAvailable = true }: { accountsAvailable?: boolean }) {
   const { account, loading } = useAccount(true);
@@ -16,6 +17,7 @@ export function Landing({ accountsAvailable = true }: { accountsAvailable?: bool
   const [diagnostic, setDiagnostic] = useState(false);
   const openLogin = () => { setDiagnostic(false); setAuth("login"); };
   return <div className={styles.page}>
+    <EarlyAccessRibbon />
     <header className={styles.header}>
       <Link href="/" aria-label="Paessed, inicio"><img className={styles.logoLight} src="/paessed-logo.svg" alt="PAESSED" width="166" height="31" /><img className={styles.logoDark} src="/paessed-logo-dark.svg" alt="PAESSED" width="166" height="31" /></Link>
       <nav aria-label="Navegación principal"><ThemeToggle />
