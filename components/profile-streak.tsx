@@ -7,7 +7,7 @@ import { LOCAL_CHANGED } from "@/lib/sync/local";
 import styles from "./profile.module.css";
 import { streakVisual, streakCelebration, streakFillBoundary, type StreakCelebration } from "@/lib/streak-visual";
 
-type Placement = "sidebar" | "banner";
+type Placement = "sidebar" | "banner" | "celebration";
 type Identity = { status: "checking" | "unavailable"; epoch: number } |
   { status: "verified"; epoch: number; owner: string | null };
 
@@ -16,7 +16,7 @@ const emptyStats: StreakStats = { days: null, today: null, goal: null };
 type StreakSnapshot = { epoch: number; stats: StreakStats; celebration: StreakCelebration | null };
 const StreakContext = createContext<(StreakStats & { celebration: StreakCelebration | null }) | null>(null);
 
-export function ProfileStreakProvider({ identity, children }: { identity: Identity; children: ReactNode }) {
+export function ProfileStreakProvider({ identity, children, mobileCelebration = true, desktopCelebration = false }: { identity: Identity; children: ReactNode; mobileCelebration?: boolean; desktopCelebration?: boolean }) {
   const verified = identity.status === "verified";
   const owner = verified ? identity.owner : null;
   const epoch = identity.epoch;
@@ -70,7 +70,14 @@ export function ProfileStreakProvider({ identity, children }: { identity: Identi
   }, [verified, owner, epoch]);
 
   const stats = verified && snapshot?.epoch === epoch ? snapshot.stats : emptyStats;
-  return <StreakContext.Provider value={{ ...stats, celebration: verified && snapshot?.epoch === epoch ? snapshot.celebration : null }}>{children}</StreakContext.Provider>;
+  const currentCelebration = verified && snapshot?.epoch === epoch ? snapshot.celebration : null;
+  return <StreakContext.Provider value={{ ...stats, celebration: currentCelebration }}>
+    {children}
+    {currentCelebration && <div className={styles.celebrationOverlay} data-mobile={mobileCelebration} data-desktop={desktopCelebration} role="status">
+      <strong>¡Racha completada!</strong>
+      <StreakBadge placement="celebration" />
+    </div>}
+  </StreakContext.Provider>;
 }
 
 export function StreakBadge({ placement }: { placement: Placement }) {
