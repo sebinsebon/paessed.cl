@@ -121,7 +121,6 @@
 
 .streakDepth {
   transform: rotateX(8deg) rotateY(-17deg) rotateZ(-5deg);
-  transition: transform 350ms ease-out;
 }
 
 .streakFlame {
@@ -217,13 +216,9 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .streak:hover .streakDepth { transform: rotateX(-3deg) rotateY(11deg) rotateZ(3deg) scale(1.04); }
-}
-
 @keyframes flame-sway {
-  0%, 100% { transform: translateY(0) rotateZ(-2deg); }
-  50% { transform: translateY(-5px) rotateZ(3deg) scaleY(1.025); }
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2px) scaleY(1.025); }
 }
 
 @keyframes flame-shadow {
@@ -253,14 +248,6 @@
   .streakCaption { font-size: 10px; }
 }
 
-@media (max-width: 639px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .streak:hover .streakDepth { transform: translateY(-18px) scale(.74) rotateY(8deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .streakDepth { transition: none; }
-}
-
 /* Warm fill is independent of the streak count and is clipped to daily progress. */
 .streakVisual { --flame-speed: 3s; --ember-speed: 3s; --glow-alpha: .18; }
 .streakVisual[data-tier="warm"] { --flame-speed: 2.5s; --ember-speed: 2.5s; --glow-alpha: .32; }
@@ -275,10 +262,89 @@
 .streakVisual[data-tier="unknown"] .ash { display: none; }
 .streakGlow { position: absolute; inset: 6px 2px 0; border-radius: 50%; background: radial-gradient(ellipse,#ffac3055,transparent 68%); opacity: 0; pointer-events:none; }
 .streakVisual[data-full="true"] .streakGlow { opacity: var(--glow-alpha); }
-.ash { position: absolute; z-index: 2; bottom: 7px; left: 16px; width: 6px; height: 5px; border-radius: 45%; background:#97877a; opacity: 0; }
-.ash:nth-of-type(2) { left: auto; right: 11px; width: 5px; bottom: 9px; }
-.ash:nth-of-type(3) { left: 27px; bottom: 4px; width: 4px; }
-.streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash { opacity: .75; }
+/* Cold ash: matte, fractured flakes and a small deposit at the base.
+   The ash never uses the warm glow or the ember animation. */
+.ash {
+  position: absolute;
+  z-index: 2;
+  bottom: 17px;
+  left: 13px;
+  width: 9px;
+  height: 6px;
+  clip-path: polygon(0 38%, 25% 10%, 64% 0, 100% 34%, 79% 62%, 58% 100%, 20% 80%);
+  background: linear-gradient(152deg, #c8c0b8 0 31%, #8c8177 32% 65%, #675e56 66%);
+  opacity: 0;
+  pointer-events: none;
+  --ash-x: -11px;
+  --ash-y: 12px;
+  --ash-turn: -105deg;
+}
+.ash:nth-of-type(2) {
+  left: auto;
+  right: 8px;
+  bottom: 30px;
+  width: 8px;
+  height: 5px;
+  clip-path: polygon(0 0, 61% 12%, 100% 52%, 67% 100%, 18% 74%);
+  --ash-x: 9px;
+  --ash-y: 19px;
+  --ash-turn: 95deg;
+}
+.ash:nth-of-type(3) {
+  left: 23px;
+  bottom: 39px;
+  width: 6px;
+  height: 4px;
+  clip-path: polygon(12% 0, 100% 27%, 71% 100%, 0 73%);
+  --ash-x: -9px;
+  --ash-y: 27px;
+  --ash-turn: -65deg;
+}
+.streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash { opacity: .85; }
+.streakVisual[data-lit="false"]:not([data-tier="unknown"]) .streakArtwork::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: auto 22px 1px;
+  height: 12px;
+  pointer-events: none;
+  background:
+    linear-gradient(145deg, #b3a99f 50%, #766d64 51%) 13% 82% / 11px 5px no-repeat,
+    linear-gradient(35deg, #82776d 40%, #c0b6ac 41%) 31% 62% / 8px 5px no-repeat,
+    linear-gradient(160deg, #c8c1b8 45%, #8a8077 46%) 47% 82% / 14px 6px no-repeat,
+    linear-gradient(30deg, #756b62 48%, #a99f95 49%) 69% 75% / 12px 5px no-repeat,
+    linear-gradient(145deg, #c5bbb1 40%, #8f8378 41%) 86% 85% / 8px 4px no-repeat,
+    radial-gradient(ellipse at 50% 85%, #82766b88, transparent 66%);
+  clip-path: polygon(0 100%, 0 80%, 10% 56%, 21% 72%, 34% 35%, 44% 57%, 56% 24%, 68% 60%, 80% 45%, 92% 72%, 100% 88%, 100% 100%);
+}
+@media (max-width: 639px) {
+  .ash { left: 25px; }
+  .ash:nth-of-type(2) { right: 22px; }
+  .ash:nth-of-type(3) { left: 35px; }
+  .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .streakArtwork::after { inset-inline: 33px; }
+}
+
+/* Hover highlights the existing silhouette, without changing its perspective.
+   Cold flames retain a neutral halo; lit flames get a warm one. */
+.streakVisual { --hover-halo: #a39a91a0; --hover-edge: #c8bfb775; }
+.streakVisual[data-lit="true"] { --hover-halo: #ff9c3475; --hover-edge: #ffc86c90; }
+@media (hover: hover) {
+  .streak:hover .streakArtwork,
+  .sidebarStreakCard:hover .streakArtwork {
+    filter: drop-shadow(0 0 3px var(--hover-edge)) drop-shadow(0 0 9px var(--hover-halo));
+  }
+}
+.sidebarStreakCard:focus-visible .streakArtwork {
+  filter: drop-shadow(0 0 3px var(--hover-edge)) drop-shadow(0 0 9px var(--hover-halo));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .streakArtwork { transition: filter 240ms ease, transform 240ms cubic-bezier(.2,.7,.3,1); }
+  @media (hover: hover) {
+    .streak:hover .streakArtwork,
+    .sidebarStreakCard:hover .streakArtwork { transform: scale(1.035); }
+  }
+  .sidebarStreakCard:focus-visible .streakArtwork { transform: scale(1.035); }
+}
 .streakVisual:not([data-full="true"]) .ember:nth-last-child(2), .streakVisual:not([data-full="true"]) .ember:last-child { display: none; }
 .streakVisual[data-tier="spark"] .ember:last-child { display: none; }
 .dailyProgress { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; font-weight: 700; line-height: 1.25; }
@@ -287,11 +353,17 @@
   .streakVisual[data-lit="true"] .ember { animation-duration: var(--ember-speed); }
   .streakVisual[data-full="true"] .streakGlow { animation: streak-glow 2s ease-in-out infinite; }
   .streakVisual[data-full="true"] .flameFill { animation: streak-ignite .7s cubic-bezier(.22,1,.36,1) both; }
-  .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash { animation: ash-drift 3.8s ease-out infinite; }
-  .ash:nth-of-type(2) { animation-delay: -1.2s !important; }
-  .ash:nth-of-type(3) { animation-delay: -2.6s !important; }
+  .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash { animation: ash-drift 5.6s ease-in-out infinite; }
+  .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash:nth-of-type(2) { animation-delay: -1.9s; animation-duration: 6.2s; }
+  .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash:nth-of-type(3) { animation-delay: -4s; animation-duration: 7s; }
 }
 @keyframes streak-glow { 0%,100% { opacity: var(--glow-alpha); transform: scale(.96); } 50% { opacity: calc(var(--glow-alpha) + .2); transform: scale(1.07); } }
 @keyframes streak-ignite { 0% { filter: brightness(1); } 35% { filter: brightness(1.35); } 100% { filter: brightness(1); } }
-@keyframes ash-drift { 0%,15% { transform: translate(0,0) scale(.8); opacity: .6; } 75%,100% { transform: translate(5px,-17px) scale(.3); opacity: 0; } }
+@keyframes ash-drift {
+  0%, 100% { transform: translate(0, -7px) rotate(-15deg); opacity: 0; }
+  16% { opacity: .9; }
+  48% { transform: translate(calc(var(--ash-x) * .38), calc(var(--ash-y) * .2)) rotate(calc(var(--ash-turn) * .45)); opacity: .85; }
+  82% { transform: translate(var(--ash-x), var(--ash-y)) rotate(var(--ash-turn)); opacity: .45; }
+  90% { opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) { .flameFill { transition: none; } }
