@@ -106,7 +106,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
         <Toaster
           position="top-right"
           options={{
-            fill: dark ? "#111827" : "#e5eeff",
+            fill: dark ? "#111827" : "#ffffff",
             roundness: 16,
             autopilot: { expand: 0, collapse: 2400 },
             styles: {
