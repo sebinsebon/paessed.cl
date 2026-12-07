@@ -595,7 +595,7 @@ export function ExamsExperience() {
   return (
     <AppShell title="Ensayos" eyebrow="Historial y práctica" wide>
       {!libraryLoading && missingSources.map(item => <section key={item.hash} className="surface mx-auto mb-4 max-w-[1460px] rounded-xl p-4"><h2 className="font-bold">Requiere importar el archivo</h2><p className="mt-2 text-sm text-[var(--muted)]">{item.answers} respuestas guardadas de una fuente personal. Importa el mismo archivo para continuar.</p><p className="mt-2 break-all font-mono text-xs text-[var(--muted)]">{item.hash.slice(0, 16)}…</p><button type="button" className="soft-button mt-3 rounded-xl px-4 py-3 text-sm font-bold" onClick={() => setShowImportPanel(true)}>Importar archivo coincidente</button></section>)}
-      <AnimatePresence initial={false} mode="wait">
+      <AnimatePresence initial={false} mode={stableLayout ? "popLayout" : "wait"}>
         {!showImportPanel ? (
           <motion.div
             key="exams-home"
