@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAESSED — Animaciones de racha</title><style>
-:root{color-scheme:light;--surface:#fff;--border:#e2e8f0;--text:#0f172a;--text-warm:#584237;--primary-soft:#ffedd5;--nav-active-border:#df935b;--muted:#64748b;--shadow-1:0 2px 8px #0001;--canvas:#f8fafc}html.dark{color-scheme:dark;--surface:#111827;--border:#404e65;--text:#f8fafc;--text-warm:#e6d5cc;--primary-soft:#3a1d0d;--nav-active-border:#c7783f;--muted:#9aa8bc;--shadow-1:0 2px 8px #0003;--canvas:#0b1020}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--text);font:15px/1.5 system-ui,sans-serif;min-height:100vh}main{max-width:1000px;margin:auto;padding:28px 18px 60px}h1{font-size:30px;margin:0}h2{font-size:18px;margin:0 0 12px}p{color:var(--muted)}button,select{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:9px 13px;border-radius:10px;cursor:pointer}button:hover{border-color:#fb923c}button:focus-visible,select:focus-visible{outline:2px solid #fb923c;outline-offset:2px}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.tile{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:14px;display:grid;justify-items:center;text-align:center;gap:4px}.tile small{color:var(--muted)}.stage{display:grid;grid-template-columns:minmax(170px,230px) 1fr;gap:20px;align-items:stretch;margin:20px 0 28px}.demoSidebar{border:1px solid var(--border);border-radius:18px;background:var(--surface);min-height:245px;display:flex;flex-direction:column;padding:14px;overflow:hidden}.demoSidebar .label{font-weight:800}.sideSlot{margin-top:auto}.demoBanner{min-height:245px;display:flex;align-items:center}.demoBanner .coverContent{width:100%}.simulated-exit{animation:preview-exit .27s cubic-bezier(.22,1,.36,1) both}.simulated-return{animation:preview-return .27s cubic-bezier(.22,1,.36,1) both}@keyframes preview-exit{to{opacity:0;transform:translateY(24px)}}@keyframes preview-return{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.hidden{display:none!important}.status{font-size:13px;color:var(--muted)}@media(max-width:600px){.stage{grid-template-columns:1fr}.demoSidebar{min-height:140px}.demoBanner{min-height:145px}}@media(prefers-reduced-motion:reduce){.simulated-exit,.simulated-return{animation:none}}
+:root{color-scheme:light;--surface:#fff;--border:#e2e8f0;--text:#0f172a;--text-warm:#584237;--primary-soft:#ffedd5;--nav-active-border:#df935b;--muted:#64748b;--shadow-1:0 2px 8px #0001;--canvas:#f8fafc}html.dark{color-scheme:dark;--surface:#111827;--border:#404e65;--text:#f8fafc;--text-warm:#e6d5cc;--primary-soft:#3a1d0d;--nav-active-border:#c7783f;--muted:#9aa8bc;--shadow-1:0 2px 8px #0003;--canvas:#0b1020}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--text);font:15px/1.5 system-ui,sans-serif;min-height:100vh}main{max-width:1000px;margin:auto;padding:28px 18px 60px}h1{font-size:30px;margin:0}h2{font-size:18px;margin:0 0 12px}p{color:var(--muted)}button,select{font:inherit;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:9px 13px;border-radius:10px;cursor:pointer}button:hover{border-color:#fb923c}button:focus-visible,select:focus-visible{outline:2px solid #fb923c;outline-offset:2px}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.tile{min-width:0;overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:14px;display:grid;justify-items:center;text-align:center;gap:4px}.tile small{color:var(--muted)}.stage{display:grid;grid-template-columns:minmax(170px,230px) 1fr;gap:20px;align-items:stretch;margin:20px 0 28px}.demoSidebar{border:1px solid var(--border);border-radius:18px;background:var(--surface);min-height:245px;display:flex;flex-direction:column;padding:14px;overflow:hidden}.demoSidebar .label{font-weight:800}.sideSlot{margin-top:auto}.demoBanner{min-height:245px;display:flex;align-items:center}.demoBanner .coverContent{width:100%}.simulated-exit{animation:preview-exit .27s cubic-bezier(.22,1,.36,1) both}.simulated-return{animation:preview-return .27s cubic-bezier(.22,1,.36,1) both}@keyframes preview-exit{to{opacity:0;transform:translateY(24px)}}@keyframes preview-return{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}.hidden{display:none!important}.status{font-size:13px;color:var(--muted)}@media(max-width:600px){.stage{grid-template-columns:1fr}.demoSidebar{min-height:140px}.demoBanner{min-height:145px}}@media(prefers-reduced-motion:reduce){.simulated-exit,.simulated-return{animation:none}}
 .cover {
   position: relative;
   isolation: isolate;
@@ -247,7 +247,15 @@ html.dark .cover { background: linear-gradient(105deg, var(--surface) 0%, var(--
 .flameEmptySide, .flameEmpty, .flameFill { position: absolute; inset: 0; }
 .flameEmptySide { clip-path: var(--outline); transform: translate(6px,4px) translateZ(-8px); background: #83766e; }
 .flameEmpty { clip-path: var(--outline); background: linear-gradient(150deg,#e9e1da,#b8aca1 58%,#8d8179); }
-.flameFill { clip-path: inset(var(--flame-empty) -10px -8px -8px); transition: clip-path 750ms cubic-bezier(.22,1,.36,1); transform: translateZ(2px); }
+.flameFill {
+  --paessed-fill-level: var(--flame-empty);
+  --paessed-fill-wave: 0%;
+  clip-path: polygon(-10% calc(var(--paessed-fill-level) + 3%), 0% calc(var(--paessed-fill-level) + 4%), 9% calc(var(--paessed-fill-level) - 2%), 17% calc(var(--paessed-fill-level) - 8% + var(--paessed-fill-wave)), 25% calc(var(--paessed-fill-level) + 2%), 34% calc(var(--paessed-fill-level) - 2%), 43% calc(var(--paessed-fill-level) - 13% - var(--paessed-fill-wave)), 49% calc(var(--paessed-fill-level) - 4%), 59% calc(var(--paessed-fill-level) + 3%), 69% calc(var(--paessed-fill-level) - 7% + var(--paessed-fill-wave)), 75% calc(var(--paessed-fill-level) - 2%), 84% calc(var(--paessed-fill-level) + 3%), 94% calc(var(--paessed-fill-level) - 5%), 110% calc(var(--paessed-fill-level) + 2%), 110% 110%, -10% 110%);
+  transition: --paessed-fill-level 850ms cubic-bezier(.22,1,.36,1);
+  transform: translateZ(2px);
+}
+@property --paessed-fill-level { syntax: "<percentage>"; inherits: false; initial-value: 118%; }
+@property --paessed-fill-wave { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 .streakVisual[data-lit="false"] .streakCount { color: #433a33; text-shadow: 0 1px #e9e1da; }
 .streakVisual[data-lit="false"] .streakShadow { background: radial-gradient(ellipse,#75675d55,transparent 73%); }
 .streakVisual[data-tier="unknown"] .ash { display: none; }
@@ -343,13 +351,13 @@ html.dark .cover { background: linear-gradient(105deg, var(--surface) 0%, var(--
   .streakVisual[data-lit="true"] .streakFlame { animation: flame-sway var(--flame-speed) ease-in-out infinite; }
   .streakVisual[data-lit="true"] .ember { animation-duration: var(--ember-speed); }
   .streakVisual[data-full="true"] .streakGlow { animation: streak-glow 2s ease-in-out infinite; }
-  .streakVisual[data-full="true"] .flameFill { animation: streak-ignite .7s cubic-bezier(.22,1,.36,1) both; }
+  .streakVisual[data-lit="true"][data-full="false"] .flameFill { animation: flame-front-wave 1.25s ease-in-out infinite alternate; }
   .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash { animation: ash-drift 5.6s ease-in-out infinite; }
   .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash:nth-of-type(2) { animation-delay: -1.9s; animation-duration: 6.2s; }
   .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash:nth-of-type(3) { animation-delay: -4s; animation-duration: 7s; }
 }
 @keyframes streak-glow { 0%,100% { opacity: var(--glow-alpha); transform: scale(.96); } 50% { opacity: calc(var(--glow-alpha) + .2); transform: scale(1.07); } }
-@keyframes streak-ignite { 0% { filter: brightness(1); } 35% { filter: brightness(1.35); } 100% { filter: brightness(1); } }
+@keyframes flame-front-wave { from { --paessed-fill-wave: -2%; } to { --paessed-fill-wave: 3%; } }
 @keyframes ash-drift {
   0% { transform: translate(0,-4px) rotate(-15deg); opacity: 0; }
   12% { opacity: .95; }
@@ -369,19 +377,139 @@ html.dark .cover { background: linear-gradient(105deg, var(--surface) 0%, var(--
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-</style></head><body><main><h1>Animaciones de racha</h1><p>Vista de pruebas con los mismos estilos del componente de PAESSED. No modifica tu progreso ni necesita una cuenta.</p><div class="controls"><button id="theme" type="button">Cambiar tema</button><button id="play" type="button">Reproducir todas las etapas</button><button id="stop" type="button">Detener</button><button id="handoff" type="button">Ir al perfil / volver</button><label>Días <select id="days"><option>0</option><option>1</option><option>7</option><option>15</option><option>30</option><option>100</option><option value="unknown">Sin datos</option></select></label><label>Nodos hoy <select id="today"><option>0</option><option>1</option><option>2</option><option>3</option></select> / 3</label></div><div id="status" class="status" aria-live="polite">0 días · 0/3 nodos · apagado</div><div class="stage"><div class="demoSidebar"><span class="label">PAESSED · Sidebar</span><div class="sideSlot" id="sideSlot"><div class="sidebarStreakCard"><div class="streakAnchor" data-streak-placement="sidebar"><div class="streakVisual" data-placement="sidebar" data-tier="ash" data-lit="false" data-full="false"><div class="streak"><div class="streakArtwork"><div class="streakShadow"></div><div class="streakGlow"></div><div class="streakDepth"><div class="streakFlame"><span class="flameEmptySide"></span><span class="flameEmpty"></span><span class="flameFill" style="--flame-empty:100%"><span class="flameSide"></span><span class="flameFace"></span><span class="flameCore"></span><span class="flameGlint"></span></span><span class="streakCount">0</span></div></div><span class="ash"></span><span class="ash"></span><span class="ash"></span><span class="ember"></span><span class="ember"></span><span class="ember"></span></div><span class="streakCaption">días de racha</span></div></div></div><span>Racha de estudio<span class="dailyProgress">0/3 nodos hoy</span></span><span>›</span></div></div></div><div class="cover demoBanner"><div class="coverContent"><div><small>Matemática M1</small><h2>Mi perfil</h2></div><div id="bannerSlot" class="hidden"><div class="streakAnchor" data-streak-placement="banner"><div class="streakVisual" data-placement="banner" data-tier="ash" data-lit="false" data-full="false"><div class="streak"><div class="streakArtwork"><div class="streakShadow"></div><div class="streakGlow"></div><div class="streakDepth"><div class="streakFlame"><span class="flameEmptySide"></span><span class="flameEmpty"></span><span class="flameFill" style="--flame-empty:100%"><span class="flameSide"></span><span class="flameFace"></span><span class="flameCore"></span><span class="flameGlint"></span></span><span class="streakCount">0</span></div></div><span class="ash"></span><span class="ash"></span><span class="ash"></span><span class="ember"></span><span class="ember"></span><span class="ember"></span></div><span class="streakCaption">días de racha</span></div></div></div></div></div></div></div><h2>Todos los estados</h2><p>Pasa el cursor sobre cada fuego para ver su hover. El progreso diario se reinicia cada día; los umbrales determinan la intensidad, no la fracción de llenado.</p><div class="tiles" id="tiles"></div></main><script>
-const badgeHTML="<div class=\"streakAnchor\" data-streak-placement=\"banner\"><div class=\"streakVisual\" data-placement=\"banner\" data-tier=\"ash\" data-lit=\"false\" data-full=\"false\"><div class=\"streak\"><div class=\"streakArtwork\"><div class=\"streakShadow\"></div><div class=\"streakGlow\"></div><div class=\"streakDepth\"><div class=\"streakFlame\"><span class=\"flameEmptySide\"></span><span class=\"flameEmpty\"></span><span class=\"flameFill\" style=\"--flame-empty:100%\"><span class=\"flameSide\"></span><span class=\"flameFace\"></span><span class=\"flameCore\"></span><span class=\"flameGlint\"></span></span><span class=\"streakCount\">0</span></div></div><span class=\"ash\"></span><span class=\"ash\"></span><span class=\"ash\"></span><span class=\"ember\"></span><span class=\"ember\"></span><span class=\"ember\"></span></div><span class=\"streakCaption\">días de racha</span></div></div></div>";
+/* Tier palettes: a separate hot silhouette grows behind the existing badge. */
+.streakVisual {
+  --fire-top: #fff1ae; --fire-mid: #ffaf39; --fire-bottom: #e65316;
+  --fire-deep: #922508; --fire-core: #fff4c1; --fire-core-end: #ffbd46;
+  --fire-halo: #ff8e32; --fire-bright: #ffd276; --fire-ink: #732504;
+  --aura-scale: .98; --aura-alpha: .46; --burst-time: .68s;
+}
+.streakVisual[data-tier="warm"] {
+  --fire-top: #fff2a2; --fire-mid: #ff7928; --fire-bottom: #d92b13;
+  --fire-deep: #8f1612; --fire-core: #fff3b1; --fire-core-end: #ff913c;
+  --fire-halo: #ff532c; --fire-bright: #ffb95c; --fire-ink: #651a0b;
+  --aura-scale: 1.08; --aura-alpha: .62; --burst-time: .95s;
+}
+.streakVisual[data-tier="blaze"] {
+  --fire-top: #fffde1; --fire-mid: #ffdc35; --fire-bottom: #f69009;
+  --fire-deep: #b65008; --fire-core: #fffde5; --fire-core-end: #ffcf35;
+  --fire-halo: #ffbe22; --fire-bright: #fff19b; --fire-ink: #61320a;
+  --aura-scale: 1.13; --aura-alpha: .78; --burst-time: 1.2s;
+}
+.streakVisual[data-tier="legend"] {
+  --fire-top: #c9f7ff; --fire-mid: #419df7; --fire-bottom: #7845de;
+  --fire-deep: #3b2389; --fire-core: #e7f9ff; --fire-core-end: #8fd2ff;
+  --fire-halo: #7664ff; --fire-bright: #8fe8ff; --fire-ink: #142650;
+  --aura-scale: 1.17; --aura-alpha: .85; --burst-time: 1.55s;
+}
+.streakVisual[data-century="true"] {
+  --fire-top: #f0e8ff; --fire-mid: #7d8fff; --fire-bottom: #9b46ed;
+  --fire-deep: #372082; --fire-core: #eafaff; --fire-core-end: #a7a1ff;
+  --fire-halo: #a06aff; --fire-bright: #a5f4ff; --fire-ink: #231c58;
+  --aura-scale: 1.22; --aura-alpha: .92; --burst-time: 1.95s;
+}
+.flameSide { background: linear-gradient(155deg,var(--fire-mid),var(--fire-bottom) 50%,var(--fire-deep)); }
+.flameFace {
+  background: radial-gradient(ellipse at 34% 7%,var(--fire-top) 0%,var(--fire-bright) 20%,transparent 53%), linear-gradient(146deg,var(--fire-top),var(--fire-mid) 49%,var(--fire-bottom) 79%,var(--fire-deep));
+  background-size: 100% 100%, 180% 180%;
+}
+.flameCore { background: linear-gradient(154deg,var(--fire-core) 42%,var(--fire-core-end) 100%); }
+.flameGlint { background: var(--fire-top); }
+.streakVisual[data-lit="true"] .streakCount { color: var(--fire-ink); text-shadow: 0 1px var(--fire-core); }
+.streakVisual[data-lit="true"] { --hover-halo: color-mix(in srgb,var(--fire-halo) 55%,transparent); --hover-edge: color-mix(in srgb,var(--fire-bright) 65%,transparent); }
+.streakVisual[data-lit="true"] .ember { background: linear-gradient(var(--fire-bright),var(--fire-mid)); }
+.streakVisual[data-lit="true"] .streakShadow { background: radial-gradient(ellipse,color-mix(in srgb,var(--fire-halo) 50%,transparent),transparent 73%); }
+.streakGlow { background: radial-gradient(ellipse,color-mix(in srgb,var(--fire-halo) 70%,transparent),transparent 69%); }
+.flameAura,.streakBurst { position: absolute; pointer-events: none; opacity: 0; inset: 0; }
+.flameAura { transform-origin: 50% 86%; z-index: 0; filter: drop-shadow(0 0 5px var(--fire-halo)); }
+.flameAura::before,.flameAura::after {
+  content: ""; position: absolute; inset: 1px 4px 4px; transform-origin: 50% 90%;
+  clip-path: polygon(5% 100%,0% 75%,8% 57%,4% 40%,18% 53%,25% 21%,39% 37%,43% 0%,57% 26%,66% 13%,72% 45%,85% 28%,84% 59%,98% 46%,100% 75%,94% 100%);
+  background: linear-gradient(0deg,var(--fire-halo),var(--fire-mid) 50%,var(--fire-bright) 84%,transparent);
+}
+.flameAura::after { inset: 5px 10px 3px; transform: scaleX(-1); opacity: .72; background: linear-gradient(0deg,var(--fire-bottom),var(--fire-bright) 73%,transparent); }
+.streakVisual[data-full="true"] .flameAura { opacity: var(--aura-alpha); scale: var(--aura-scale); }
+.streakDepth { z-index: 1; }
+.streakBurst { z-index: 3; inset: 7px; border-radius: 50%; border: 2px solid var(--fire-bright); box-shadow: 0 0 12px var(--fire-halo),inset 0 0 10px var(--fire-halo); }
+.streakBurst::before { content: ""; position: absolute; inset: -12px; background: radial-gradient(circle at 50% 3%,var(--fire-bright) 0 2px,transparent 3px),radial-gradient(circle at 92% 22%,var(--fire-bright) 0 2px,transparent 3px),radial-gradient(circle at 95% 77%,var(--fire-bright) 0 2px,transparent 3px),radial-gradient(circle at 50% 97%,var(--fire-bright) 0 2px,transparent 3px),radial-gradient(circle at 6% 78%,var(--fire-bright) 0 2px,transparent 3px),radial-gradient(circle at 9% 22%,var(--fire-bright) 0 2px,transparent 3px); }
+@media (prefers-reduced-motion: no-preference) {
+  .streakVisual[data-full="true"] .flameAura::before { animation: aura-flicker 1.35s ease-in-out infinite alternate; }
+  .streakVisual[data-full="true"] .flameAura::after { animation: aura-flicker-alt 1.7s ease-in-out infinite alternate; }
+  .streakVisual[data-full="true"][data-tier="legend"] .flameFace { animation: legend-color 4s ease-in-out infinite alternate; }
+  .streakVisual[data-celebration="spark"] .streakArtwork { animation: unlock-spark .68s cubic-bezier(.2,.75,.3,1) both; }
+  .streakVisual[data-celebration="warm"] .streakArtwork { animation: unlock-warm .95s cubic-bezier(.2,.75,.3,1) both; }
+  .streakVisual[data-celebration="blaze"] .streakArtwork { animation: unlock-blaze 1.2s cubic-bezier(.2,.75,.3,1) both; }
+  .streakVisual[data-celebration="legend"] .streakArtwork { animation: unlock-legend 1.55s cubic-bezier(.2,.75,.3,1) both; }
+  .streakVisual[data-celebration="century"] .streakArtwork { animation: unlock-century 1.95s cubic-bezier(.2,.75,.3,1) both; }
+  .streakVisual[data-celebration] .streakBurst { animation: unlock-ring var(--burst-time) ease-out both; }
+  .streakVisual:is([data-celebration="legend"],[data-celebration="century"]) .streakBurst::before { animation: unlock-orbit var(--burst-time) ease-out both; }
+}
+@keyframes aura-flicker { from { transform: scale(.91,.94) skewX(-3deg); opacity:.62; } to { transform: scale(1.03,1.12) skewX(3deg); opacity:1; } }
+@keyframes aura-flicker-alt { from { transform: scaleX(-1) scale(.96,1.05) skewX(4deg); } to { transform: scaleX(-1) scale(1.05,.92) skewX(-4deg); } }
+@keyframes legend-color { from { background-position: 50% 50%,0% 20%; } to { background-position: 50% 50%,100% 85%; } }
+@keyframes unlock-spark { 0%,100% { scale:1; } 18% { scale:.88; } 48% { scale:1.13; } 75% { scale:.99; } }
+@keyframes unlock-warm { 0%,100% { scale:1; rotate:0deg; } 14% { scale:.85; } 37% { scale:1.17; rotate:-4deg; } 68% { scale:1.04; rotate:3deg; } }
+@keyframes unlock-blaze { 0%,100% { scale:1; } 14% { scale:.84; } 36% { scale:1.20; } 63% { scale:.97; } 81% { scale:1.08; } }
+@keyframes unlock-legend { 0%,100% { scale:1; rotate:0deg; } 12% { scale:.82; } 31% { scale:1.22; rotate:-5deg; } 56% { scale:.98; rotate:3deg; } 76% { scale:1.12; } }
+@keyframes unlock-century { 0%,100% { scale:1; rotate:0deg; } 10% { scale:.8; } 29% { scale:1.25; rotate:5deg; } 50% { scale:.96; rotate:-4deg; } 72% { scale:1.16; rotate:2deg; } 88% { scale:1.03; } }
+@keyframes unlock-ring { 0%,12% { opacity:0; transform:scale(.45); } 30% { opacity:.85; } 75%,100% { opacity:0; transform:scale(1.25); } }
+@keyframes unlock-orbit { from { transform:rotate(0deg) scale(.6); } to { transform:rotate(70deg) scale(1.1); } }
+/* Scale the whole artwork (aura, ash, ring and flame) together on narrow banners. */
+@media (max-width:639px) {
+  .coverContent { gap:8px; padding-inline:12px; }
+  .profileIdentity { gap:8px; }
+  .streakAnchor[data-streak-placement="banner"] { width:100px; height:106px; }
+  .streakVisual[data-placement="banner"] .streak { width:148px; transform:scale(.67); transform-origin:top left; }
+  .streakVisual[data-placement="banner"] .streakArtwork { width:126px; height:124px; }
+  .streakVisual[data-placement="banner"] .streakDepth { inset:0; height:auto; transform:rotateX(8deg) rotateY(-17deg) rotateZ(-5deg); }
+  .streakVisual[data-placement="banner"] .streakShadow { inset:auto 15px 1px 16px; }
+  .streakVisual[data-placement="banner"] .ash { left:14px; }
+  .streakVisual[data-placement="banner"] .ash:nth-of-type(2) { left:auto; right:8px; }
+  .streakVisual[data-placement="banner"] .ash:nth-of-type(3) { left:23px; }
+  .streakVisual[data-placement="banner"] .streakArtwork::after { inset-inline:13px; }
+  .streakVisual[data-placement="banner"] .ember { left:17px; }
+  .streakVisual[data-placement="banner"] .ember:nth-last-child(2) { left:auto; right:3px; }
+  .streakVisual[data-placement="banner"] .ember:last-child { left:33px; }
+  .streakVisual[data-placement="banner"] .streakCaption { font-size:12px; }
+}
+@media (max-width:360px) { .profileIdentity > :first-child { width:40px; height:40px; flex-shrink:0; } }
+@media (prefers-reduced-motion:reduce) { .flameAura::before,.flameAura::after,.streakArtwork,.streakBurst,.flameFill,.flameFace { animation:none!important; transition:none!important; } }
+
+/* A completion is still visible when the sidebar is hidden during practice or on phones. */
+.celebrationOverlay {
+  display:none; position:fixed; top:max(12px,env(safe-area-inset-top)); right:12px;
+  z-index:120; width:174px; max-width:calc(100vw - 24px); padding:10px 8px 5px;
+  border:1px solid var(--border); border-radius:20px; background:var(--surface);
+  box-shadow:var(--shadow-2,0 10px 25px #0004); text-align:center; pointer-events:none;
+}
+.celebrationOverlay > strong { display:block; color:var(--text); font-size:12px; line-height:1.3; }
+.celebrationOverlay .streakAnchor { margin:0 auto; }
+@media(min-width:1024px) { .celebrationOverlay[data-desktop="true"] { display:block; } }
+@media(max-width:1023px) { .celebrationOverlay[data-mobile="true"] { display:block; } }
+@media(max-width:639px) {
+  .celebrationOverlay .streakAnchor { width:116px; height:113px; }
+  .celebrationOverlay .streak { width:148px; transform:scale(.78); transform-origin:top left; }
+  .celebrationOverlay .streakArtwork { width:126px; height:124px; }
+  .celebrationOverlay .streakDepth { inset:0; height:auto; transform:rotateX(8deg) rotateY(-17deg) rotateZ(-5deg); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .celebrationOverlay { animation: celebration-toast-in 2.3s ease-out both; }
+}
+@keyframes celebration-toast-in { 0% {opacity:0;transform:translateY(-10px)} 10%,86% {opacity:1;transform:translateY(0)} 100% {opacity:0;transform:translateY(-5px)} }
+
+</style></head><body><main><h1>Animaciones de racha</h1><p>Vista de pruebas con los mismos estilos del componente de PAESSED. No modifica tu progreso ni necesita una cuenta.</p><div class="controls"><button id="theme" type="button">Cambiar tema</button><button id="play" type="button">Reproducir todas las etapas</button><button id="stop" type="button">Detener</button><button id="replay" type="button">Repetir celebración</button><button id="handoff" type="button">Ir al perfil / volver</button><label>Días <select id="days"><option>0</option><option>1</option><option>7</option><option>15</option><option>30</option><option>100</option><option value="unknown">Sin datos</option></select></label><label>Nodos hoy <select id="today"><option>0</option><option>1</option><option>2</option><option>3</option></select> / 3</label></div><div id="status" class="status" aria-live="polite">0 días · 0/3 nodos · apagado</div><div class="stage"><div class="demoSidebar"><span class="label">PAESSED · Sidebar</span><div class="sideSlot" id="sideSlot"><div class="sidebarStreakCard"><div class="streakAnchor" data-streak-placement="sidebar"><div class="streakVisual" data-placement="sidebar" data-tier="ash" data-lit="false" data-full="false"><div class="streak"><div class="streakArtwork"><div class="streakShadow"></div><div class="streakGlow"></div><div class="flameAura"></div><div class="streakBurst"></div><div class="streakDepth"><div class="streakFlame"><span class="flameEmptySide"></span><span class="flameEmpty"></span><span class="flameFill" style="--flame-empty:118%"><span class="flameSide"></span><span class="flameFace"></span><span class="flameCore"></span><span class="flameGlint"></span></span><span class="streakCount">0</span></div></div><span class="ash"></span><span class="ash"></span><span class="ash"></span><span class="ember"></span><span class="ember"></span><span class="ember"></span></div><span class="streakCaption">días de racha</span></div></div></div><span>Racha de estudio<span class="dailyProgress">0/3 nodos hoy</span></span><span>›</span></div></div></div><div class="cover demoBanner"><div class="coverContent"><div><small>Matemática M1</small><h2>Mi perfil</h2></div><div id="bannerSlot" class="hidden"><div class="streakAnchor" data-streak-placement="banner"><div class="streakVisual" data-placement="banner" data-tier="ash" data-lit="false" data-full="false"><div class="streak"><div class="streakArtwork"><div class="streakShadow"></div><div class="streakGlow"></div><div class="flameAura"></div><div class="streakBurst"></div><div class="streakDepth"><div class="streakFlame"><span class="flameEmptySide"></span><span class="flameEmpty"></span><span class="flameFill" style="--flame-empty:118%"><span class="flameSide"></span><span class="flameFace"></span><span class="flameCore"></span><span class="flameGlint"></span></span><span class="streakCount">0</span></div></div><span class="ash"></span><span class="ash"></span><span class="ash"></span><span class="ember"></span><span class="ember"></span><span class="ember"></span></div><span class="streakCaption">días de racha</span></div></div></div></div></div></div></div><h2>Todos los estados</h2><p>Pasa el cursor sobre cada fuego para ver su hover. El progreso diario se reinicia cada día; los umbrales determinan la intensidad, no la fracción de llenado.</p><div class="tiles" id="tiles"></div></main><script>
+const badgeHTML="<div class=\"streakAnchor\" data-streak-placement=\"banner\"><div class=\"streakVisual\" data-placement=\"banner\" data-tier=\"ash\" data-lit=\"false\" data-full=\"false\"><div class=\"streak\"><div class=\"streakArtwork\"><div class=\"streakShadow\"></div><div class=\"streakGlow\"></div><div class=\"flameAura\"></div><div class=\"streakBurst\"></div><div class=\"streakDepth\"><div class=\"streakFlame\"><span class=\"flameEmptySide\"></span><span class=\"flameEmpty\"></span><span class=\"flameFill\" style=\"--flame-empty:118%\"><span class=\"flameSide\"></span><span class=\"flameFace\"></span><span class=\"flameCore\"></span><span class=\"flameGlint\"></span></span><span class=\"streakCount\">0</span></div></div><span class=\"ash\"></span><span class=\"ash\"></span><span class=\"ash\"></span><span class=\"ember\"></span><span class=\"ember\"></span><span class=\"ember\"></span></div><span class=\"streakCaption\">días de racha</span></div></div></div>";
 const tierFor=d=>d===null?'unknown':d===0?'ash':d>=30?'legend':d>=15?'blaze':d>=7?'warm':'spark';
 const nameFor={unknown:'Sin datos',ash:'Cenizas',spark:'Chispa',warm:'Cálido',blaze:'Intenso',legend:'Legendario'};
-const apply=(root,days,today)=>{const v=root.querySelector('.streakVisual');if(!v)return;const progress=today/3;v.dataset.tier=tierFor(days);v.dataset.lit=String(progress>0);v.dataset.full=String(progress===1);v.querySelector('.flameFill').style.setProperty('--flame-empty',((1-progress)*100)+'%');const count=v.querySelector('.streakCount');count.textContent=days===null?'—':String(days);count.dataset.compact=String(days!==null&&String(days).length>=4);v.querySelector('.streakCaption').textContent=days===1?'día de racha':'días de racha';const daily=root.querySelector('.dailyProgress');if(daily)daily.textContent=today+'/3 nodos hoy';};
+const apply=(root,days,today)=>{const v=root.querySelector('.streakVisual');if(!v)return;const progress=today/3;const wasFull=v.dataset.full==='true',oldDays=Number(v.querySelector('.streakCount').textContent);v.dataset.tier=tierFor(days);v.dataset.century=String(days!==null&&days>=100);v.dataset.lit=String(progress>0);v.dataset.full=String(progress===1);v.querySelector('.flameFill').style.setProperty('--flame-empty',progress<=0?'118%':progress>=1?'-18%':((1-progress)*100)+'%');if(progress===1&&days>0&&(!wasFull||days>oldDays)){delete v.dataset.celebration;void v.offsetWidth;v.dataset.celebration=days>=100?'century':tierFor(days);clearTimeout(v._celebrateTimer);v._celebrateTimer=setTimeout(()=>delete v.dataset.celebration,2300)}else if(progress<1){delete v.dataset.celebration;clearTimeout(v._celebrateTimer)}const count=v.querySelector('.streakCount');count.textContent=days===null?'—':String(days);count.dataset.compact=String(days!==null&&String(days).length>=4);v.querySelector('.streakCaption').textContent=days===1?'día de racha':'días de racha';const daily=root.querySelector('.dailyProgress');if(daily)daily.textContent=today+'/3 nodos hoy';};
 const days=document.getElementById('days'),today=document.getElementById('today'),side=document.getElementById('sideSlot'),banner=document.getElementById('bannerSlot'),status=document.getElementById('status');let atProfile=false,timer=null;
 function update(){const d=days.value==='unknown'?null:Number(days.value),t=Number(today.value);apply(side,d,t);apply(banner,d,t);status.textContent=(d===null?'Sin datos':d+' días')+' · '+t+'/3 nodos · '+nameFor[tierFor(d)];}
 function set(d,t){days.value=d===null?'unknown':String(d);today.value=String(t);update();}
 function stop(){if(timer!==null)clearTimeout(timer);timer=null;}
 function handoff(){atProfile=!atProfile;if(atProfile){side.classList.remove('simulated-return');side.classList.add('simulated-exit');banner.classList.remove('hidden');}else{banner.classList.add('hidden');side.classList.remove('simulated-exit');side.classList.add('simulated-return');}}
-document.getElementById('theme').onclick=()=>document.documentElement.classList.toggle('dark');
+document.getElementById('theme').onclick=()=>document.documentElement.classList.toggle('dark');document.getElementById('replay').onclick=()=>{stop();if(!atProfile)handoff();const d=Number(days.value)||1;set(d,2);timer=setTimeout(()=>{set(d,3);timer=null},950)};
 document.getElementById('handoff').onclick=handoff;document.getElementById('stop').onclick=stop;days.onchange=today.onchange=()=>{stop();update()};
-document.getElementById('play').onclick=()=>{stop();if(!atProfile)handoff();const sequence=[[0,0],[0,1],[0,2],[1,3],[1,0],[1,1],[1,2],[7,3],[7,0],[15,3],[15,0],[30,3],[30,0],[100,3]];let i=0;function next(){set(...sequence[i]);i++;if(i<sequence.length)timer=setTimeout(next,2400);else timer=null}next()};
+document.getElementById('play').onclick=()=>{stop();if(!atProfile)handoff();const sequence=[[0,0],[0,1],[0,2],[1,3],[1,0],[1,1],[1,2],[7,3],[7,0],[7,1],[7,2],[15,3],[15,0],[15,1],[15,2],[30,3],[30,0],[30,1],[30,2],[100,3]];let i=0;function next(){set(...sequence[i]);i++;if(i<sequence.length)timer=setTimeout(next,2400);else timer=null}next()};
 const states=[[0,0,'Apagado'],[0,1,'Primer nodo'],[0,2,'Segundo nodo'],[1,3,'Encendido'],[1,0,'Reinicio diario'],[7,3,'7 días'],[15,3,'15 días'],[30,3,'30 días'],[100,3,'100 días'],[null,0,'Sin datos']];
 states.forEach(([d,t,label])=>{const tile=document.createElement('article');tile.className='tile';tile.innerHTML='<strong>'+label+'</strong>'+badgeHTML+'<small>'+t+'/3 nodos · '+nameFor[tierFor(d)]+'</small>';document.getElementById('tiles').append(tile);apply(tile,d,t)});update();
 </script></body></html>
