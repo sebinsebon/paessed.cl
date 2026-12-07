@@ -11,7 +11,7 @@
   border-bottom: 1px solid #982338;
 }
 .viewport { min-width: 0; flex: 1; overflow: hidden; }
-.track { display: flex; width: max-content; animation: ribbon-scroll 36s linear infinite; }
+.track { display: flex; width: max-content; animation: ribbon-scroll 108s linear infinite; }
 .segment { display: flex; flex: none; }
 .message { display: inline-flex; flex: none; gap: 12px; align-items: center; padding-inline: 24px; white-space: nowrap; font-size: 11px; line-height: 1.2; font-weight: 600; letter-spacing: .015em; }
 .message strong { font-weight: 800; }
