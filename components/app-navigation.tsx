@@ -8,7 +8,7 @@ import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3
 import { DEMO_EXAM_EVENT, DEMO_EXAM_QUESTION_COUNT, answeredDemoExamCount, readDemoExamProgress, type DemoExamProgress } from "@/lib/demo-exam-progress";
 import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { ProfileAvatar } from "./profile-avatar";
-import { IllustratedIcon, type IllustratedIconName } from "./illustrated-icon";
+import { NavigationIcon } from "./navigation-icon";
 import { StreakBadge, StreakDailyProgress } from "./profile-streak";
 import { useAccount } from "./use-account";
 import profileStyles from "./profile.module.css";
@@ -39,10 +39,6 @@ const navigationItems = [
   { label: "Playground", mobileLabel: "Jugar", icon: "playground", href: "/app/playground" },
   { label: "Perfil", mobileLabel: "Perfil", icon: "profile", href: "/app/perfil" },
 ] as const;
-
-function NavigationIcon({ name, mobile = false }: { name: IllustratedIconName; mobile?: boolean }) {
-  return <IllustratedIcon name={name} size={mobile ? 24 : 28} className="paessed-nav-icon relative z-10" />;
-}
 
 let lastSidebarCollapsed = false;
 let sidebarPreferenceRead = false;
@@ -192,7 +188,7 @@ export function Sidebar({
                 </motion.section>
               )}
             </AnimatePresence>
-            <motion.div layout="position" className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
+            <motion.div layout="position" className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-[var(--muted)]">
                 <svg aria-hidden="true" viewBox="0 0 24 24" width={22} height={22} className="paessed-goal-target shrink-0 text-[var(--primary)]" fill="none" stroke="currentColor" strokeWidth="1.65">
                   <circle cx="12" cy="12" r="10" opacity=".3" />
@@ -208,7 +204,7 @@ export function Sidebar({
                   <div className="text-xl font-extrabold text-[var(--text)]">{goal} pts</div>
                 </div>
               </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--surface-4)]">
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--border)]">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${goalProgress}%` }}
