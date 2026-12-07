@@ -796,7 +796,7 @@ export function PlaygroundExperience() {
         </>}
         <header className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            {!sourceLoading && sessionReady && !resumable && !sourceError ? <PageHeadingTransition><h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Playground</h1></PageHeadingTransition> : <h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Playground</h1>}
+            <PageHeadingTransition><h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Playground</h1></PageHeadingTransition>
             <p className="mt-1.5 max-w-[640px] text-[13px] leading-[1.6] text-[var(--muted)] sm:text-sm">
               Prepara tu práctica de Matemática M1. Elige qué quieres reforzar y comienza.
             </p>
