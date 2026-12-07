@@ -103,7 +103,6 @@ export function LearningProfilePage() {
   return <MotionConfig reducedMotion="user"><AppShell title="Perfil">
     <div className="mx-auto max-w-[1040px]">
       <header className={styles.cover}>
-        <div aria-hidden className={styles.graphPaper} />
         <div className={styles.coverContent}>
           <div className={styles.profileIdentity}>
             <ProfileAvatar name={name} large />
