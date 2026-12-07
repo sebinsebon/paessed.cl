@@ -267,7 +267,7 @@ export async function importExamFile(file: File): Promise<ImportedExamSummary> {
   return parsed.summary;
 }
 
-export function ImportExamPanel({ embedded = false, onBack, onImported }: { embedded?: boolean; onBack?: () => void; onImported?: () => void }) {
+export function ImportExamPanel({ embedded = false, animateHeading = true, onBack, onImported }: { embedded?: boolean; animateHeading?: boolean; onBack?: () => void; onImported?: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const inFlight = useRef(false);
   const [parsed, setParsed] = useState<ParsedPackage | null>(null);
@@ -330,7 +330,7 @@ export function ImportExamPanel({ embedded = false, onBack, onImported }: { embe
             <ArrowLeft size={17} />
           </button>
           <motion.div
-            layoutId="exams-import-heading"
+            layoutId={animateHeading ? "exams-import-heading" : undefined}
             transition={{ type: "spring", stiffness: 280, damping: 35 }}
             className="min-w-0 flex-1 rounded-lg"
           >
