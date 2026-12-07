@@ -76,7 +76,7 @@ export function DashboardHome() {
 
 function DiagnosticReminder({ answered, href, pendingSave }: { answered: number; href: string; pendingSave: boolean }) {
   return <section aria-labelledby="diagnostic-reminder-title" className={styles.card}>
-    <IllustratedIcon name="target" size={40} />
+    <IllustratedIcon name="target" size={40} className={styles.illustration} />
     <div>
       <h2 id="diagnostic-reminder-title">{pendingSave ? "Tu diagnóstico está listo para guardarse" : "Tu diagnóstico M1"}</h2>
       <p>{answered ? `${answered} de 16 respuestas guardadas en este navegador.` : "16 preguntas para conocer tu punto de partida. Puedes hacerlas a tu ritmo."}</p>

@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion, useIsPresent } from "motion/react";
 import { sileo } from "sileo";
-import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Play, Settings2, Sun, Moon, Target } from "lucide-react";
+import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Play, Settings2, Sun, Moon } from "lucide-react";
 import { DEMO_EXAM_EVENT, DEMO_EXAM_QUESTION_COUNT, answeredDemoExamCount, readDemoExamProgress, type DemoExamProgress } from "@/lib/demo-exam-progress";
 import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { ProfileAvatar } from "./profile-avatar";
 import { IllustratedIcon, type IllustratedIconName } from "./illustrated-icon";
-import { StreakBadge } from "./profile-streak";
+import { StreakBadge, StreakDailyProgress } from "./profile-streak";
 import { useAccount } from "./use-account";
 import profileStyles from "./profile.module.css";
 
@@ -194,7 +194,13 @@ export function Sidebar({
             </AnimatePresence>
             <motion.div layout="position" className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-[var(--muted)]">
-                <Target size={14} className="text-[var(--primary)]" />
+                <svg aria-hidden="true" viewBox="0 0 24 24" width={22} height={22} className="paessed-goal-target shrink-0 text-[var(--primary)]" fill="none" stroke="currentColor" strokeWidth="1.65">
+                  <circle cx="12" cy="12" r="10" opacity=".3" />
+                  <circle cx="12" cy="12" r="6" opacity=".65" />
+                  <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+                  <circle className="paessed-goal-ring" cx="12" cy="12" r="10" />
+                  <circle className="paessed-goal-ring paessed-goal-ring-delay" cx="12" cy="12" r="10" />
+                </svg>
                 Meta del mes
               </div>
               <div className="mt-2 flex items-end justify-between gap-3">
@@ -214,7 +220,7 @@ export function Sidebar({
             {!collapsed && pathname !== "/app/perfil" && (
               <Link href="/app/perfil" prefetch onClick={(event) => selectLink(event, "/app/perfil")} className={profileStyles.sidebarStreakCard}>
                 <StreakBadge placement="sidebar" />
-                <span>Racha de estudio</span>
+                <span>Racha de estudio<StreakDailyProgress /></span>
                 <ChevronRight size={15} aria-hidden />
               </Link>
             )}

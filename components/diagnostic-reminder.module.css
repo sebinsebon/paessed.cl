@@ -27,3 +27,6 @@
   .card { grid-template-columns: auto minmax(0, 1fr); padding: 14px; gap: 12px; }
   .primary { grid-column: 1 / -1; }
 }
+
+.illustration { transition: transform 200ms cubic-bezier(.22,1,.36,1); }
+@media (hover:hover) and (prefers-reduced-motion: no-preference) { .card:hover .illustration { transform: rotate(-6deg) scale(1.07); } }

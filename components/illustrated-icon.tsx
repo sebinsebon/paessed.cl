@@ -1,4 +1,4 @@
-/** Local Streamline Flex Color artwork recolored for PAESSED (CC BY 4.0).
+/** Local Streamline Flex Color navigation and Microsoft Fluent Flat illustrations, recolored for PAESSED.
  * Credits: /paessed-icons/credits.html.
  */
 export type IllustratedIconName = "home" | "learn" | "exams" | "playground" | "profile" | "target" | "rocket";

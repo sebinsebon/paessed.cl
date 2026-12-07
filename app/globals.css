@@ -426,3 +426,28 @@ html.dark .paessed-soft-nav {
     transition-duration: .001ms !important;
   }
 }
+
+/* Consistent navigation and focused, low-cost motion. */
+.paessed-nav-icon { filter: grayscale(1); opacity: .84; transition: transform 200ms cubic-bezier(.22,1,.36,1), filter 180ms ease, opacity 180ms ease; }
+.paessed-soft-nav [data-active="true"] .paessed-nav-icon { filter: none; opacity: 1; }
+html.dark .paessed-nav-icon { filter: grayscale(1) brightness(1.65); }
+html.dark .paessed-soft-nav [data-active="true"] .paessed-nav-icon { filter: brightness(1.5); }
+.paessed-goal-ring { transform-box: fill-box; transform-origin: center; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .paessed-goal-ring { animation: paessed-goal-focus 3.2s cubic-bezier(.25,.65,.4,1) infinite; }
+  .paessed-goal-ring-delay { animation-delay: -1.6s; }
+  .paessed-home .paessed-home-illustration { transition: transform 220ms cubic-bezier(.22,1,.36,1); }
+  .paessed-home #tour-mission, .paessed-home #tour-learn { transition: border-color 200ms ease, box-shadow 200ms ease; }
+  .paessed-home .tactile-primary svg { transition: transform 180ms ease; }
+  @media (hover: hover) {
+    .paessed-home .tactile-primary:hover svg { transform: translateX(3px); }
+    .paessed-home #tour-mission:hover, .paessed-home #tour-learn:hover { border-color: var(--border-strong); box-shadow: var(--shadow-1); }
+    .paessed-home h1:hover .paessed-home-illustration { transform: translate(2px,-3px) rotate(6deg); }
+  }
+}
+@keyframes paessed-goal-focus {
+  0% { transform: scale(1); opacity: 0; }
+  18% { opacity: .8; }
+  82% { opacity: .55; }
+  100% { transform: scale(.17); opacity: 0; }
+}

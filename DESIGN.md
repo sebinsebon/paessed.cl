@@ -218,4 +218,8 @@ The system adopts a friendly, accessible **Rounded (Level 2)** shape identity:
 
 ## Illustrated iconography
 
-Use locally hosted **Streamline Flex Color** (CC BY 4.0) illustrations via `IllustratedIcon` for the primary navigation and decorative motifs on Inicio. Recolor the original two-tone shapes to the PAESSED warm orange and academic indigo palette, keeping white details and original geometry. Use consistent 28px desktop / 24px mobile navigation sizes. Keep Lucide for small utility controls and semantic status indicators (including notifications and the profile controls), and preserve the custom streak illustration. On desktop, the utility header blends into the canvas without a full-width surface or divider; on mobile it retains the logo and existing layout. Attribution and modification details are at `public/paessed-icons/credits.html`.
+Use locally hosted Streamline Flex Color (CC BY 4.0) for navigation and Microsoft Fluent Flat (MIT) for decorative Inicio illustrations. Navigation uses orange for the selected item and neutral grayscale for inactive items. Keep Lucide utility and status controls. Retain the desktop utility header without a full-width border; mobile retains its logo and layout. See public/paessed-icons/credits.html for credits.
+
+### Motion and daily streak
+
+The tactile flame retains its silhouette and profile handoff. The warm fill represents actual completed nodes divided by the effective daily goal, capped at 100%. Empty flames show ash; full flames ignite and glow. Streak tiers: 0, 1–6, 7–14, 15–29, 30+ days with increasing motion intensity. Count semantics remain those of the learning engine. The monthly goal rings contract toward the center without changing the score calculation. All motion respects reduced-motion preferences; no new animation dependencies.
