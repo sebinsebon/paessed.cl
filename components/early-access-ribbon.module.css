@@ -1,0 +1,28 @@
+.ribbon {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding-right: 44px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(105deg, #aa283e, #c43a4c 55%, #ae2b41);
+  border-bottom: 1px solid #982338;
+}
+.viewport { min-width: 0; flex: 1; overflow: hidden; }
+.track { display: flex; width: max-content; animation: ribbon-scroll 108s linear infinite; }
+.segment { display: flex; flex: none; }
+.message { display: inline-flex; flex: none; gap: 12px; align-items: center; padding-inline: 24px; white-space: nowrap; font-size: 11px; line-height: 1.2; font-weight: 600; letter-spacing: .015em; }
+.message strong { font-weight: 800; }
+.spark { font-size: 13px; color: #ffd9d8; }
+.detail { color: #fff2f2; }
+.close { position: absolute; inset: 0 0 0 auto; display: grid; place-items: center; width: 44px; border: 0; border-left: 1px solid #ffffff30; color: #fff; background: #86203650; cursor: pointer; }
+.close:hover { background: #862036a0; }
+.close:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+.ribbon:hover .track, .ribbon:focus-within .track { animation-play-state: paused; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes ribbon-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (min-width: 1024px) { .dashboard { margin-left: var(--sidebar-width); } }
+@media (prefers-reduced-motion: no-preference) { .dashboard { transition: margin-left 240ms cubic-bezier(.22,1,.36,1); } }
+@media (prefers-reduced-motion: reduce) { .track { animation: none; } }
