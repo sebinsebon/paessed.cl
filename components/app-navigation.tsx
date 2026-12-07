@@ -213,13 +213,17 @@ export function Sidebar({
                 />
               </div>
             </motion.div>
+            <AnimatePresence initial={false}>
             {!collapsed && pathname !== "/app/perfil" && (
+              <motion.div key="sidebar-streak" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: .27, ease: [.22,1,.36,1] }}>
               <Link href="/app/perfil" prefetch onClick={(event) => selectLink(event, "/app/perfil")} className={profileStyles.sidebarStreakCard}>
                 <StreakBadge placement="sidebar" />
                 <span>Racha de estudio<StreakDailyProgress /></span>
                 <ChevronRight size={15} aria-hidden />
               </Link>
+              </motion.div>
             )}
+            </AnimatePresence>
           </div>
       </div>
     </motion.aside></MotionConfig>
