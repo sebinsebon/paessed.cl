@@ -428,10 +428,30 @@ html.dark .paessed-soft-nav {
 }
 
 /* Consistent navigation and focused, low-cost motion. */
-.paessed-nav-icon { filter: grayscale(1); opacity: .84; transition: transform 200ms cubic-bezier(.22,1,.36,1), filter 180ms ease, opacity 180ms ease; }
-.paessed-soft-nav [data-active="true"] .paessed-nav-icon { filter: none; opacity: 1; }
-html.dark .paessed-nav-icon { filter: grayscale(1) brightness(1.65); }
-html.dark .paessed-soft-nav [data-active="true"] .paessed-nav-icon { filter: brightness(1.5); }
+.paessed-nav-icon {
+  --nav-icon-fill: #e8eaee;
+  --nav-icon-detail: #d6dce4;
+  --nav-icon-stroke: #64748b;
+  transition: transform 200ms cubic-bezier(.22,1,.36,1);
+}
+.paessed-soft-nav [data-active="true"] .paessed-nav-icon {
+  --nav-icon-fill: #ffedd5;
+  --nav-icon-detail: #fdc991;
+  --nav-icon-stroke: #9a430d;
+}
+html.dark .paessed-nav-icon {
+  --nav-icon-fill: #263244;
+  --nav-icon-detail: #344359;
+  --nav-icon-stroke: #9aa8bc;
+}
+html.dark .paessed-soft-nav [data-active="true"] .paessed-nav-icon {
+  --nav-icon-fill: #492d20;
+  --nav-icon-detail: #784827;
+  --nav-icon-stroke: #ffb47b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paessed-nav-icon path { transition: fill 180ms ease, stroke 180ms ease; }
+}
 .paessed-goal-ring { transform-box: fill-box; transform-origin: center; opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .paessed-goal-ring { animation: paessed-goal-focus 3.2s cubic-bezier(.25,.65,.4,1) infinite; }
