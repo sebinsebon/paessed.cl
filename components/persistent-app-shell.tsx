@@ -7,6 +7,7 @@ import { DashboardTopNav, MobileNav, Sidebar, SidebarToggle, useSidebarCollapsed
 import { useTheme } from "@/components/theme-provider";
 import { useSyncIdentity } from "./use-sync-identity";
 import { ProfileStreakProvider } from "./profile-streak";
+import { EarlyAccessRibbon } from "./early-access-ribbon";
 
 type AppNavigationContextValue = {
   dark: boolean;
@@ -122,6 +123,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
         {!standaloneResult && !immersiveNav && (
           <SidebarToggle collapsed={collapsed} onToggle={toggleSidebar} />
         )}
+        {pathname === "/app/inicio" && <EarlyAccessRibbon dashboard />}
         {!standaloneResult && !immersiveNav && (
           <DashboardTopNav dark={dark} setDark={setDark} onTour={openTour} sidebarCollapsed={collapsed} />
         )}
