@@ -101,7 +101,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
 
   return (
     <AppNavigationContext.Provider value={context}>
-      <ProfileStreakProvider identity={identity}>
+      <ProfileStreakProvider identity={identity} mobileCelebration={pathname !== "/app/perfil"} desktopCelebration={visuallyCollapsed && pathname !== "/app/perfil"}>
       <div className="paessed-app-canvas min-h-screen" style={{ "--sidebar-width": visuallyCollapsed ? "0px" : "264px" } as CSSProperties}>
         <Toaster
           position="top-right"
