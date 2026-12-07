@@ -8,6 +8,8 @@
   box-shadow: var(--shadow-1);
 }
 
+:global(html.dark) .cover { background: linear-gradient(105deg, var(--surface) 0%, var(--surface) 55%, #0d1423 100%); }
+
 .coverContent {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -253,37 +255,37 @@
 .ash {
   position: absolute;
   z-index: 2;
-  bottom: 17px;
-  left: 13px;
-  width: 9px;
-  height: 6px;
+  bottom: 25px;
+  left: 14px;
+  width: 10px;
+  height: 7px;
   clip-path: polygon(0 38%, 25% 10%, 64% 0, 100% 34%, 79% 62%, 58% 100%, 20% 80%);
-  background: linear-gradient(152deg, #c8c0b8 0 31%, #8c8177 32% 65%, #675e56 66%);
+  background: linear-gradient(152deg, #e0d8cf 0 31%, #a99d91 32% 65%, #796e64 66%);
   opacity: 0;
   pointer-events: none;
-  --ash-x: -11px;
-  --ash-y: 12px;
+  --ash-x: -10px;
+  --ash-y: 22px;
   --ash-turn: -105deg;
 }
 .ash:nth-of-type(2) {
   left: auto;
   right: 8px;
-  bottom: 30px;
-  width: 8px;
-  height: 5px;
+  bottom: 42px;
+  width: 9px;
+  height: 6px;
   clip-path: polygon(0 0, 61% 12%, 100% 52%, 67% 100%, 18% 74%);
-  --ash-x: 9px;
-  --ash-y: 19px;
+  --ash-x: 5px;
+  --ash-y: 38px;
   --ash-turn: 95deg;
 }
 .ash:nth-of-type(3) {
   left: 23px;
-  bottom: 39px;
-  width: 6px;
-  height: 4px;
+  bottom: 52px;
+  width: 7px;
+  height: 5px;
   clip-path: polygon(12% 0, 100% 27%, 71% 100%, 0 73%);
-  --ash-x: -9px;
-  --ash-y: 27px;
+  --ash-x: -5px;
+  --ash-y: 48px;
   --ash-turn: -65deg;
 }
 .streakVisual[data-lit="false"]:not([data-tier="unknown"]) .ash { opacity: .85; }
@@ -291,7 +293,7 @@
   content: "";
   position: absolute;
   z-index: 2;
-  inset: auto 22px 1px;
+  inset: auto 13px 1px;
   height: 12px;
   pointer-events: none;
   background:
@@ -346,10 +348,20 @@
 @keyframes streak-glow { 0%,100% { opacity: var(--glow-alpha); transform: scale(.96); } 50% { opacity: calc(var(--glow-alpha) + .2); transform: scale(1.07); } }
 @keyframes streak-ignite { 0% { filter: brightness(1); } 35% { filter: brightness(1.35); } 100% { filter: brightness(1); } }
 @keyframes ash-drift {
-  0%, 100% { transform: translate(0, -7px) rotate(-15deg); opacity: 0; }
-  16% { opacity: .9; }
-  48% { transform: translate(calc(var(--ash-x) * .38), calc(var(--ash-y) * .2)) rotate(calc(var(--ash-turn) * .45)); opacity: .85; }
-  82% { transform: translate(var(--ash-x), var(--ash-y)) rotate(var(--ash-turn)); opacity: .45; }
-  90% { opacity: 0; }
+  0% { transform: translate(0,-4px) rotate(-15deg); opacity: 0; }
+  12% { opacity: .95; }
+  42% { transform: translate(calc(var(--ash-x) * .4), calc(var(--ash-y) * .35)) rotate(calc(var(--ash-turn) * .5)); opacity: 1; }
+  66% { transform: translate(var(--ash-x), var(--ash-y)) rotate(var(--ash-turn)); opacity: .9; }
+  73%, 86% { transform: translate(var(--ash-x), var(--ash-y)) rotate(var(--ash-turn)) scaleY(.65); opacity: .85; }
+  100% { transform: translate(var(--ash-x), var(--ash-y)) rotate(var(--ash-turn)) scaleY(.65); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .flameFill { transition: none; } }
+
+/* Independent route handoff: sidebar exits below; banner enters from above. */
+@media (prefers-reduced-motion: no-preference) {
+  .streakAnchor[data-streak-placement="banner"] { animation: streak-banner-enter 460ms cubic-bezier(.22,1,.36,1) 90ms both; }
+}
+@keyframes streak-banner-enter {
+  from { opacity: 0; transform: translateY(-18px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
