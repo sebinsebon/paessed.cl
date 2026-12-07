@@ -35,7 +35,7 @@ export function EarlyAccessRibbon({ dashboard = false }: { dashboard?: boolean }
     <div className={styles.viewport} aria-hidden="true">
       <div className={styles.track}>
         {[0, 1].map(copy => <div className={styles.segment} key={copy}>
-          {[0, 1, 2, 3].map(item => <span className={styles.message} key={item}>
+          {Array.from({ length: 12 }, (_, item) => item).map(item => <span className={styles.message} key={item}>
             <span className={styles.spark}>✦</span><strong>Acceso anticipado</strong><span className={styles.detail}>PAESSED está en desarrollo</span>
           </span>)}
         </div>)}
