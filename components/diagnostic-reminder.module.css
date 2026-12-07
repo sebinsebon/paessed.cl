@@ -11,7 +11,6 @@
 }
 .card h2 { font-size: 16px; font-weight: 800; }
 .card p { margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.5; }
-.emoji { object-fit: contain; }
 .primary, .resultLink {
   display: inline-flex;
   align-items: center;

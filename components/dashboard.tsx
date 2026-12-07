@@ -5,6 +5,7 @@ import { LearningEntryCard } from "@/components/learning/learning-entry-card";
 import { PageHeadingTransition } from "@/components/app-page-transition";
 import { QuestionMapHoverCard, positionQuestionMapHover, type QuestionMapHoverData } from "@/components/question-map-hover";
 import { FloatingHomeActions } from "@/components/app-navigation";
+import { IllustratedIcon } from "./illustrated-icon";
 import { usePersistentAppShell } from "@/components/persistent-app-shell";
 import { getM1UnitsForAxis, type M1AxisId, type M1UnitId } from "@/lib/m1-curriculum";
 import { DEFAULT_EXAMS } from "@/lib/default-exams";
@@ -966,7 +967,7 @@ export function Dashboard({ diagnostic, displayName, state, profile, examSession
         >
           <section className="mb-6 px-1 sm:px-[30px]">
             <PageHeadingTransition>
-              <h1 className="text-[28px] font-extrabold leading-[36px] tracking-[-.035em] sm:text-[36px] sm:leading-[44px]">{displayName ? `¡Hola, ${displayName}!` : "¡Hola!"}{!neutral && <> Tu meta es de {monthlyGoal} pts en <span className="whitespace-nowrap">M1 🚀</span></>}</h1>
+              <h1 className="text-[28px] font-extrabold leading-[36px] tracking-[-.035em] sm:text-[36px] sm:leading-[44px]">{displayName ? `¡Hola, ${displayName}!` : "¡Hola!"}{!neutral && <> Tu meta es de {monthlyGoal} pts en <span className="whitespace-nowrap">M1 <IllustratedIcon name="rocket" size={32} className="inline-block align-[-0.12em] sm:h-9 sm:w-9" /></span></>}</h1>
             </PageHeadingTransition>
             <p className="mt-2 text-[14px] font-medium leading-6 text-[var(--muted)]">Mira cómo estás progresando y qué vale más la pena practicar hoy.</p>
           </section>

@@ -8,6 +8,7 @@ import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3
 import { DEMO_EXAM_EVENT, DEMO_EXAM_QUESTION_COUNT, answeredDemoExamCount, readDemoExamProgress, type DemoExamProgress } from "@/lib/demo-exam-progress";
 import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { ProfileAvatar } from "./profile-avatar";
+import { IllustratedIcon, type IllustratedIconName } from "./illustrated-icon";
 import { StreakBadge } from "./profile-streak";
 import { useAccount } from "./use-account";
 import profileStyles from "./profile.module.css";
@@ -32,15 +33,15 @@ export function announce(title: string, subtitle: string, variant: "info" | "suc
 
 
 const navigationItems = [
-  { label: "Inicio", mobileLabel: "Inicio", emoji: "1f3e0", href: "/app/inicio" },
-  { label: "Aprender", mobileLabel: "Aprender", emoji: "1f4da", href: "/app/aprender" },
-  { label: "Ensayos", mobileLabel: "Ensayos", emoji: "1f3c6", href: "/app/ensayos" },
-  { label: "Playground", mobileLabel: "Jugar", emoji: "1f3ae", href: "/app/playground" },
-  { label: "Perfil", mobileLabel: "Perfil", emoji: "1f464", href: "/app/perfil" },
+  { label: "Inicio", mobileLabel: "Inicio", icon: "home", href: "/app/inicio" },
+  { label: "Aprender", mobileLabel: "Aprender", icon: "learn", href: "/app/aprender" },
+  { label: "Ensayos", mobileLabel: "Ensayos", icon: "exams", href: "/app/ensayos" },
+  { label: "Playground", mobileLabel: "Jugar", icon: "playground", href: "/app/playground" },
+  { label: "Perfil", mobileLabel: "Perfil", icon: "profile", href: "/app/perfil" },
 ] as const;
 
-function NavigationEmoji({ code, mobile = false }: { code: string; mobile?: boolean }) {
-  return <img src={`/emoji-apple/${code}.png`} alt="" aria-hidden="true" width={mobile ? 24 : 28} height={mobile ? 24 : 28} className="paessed-nav-emoji relative z-10" draggable={false} />;
+function NavigationIcon({ name, mobile = false }: { name: IllustratedIconName; mobile?: boolean }) {
+  return <IllustratedIcon name={name} size={mobile ? 24 : 28} className="paessed-nav-icon relative z-10" />;
 }
 
 let lastSidebarCollapsed = false;
@@ -130,7 +131,7 @@ export function Sidebar({
 
           <nav className={tourFocus ? "tour-focus" : ""}>
             <div className="space-y-1.5">
-              {navigationItems.map(({label, emoji, href}) => {
+              {navigationItems.map(({label, icon, href}) => {
                 const active = selectedPath === href || selectedPath.startsWith(href + "/");
                 return (
                   <Link
@@ -148,7 +149,7 @@ export function Sidebar({
                     }`}
                   >
                     <span aria-hidden="true" className="paessed-sidebar-active-indicator pointer-events-none absolute inset-0 -z-10 rounded-xl" />
-                    <NavigationEmoji code={emoji} />
+                    <NavigationIcon name={icon} />
                     <span className="relative z-10 flex-1">{label}</span>
                   </Link>
                 );
@@ -481,7 +482,8 @@ function HomeActions({
               <CircleHelp size={17} className="text-[var(--muted)]" />
               Recorrido de ayuda
             </motion.button>
-          </ProfileMenu>
+          <motion.a variants={profileMenuRow} href="/paessed-icons/credits.html" className="block rounded-xl px-3 py-2 text-[11px] font-semibold text-[var(--muted)] hover:bg-[var(--surface-2)]">Créditos de iconos</motion.a>
+           </ProfileMenu>
         )}
         </AnimatePresence>
       </div>
@@ -536,7 +538,7 @@ export function DashboardTopNav({
   sidebarCollapsed: boolean;
 }) {
   return (
-    <MotionConfig reducedMotion="user"><header className="paessed-soft-nav relative z-30 h-[64px] border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] transition-[margin-left] duration-[240ms] ease-[cubic-bezier(.22,1,.36,1)] lg:ml-[var(--sidebar-width)]">
+    <MotionConfig reducedMotion="user"><header className="paessed-soft-nav relative z-30 h-[64px] border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] transition-[margin-left] duration-[240ms] ease-[cubic-bezier(.22,1,.36,1)] lg:ml-[var(--sidebar-width)] lg:border-b-0 lg:bg-transparent">
       <div className="mx-auto flex h-full w-full max-w-[1280px] items-center gap-2 px-4 sm:px-6">
         <AnimatePresence mode="popLayout" initial={false}>
           {sidebarCollapsed && (
@@ -580,12 +582,12 @@ export function MobileNav() {
   };
   return (
     <nav className="paessed-soft-nav paessed-mobile-nav fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_94%,transparent)] p-1.5 shadow-2xl backdrop-blur-xl lg:hidden">
-      {navigationItems.map(({mobileLabel: label, emoji, href}) => {
+      {navigationItems.map(({mobileLabel: label, icon, href}) => {
         const active = selectedPath === href || selectedPath.startsWith(href + "/");
         return (
           <Link key={label} href={href} prefetch={true} onClick={(event) => selectLink(event, href)} data-active={active ? "true" : undefined} aria-current={pathname === href || pathname.startsWith(href + "/") ? "page" : undefined} className={`paessed-mobile-nav-link relative isolate flex min-w-[58px] flex-col items-center gap-1 rounded-xl px-2 py-2 text-[9px] font-extrabold ${active ? "text-[var(--nav-active-text)]" : "text-[var(--muted)]"}`}>
             <span aria-hidden="true" className="paessed-mobile-active-indicator pointer-events-none absolute inset-0 -z-10 rounded-xl" />
-            <NavigationEmoji code={emoji} mobile />
+            <NavigationIcon name={icon} mobile />
             <span className="relative z-10">{label}</span>
           </Link>
         );

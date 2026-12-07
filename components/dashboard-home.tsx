@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LearningError } from "./learning/question-card";
 import { Dashboard } from "./dashboard";
+import { IllustratedIcon } from "./illustrated-icon";
 import { useLearning } from "./learning/use-learning";
 import { hasCompletedInitialDiagnostic } from "@/lib/learning/engine";
 import styles from "./diagnostic-reminder.module.css";
@@ -75,7 +76,7 @@ export function DashboardHome() {
 
 function DiagnosticReminder({ answered, href, pendingSave }: { answered: number; href: string; pendingSave: boolean }) {
   return <section aria-labelledby="diagnostic-reminder-title" className={styles.card}>
-    <img src="/emoji-apple/1f3af.png" alt="" width="40" height="40" className={styles.emoji} />
+    <IllustratedIcon name="target" size={40} />
     <div>
       <h2 id="diagnostic-reminder-title">{pendingSave ? "Tu diagnóstico está listo para guardarse" : "Tu diagnóstico M1"}</h2>
       <p>{answered ? `${answered} de 16 respuestas guardadas en este navegador.` : "16 preguntas para conocer tu punto de partida. Puedes hacerlas a tu ritmo."}</p>

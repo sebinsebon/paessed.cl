@@ -215,3 +215,7 @@ The system adopts a friendly, accessible **Rounded (Level 2)** shape identity:
 
 ### 6. Chips & Badges
 - Compact pill-shaped chips (`px-3 py-1`) using low-saturation backgrounds (`#EEF2FF` for Math, `#FFEDD5` for Streaks, `#FEF2F2` for Critical) with crisp saturated typography matching the parent tint.
+
+## Illustrated iconography
+
+Use locally hosted **Streamline Flex Color** (CC BY 4.0) illustrations via `IllustratedIcon` for the primary navigation and decorative motifs on Inicio. Recolor the original two-tone shapes to the PAESSED warm orange and academic indigo palette, keeping white details and original geometry. Use consistent 28px desktop / 24px mobile navigation sizes. Keep Lucide for small utility controls and semantic status indicators (including notifications and the profile controls), and preserve the custom streak illustration. On desktop, the utility header blends into the canvas without a full-width surface or divider; on mobile it retains the logo and existing layout. Attribution and modification details are at `public/paessed-icons/credits.html`.

@@ -203,17 +203,17 @@ html.dark .paessed-soft-nav {
   border: 2px solid var(--nav-active-border);
   box-shadow: none;
 }
-.paessed-nav-emoji {
+.paessed-nav-icon {
   flex-shrink: 0;
   object-fit: contain;
   transition: transform 200ms cubic-bezier(.22, 1, .36, 1);
 }
 @media (hover: hover) {
-  .paessed-sidebar-nav-link:hover .paessed-nav-emoji,
-  .paessed-mobile-nav-link:hover .paessed-nav-emoji { transform: translateY(-2px); }
+  .paessed-sidebar-nav-link:hover .paessed-nav-icon,
+  .paessed-mobile-nav-link:hover .paessed-nav-icon { transform: translateY(-2px); }
 }
-.paessed-sidebar-nav-link:active .paessed-nav-emoji,
-.paessed-mobile-nav-link:active .paessed-nav-emoji { transform: scale(.98); }
+.paessed-sidebar-nav-link:active .paessed-nav-icon,
+.paessed-mobile-nav-link:active .paessed-nav-icon { transform: scale(.98); }
 .paessed-soft-nav :is(a, button):focus-visible,
 .paessed-home :is(a, button):focus-visible {
   outline: 2px solid var(--primary-accent);
@@ -243,7 +243,7 @@ html.dark .paessed-soft-nav {
   .paessed-soft-nav .paessed-mobile-nav-link { min-width: 0; min-height: 52px; padding-inline: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .paessed-soft-nav .paessed-nav-emoji,
+  .paessed-soft-nav .paessed-nav-icon,
   .paessed-home .tactile-primary,
   .paessed-home .soft-button { transform: none !important; }
 }
