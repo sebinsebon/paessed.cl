@@ -5,7 +5,6 @@ import { LearningEntryCard } from "@/components/learning/learning-entry-card";
 import { PageHeadingTransition } from "@/components/app-page-transition";
 import { QuestionMapHoverCard, positionQuestionMapHover, type QuestionMapHoverData } from "@/components/question-map-hover";
 import { FloatingHomeActions } from "@/components/app-navigation";
-import { IllustratedIcon } from "./illustrated-icon";
 import { usePersistentAppShell } from "@/components/persistent-app-shell";
 import { getM1UnitsForAxis, type M1AxisId, type M1UnitId } from "@/lib/m1-curriculum";
 import { DEFAULT_EXAMS } from "@/lib/default-exams";
@@ -568,7 +567,7 @@ function DashboardCards({ missionFocus, learnFocus, completed, state, loading, e
         <ProgressOverview state={state} loading={loading} />
       </div>
 
-      <div ref={shellRef} className="relative mt-4 hidden lg:block">
+      <div ref={shellRef} className="dashboard-shared-group relative mt-4 hidden lg:block">
         {path && (
           <svg
             aria-hidden="true"
@@ -578,6 +577,7 @@ function DashboardCards({ missionFocus, learnFocus, completed, state, loading, e
           >
             <path
               d={path}
+              className="dashboard-shared-outline"
               fill="var(--surface)"
               stroke="var(--border)"
               strokeWidth="1"
@@ -614,7 +614,7 @@ function ExamCard({ exam }: { exam: CompletedExam }) {
   return (
     <Link
       href={exam.href}
-      className="group block w-full rounded-[18px] border border-[var(--border)] bg-[var(--surface-2)] p-4 text-left shadow-[var(--shadow-1)] transition-[border-color,box-shadow] hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-2)] sm:p-5"
+      className="dashboard-hover-card group block w-full rounded-[18px] border border-[var(--border)] bg-[var(--surface-2)] p-4 text-left shadow-[var(--shadow-1)] transition-[border-color,box-shadow] hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-2)] sm:p-5"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
@@ -958,7 +958,7 @@ export function Dashboard({ diagnostic, displayName, state, profile, examSession
   }, [tourOpen, tourStep]);
 
   return (
-    <MotionConfig reducedMotion="user"><div className="paessed-home min-h-screen bg-[var(--canvas)]">
+    <MotionConfig reducedMotion="user"><div className="paessed-home min-h-screen">
       <FloatingHomeActions dark={dark} setDark={setDark} onTour={startTour} />
       <main className="min-h-screen transition-[padding-left] duration-[240ms] ease-[cubic-bezier(.22,1,.36,1)] lg:pl-[var(--sidebar-width)]">
         <div
@@ -967,7 +967,7 @@ export function Dashboard({ diagnostic, displayName, state, profile, examSession
         >
           <section className="mb-6 px-1 sm:px-[30px]">
             <PageHeadingTransition>
-              <h1 className="text-[28px] font-extrabold leading-[36px] tracking-[-.035em] sm:text-[36px] sm:leading-[44px]">{displayName ? `¡Hola, ${displayName}!` : "¡Hola!"}{!neutral && <> Tu meta es de {monthlyGoal} pts en <span className="whitespace-nowrap">M1 <IllustratedIcon name="rocket" size={32} className="paessed-home-illustration inline-block align-[-0.12em] sm:h-9 sm:w-9" /></span></>}</h1>
+              <h1 className="text-[28px] font-extrabold leading-[36px] tracking-[-.035em] sm:text-[36px] sm:leading-[44px]">{displayName ? `¡Hola, ${displayName}!` : "¡Hola!"}{!neutral && <> Tu meta es de {monthlyGoal} pts en <span className="dashboard-m1 whitespace-nowrap">M1</span></>}</h1>
             </PageHeadingTransition>
             <p className="mt-2 text-[14px] font-medium leading-6 text-[var(--muted)]">Mira cómo estás progresando y qué vale más la pena practicar hoy.</p>
           </section>

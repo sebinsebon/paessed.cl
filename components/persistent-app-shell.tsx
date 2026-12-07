@@ -102,7 +102,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
   return (
     <AppNavigationContext.Provider value={context}>
       <ProfileStreakProvider identity={identity}>
-      <div className="min-h-screen bg-[var(--canvas)]" style={{ "--sidebar-width": visuallyCollapsed ? "0px" : "264px" } as CSSProperties}>
+      <div className="paessed-app-canvas min-h-screen" style={{ "--sidebar-width": visuallyCollapsed ? "0px" : "264px" } as CSSProperties}>
         <Toaster
           position="top-right"
           options={{

@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeadingTransition } from "@/components/app-page-transition";
+
 import { PlaygroundSkeleton } from "./page-skeletons";
 import { PendingLabel, QuestionLoading } from "./loading-state";
 import { AppShell } from "@/components/app-shell";
@@ -154,7 +155,6 @@ export function ExamsExperience() {
   return (
     <AppShell title="Ensayos" eyebrow="Medición real">
       <section className="mb-7">
-        <div className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[var(--primary)]">Historial y práctica</div>
         <h1 className="mt-2 text-3xl font-extrabold tracking-[-.03em] sm:text-4xl">Tus ensayos</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
           Revisa tus ensayos, puntajes y preguntas. Encuentra lo que necesitas para seguir practicando.
@@ -790,20 +790,19 @@ export function PlaygroundExperience() {
         transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         className="mx-auto w-full max-w-[1460px] pb-5"
       >
+        {!sourceLoading && sessionReady && <>
+        {sourceError && <p role="alert" className="mb-4 text-sm text-amber-600">{sourceError}</p>}
+        {resumable && <section className="surface mb-5 rounded-2xl p-4"><h2 className="font-bold">Tu última sesión</h2><p className="mt-2 text-sm text-[var(--muted)]">{Object.keys(resumable.answers).length} respuestas guardadas.</p><button className="soft-button mt-3 rounded-xl px-4 py-3 font-bold" onClick={resumePractice}>Continuar práctica</button>{resumable.questionIds?.some(id => !questionBank.some(q => q.id === id)) && <p className="mt-2 text-sm">Requiere importar el archivo para recuperar todas las preguntas.</p>}</section>}
+        </>}
         <header className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--primary)]">Banco de preguntas</p>
-            <PageHeadingTransition>
-              <h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Playground</h1>
-            </PageHeadingTransition>
+            {!sourceLoading && sessionReady && !resumable && !sourceError ? <PageHeadingTransition><h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Playground</h1></PageHeadingTransition> : <h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Playground</h1>}
             <p className="mt-1.5 max-w-[640px] text-[13px] leading-[1.6] text-[var(--muted)] sm:text-sm">
               Prepara tu práctica de Matemática M1. Elige qué quieres reforzar y comienza.
             </p>
           </div>
         </header>
         {sourceLoading || !sessionReady ? <PlaygroundSkeleton /> : <>
-        {sourceError && <p role="alert" className="mb-4 text-sm text-amber-600">{sourceError}</p>}
-        {resumable && <section className="surface mb-5 rounded-2xl p-4"><h2 className="font-bold">Tu última sesión</h2><p className="mt-2 text-sm text-[var(--muted)]">{Object.keys(resumable.answers).length} respuestas guardadas.</p><button className="soft-button mt-3 rounded-xl px-4 py-3 font-bold" onClick={resumePractice}>Continuar práctica</button>{resumable.questionIds?.some(id => !questionBank.some(q => q.id === id)) && <p className="mt-2 text-sm">Requiere importar el archivo para recuperar todas las preguntas.</p>}</section>}
 
         
         <div>

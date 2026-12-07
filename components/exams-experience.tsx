@@ -610,9 +610,6 @@ export function ExamsExperience() {
             layoutId={stableLayout ? "exams-import-heading" : undefined}
             transition={{ type: "spring", stiffness: 280, damping: 35 }}
             className="min-w-0">
-            <p className="mb-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--primary)]">
-              Historial y práctica
-            </p>
             {stableLayout ? <PageHeadingTransition>
               <h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Tus ensayos</h1>
             </PageHeadingTransition> : <h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Tus ensayos</h1>}

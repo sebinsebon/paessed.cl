@@ -8,19 +8,6 @@
   box-shadow: var(--shadow-1);
 }
 
-.graphPaper {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 43%;
-  z-index: -1;
-  pointer-events: none;
-  color: color-mix(in srgb, var(--primary) 25%, transparent);
-  background-image: linear-gradient(to right, currentColor 1px, transparent 1px),
-    linear-gradient(to bottom, currentColor 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: linear-gradient(to right, transparent, #000 46%);
-}
-
 .coverContent {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -233,7 +220,6 @@
 }
 
 @media (max-width: 639px) {
-  .graphPaper { width: 38%; background-size: 19px 19px; }
   .coverContent { min-height: 134px; gap: 10px; padding: 10px 13px 10px 16px; }
   .profileIdentity { gap: 10px; }
   .profileIdentity > :first-child { width: 48px; height: 48px; font-size: 18px; border-radius: 14px; }

@@ -8,6 +8,7 @@
   border: 1px solid var(--border);
   border-radius: 18px;
   background: var(--surface);
+  transition: border-color 200ms ease;
 }
 .card h2 { font-size: 16px; font-weight: 800; }
 .card p { margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.5; }
@@ -30,3 +31,7 @@
 
 .illustration { transition: transform 200ms cubic-bezier(.22,1,.36,1); }
 @media (hover:hover) and (prefers-reduced-motion: no-preference) { .card:hover .illustration { transform: rotate(-6deg) scale(1.07); } }
+
+:global(html.dark) .card:focus-within, :global(html.dark) .resultLink:focus-visible { border-color: var(--dashboard-hover-border); }
+@media (hover: hover) { :global(html.dark) .card:hover, :global(html.dark) .resultLink:hover { border-color: var(--dashboard-hover-border); } }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
