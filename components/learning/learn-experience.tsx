@@ -31,7 +31,7 @@ export function LearnExperience() {
 }
 
 function EmptyBank() {
-  return <section className={`${styles.card} mx-auto mt-10 max-w-xl text-center`}><BookOpen size={36} className="mx-auto mb-5 text-[var(--primary)]" /><h1 className="text-2xl font-extrabold">Tu banco todavía está vacío</h1><p className={`${styles.muted} my-4`}>Aprender necesita preguntas M1 con subeje y clave verificada. Revisa los ensayos disponibles para construir tu ruta.</p><Link className={styles.primary} href="/app/ensayos">Ver mis ensayos <ArrowRight size={17} /></Link></section>;
+  return <section className={`${styles.card} mx-auto mt-10 max-w-xl text-center`}><BookOpen size={36} className="mx-auto mb-5 text-[var(--primary)]" /><h1 className="text-2xl font-extrabold paessed-section-title-entry">Tu banco todavía está vacío</h1><p className={`${styles.muted} my-4`}>Aprender necesita preguntas M1 con subeje y clave verificada. Revisa los ensayos disponibles para construir tu ruta.</p><Link className={styles.primary} href="/app/ensayos">Ver mis ensayos <ArrowRight size={17} /></Link></section>;
 }
 
 export function LearningSetup({ state, dispatch, onContinue }: { state: LearningState; dispatch: Dispatch; onContinue?: () => void }) {
@@ -53,7 +53,7 @@ export function LearningSetup({ state, dispatch, onContinue }: { state: Learning
   return <section className={styles.setup}>
     <div className={styles.setupArt}><Flag size={36} strokeWidth={2.3} /></div>
     <span className={styles.eyebrow}>Aprender</span>
-    <h1 className={`${styles.title} mt-3`}>Prepara tu ruta de M1</h1>
+    <h1 className={`${styles.title} mt-3 paessed-section-title-entry`}>Prepara tu ruta de M1</h1>
     <p className={`${styles.muted} mt-4 max-w-xl`}>Primero, un diagnóstico de 16 preguntas. Después, sesiones de 5 preguntas para repasar y reforzar los temas que necesitas.</p>
     <fieldset className="mt-8"><legend className="text-sm font-extrabold">¿Cuántas sesiones quieres hacer al día?</legend><div className={styles.goalChoices}>
       {([1, 2, 3] as DailyGoal[]).map((value) => <button key={value} type="button" aria-pressed={goal === value} className={`${styles.goalChoice} ${goal === value ? styles.goalSelected : ""}`} onClick={() => setGoal(value)}><span>{value === 1 ? "5 preguntas" : value === 2 ? "10 preguntas" : "15 preguntas"}</span><strong>{value} {value === 1 ? "sesión" : "sesiones"}</strong><span>Con revisión de errores</span></button>)}
