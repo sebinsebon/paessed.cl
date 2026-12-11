@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { sileo, Toaster } from "sileo";
 import { DashboardTopNav, Sidebar } from "@/components/app-navigation";
 import { useTheme } from "@/components/theme-provider";
+import { scopedStorageKey } from "@/lib/sync/local";
 import { useSyncIdentity } from "./use-sync-identity";
 import { ProfileStreakProvider } from "./profile-streak";
 import { EarlyAccessRibbon } from "./early-access-ribbon";
@@ -13,6 +14,7 @@ type AppNavigationContextValue = {
   dark: boolean;
   setDark: (next: boolean) => void;
   monthlyGoal: number;
+  updateMonthlyGoal: (goal: number) => void;
   registerTour: (callback: () => void) => () => void;
   setImmersiveView: (immersive: boolean, sidebarOpen: boolean) => void;
   registerImmersiveToggle: (callback: () => void) => () => void;
@@ -42,8 +44,14 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
   const immersiveToggle = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    const storedGoal = Number(localStorage.getItem("paessed-monthly-goal"));
+    const storedGoal = Number(localStorage.getItem(scopedStorageKey("paessed-monthly-goal")));
     if (Number.isFinite(storedGoal) && storedGoal > 0) setMonthlyGoal(storedGoal);
+  }, []);
+
+  const updateMonthlyGoal = useCallback((goal: number) => {
+    if (!Number.isInteger(goal) || goal < 100 || goal > 1000) return;
+    localStorage.setItem(scopedStorageKey("paessed-monthly-goal"), String(goal));
+    setMonthlyGoal(goal);
   }, []);
 
   const setDark = useCallback((next: boolean) => {
@@ -95,7 +103,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
   const immersiveNav = examSession || importedExamSession || immersiveView.immersive;
   const visuallyCollapsed = standaloneResult || !immersiveNav || !immersiveView.sidebarOpen;
   const context: AppNavigationContextValue = {
-    dark, setDark, monthlyGoal, registerTour, setImmersiveView, registerImmersiveToggle,
+    dark, setDark, monthlyGoal, updateMonthlyGoal, registerTour, setImmersiveView, registerImmersiveToggle,
   };
 
   return (
