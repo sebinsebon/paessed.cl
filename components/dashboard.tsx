@@ -246,139 +246,15 @@ function DomainCard({ axis, onOpen, mobile = false, duplicate = false }: { axis:
 }
 
 function DomainRail({ axes, onOpen, tourFocus }: { axes: Axis[]; onOpen: (a: Axis) => void; tourFocus: boolean }) {
-  const x = useMotionValue(0);
-  const reduced = useReducedMotion();
-  const unitRef = useRef<HTMLDivElement>(null);
-  const loopWidth = useRef(0);
-  const autoVelocity = useRef(-22);
-  const momentumVelocity = useRef(0);
-  const dragVelocity = useRef(0);
-  const hovered = useRef(false);
-  const dragging = useRef<{ pointerId: number; startX: number; lastX: number; lastTime: number; active: boolean } | null>(null);
-  const suppressClick = useRef(false);
-
-  const wrapPosition = (position: number) => {
-    const width = loopWidth.current;
-    if (width <= 0) return position;
-    return ((position % width) - width) % width;
-  };
-
-  useEffect(() => {
-    const measure = () => {
-      if (unitRef.current) {
-        loopWidth.current = unitRef.current.getBoundingClientRect().width;
-        x.set(wrapPosition(x.get()));
-      }
-    };
-    measure();
-    const obs = new ResizeObserver(measure);
-    if (unitRef.current) obs.observe(unitRef.current);
-    window.addEventListener("resize", measure);
-    return () => {
-      obs.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [x]);
-
-  useAnimationFrame((_, delta) => {
-    if (reduced || !loopWidth.current) return;
-
-    const targetAuto = hovered.current || dragging.current?.active ? 0 : -22;
-    const autoEasing = 1 - Math.exp(-delta / 190);
-    autoVelocity.current += (targetAuto - autoVelocity.current) * autoEasing;
-
-    if (!dragging.current?.active) {
-      const decay = Math.exp(-delta / 460);
-      momentumVelocity.current *= decay;
-      if (Math.abs(momentumVelocity.current) < 4) momentumVelocity.current = 0;
-    }
-
-    x.set(wrapPosition(x.get() + ((autoVelocity.current + momentumVelocity.current) * delta) / 1000));
-  });
-
-  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" || event.button !== 0) return;
-    dragging.current = { pointerId: event.pointerId, startX: event.clientX, lastX: event.clientX, lastTime: event.timeStamp, active: false };
-    dragVelocity.current = 0;
-    momentumVelocity.current = 0;
-  };
-
-  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const state = dragging.current;
-    if (!state || state.pointerId !== event.pointerId) return;
-    const dx = event.clientX - state.lastX;
-    const dt = Math.max(1, event.timeStamp - state.lastTime);
-    if (!state.active && Math.abs(event.clientX - state.startX) > 4) {
-      state.active = true;
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-    if (state.active) {
-      x.set(wrapPosition(x.get() + dx));
-      dragVelocity.current = (dx / dt) * 1000;
-      event.preventDefault();
-    }
-    state.lastX = event.clientX;
-    state.lastTime = event.timeStamp;
-  };
-
-  const finishPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const state = dragging.current;
-    if (!state || state.pointerId !== event.pointerId) return;
-    if (state.active) {
-      suppressClick.current = true;
-      momentumVelocity.current = dragVelocity.current;
-      window.setTimeout(() => { suppressClick.current = false; }, 140);
-    }
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    dragging.current = null;
-  };
-
-  const onTrackClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
-    if (!suppressClick.current) return;
-    event.preventDefault();
-    event.stopPropagation();
-    suppressClick.current = false;
-  };
-
-  const desktopSet = (copy: string, measure = false) => (
-    <div ref={measure ? unitRef : undefined} className="flex shrink-0 gap-3 pr-3" aria-hidden={measure ? undefined : true}>
-      {axes.map((axis) => (
-        <DomainCard key={`${copy}-${axis.id}`} axis={axis} onOpen={onOpen} duplicate={!measure} />
-      ))}
-    </div>
-  );
-
-  return (
-    <section id="tour-domains" className={`border-b border-[var(--border)] bg-[var(--surface)] py-[10px] ${tourFocus ? "tour-focus" : ""}`}>
-      <div
-        className="domain-desktop-viewport domain-rail-mask hidden overflow-hidden px-5 py-[10px] lg:block"
-        onMouseEnter={() => { hovered.current = true; }}
-        onMouseLeave={() => { hovered.current = false; }}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={finishPointer}
-        onPointerCancel={finishPointer}
-        onClickCapture={onTrackClickCapture}
-        aria-label="Ejes M1: arrastra libremente para explorar o pulsa una tarjeta para ver su detalle"
-      >
-        <motion.div className="flex w-max" style={{ x }}>
-          {desktopSet("a", true)}
-          {desktopSet("b")}
-          {desktopSet("c")}
-        </motion.div>
-      </div>
-
-      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {axes.map((axis) => (
-          <div className="snap-center" key={axis.id}>
-            <DomainCard axis={axis} onOpen={onOpen} mobile />
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+  return <section id="tour-domains" className={`editorial-domains ${tourFocus ? "tour-focus" : ""}`}>
+    <h2>Tus cuatro ejes</h2>
+    <p className="editorial-domain-note">El dominio aparece después de 15 respuestas elegibles en cada eje.</p>
+    <div className="editorial-axis-row editorial-axis-head" aria-hidden="true"><span>Eje</span><span>Respuestas</span><span>Dominio</span></div>
+    {axes.map(axis => <button type="button" key={axis.id} className="editorial-axis-row" onClick={() => onOpen(axis)} aria-label={`Ver detalle de ${axis.name}`}>
+      <strong>{axis.name}</strong><span>{axis.total}</span>
+      <span>{axis.percentage === null ? "Todavía sin dato" : <span className="editorial-axis-progress"><span className="editorial-axis-track"><span style={{width: axis.percentage + "%"}} /></span><b>{axis.percentage}%</b></span>}</span>
+    </button>)}
+  </section>;
 }
 
 function AxisModal({ axis, onClose }: { axis: Axis | null; onClose: () => void }) {
@@ -502,106 +378,11 @@ function DashboardCards({ missionFocus, learnFocus, completed, state, loading, e
   missionFocus: boolean; learnFocus: boolean; completed?: CompletedExam[];
   state: LearningState | null; loading: boolean; error: string;
 }) {
-  const shellRef = useRef<HTMLDivElement>(null);
-  const examsRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
-  const [shape, setShape] = useState({ width: 0, height: 0, examsLeft: 0, progressLeft: 0, progressTop: 0 });
-
-  useEffect(() => {
-    const shell = shellRef.current;
-    const exams = examsRef.current;
-    const progress = progressRef.current;
-    if (!shell || !exams || !progress) return;
-
-    const update = () => {
-      const shellRect = shell.getBoundingClientRect();
-      const examsRect = exams.getBoundingClientRect();
-      const progressRect = progress.getBoundingClientRect();
-
-      setShape({
-        width: shellRect.width,
-        height: shellRect.height,
-        examsLeft: examsRect.left - shellRect.left,
-        progressLeft: progressRect.left - shellRect.left,
-        progressTop: progressRect.top - shellRect.top,
-      });
-    };
-
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(shell);
-    observer.observe(exams);
-    observer.observe(progress);
-    return () => observer.disconnect();
-  }, []);
-
-  const inset = 0.5;
-  const r = 20;
-  const right = Math.max(inset, shape.width - inset);
-  const bottom = Math.max(inset, shape.height - inset);
-  const path = shape.width > 0 && shape.height > 0
-    ? [
-        `M ${shape.examsLeft + r} ${inset}`,
-        `H ${right - r}`,
-        `Q ${right} ${inset} ${right} ${inset + r}`,
-        `V ${bottom - r}`,
-        `Q ${right} ${bottom} ${right - r} ${bottom}`,
-        `H ${shape.progressLeft + r}`,
-        `Q ${shape.progressLeft} ${bottom} ${shape.progressLeft} ${bottom - r}`,
-        `V ${shape.progressTop + r}`,
-        `Q ${shape.progressLeft} ${shape.progressTop} ${shape.progressLeft + r} ${shape.progressTop}`,
-        `H ${shape.examsLeft - r}`,
-        `Q ${shape.examsLeft} ${shape.progressTop} ${shape.examsLeft} ${shape.progressTop - r}`,
-        `V ${inset + r}`,
-        `Q ${shape.examsLeft} ${inset} ${shape.examsLeft + r} ${inset}`,
-        "Z",
-      ].join(" ")
-    : "";
-
-  return (
-    <>
-      <div className="mt-4 grid gap-4 lg:hidden">
-        <LearningEntryCard tourFocus={missionFocus} state={state} loading={loading} error={error} />
-        <ExamsCard completed={completed} />
-        <LearnCard tourFocus={learnFocus} />
-        <ProgressOverview state={state} loading={loading} />
-      </div>
-
-      <div ref={shellRef} className="dashboard-shared-group relative mt-4 hidden lg:block">
-        {path && (
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
-            viewBox={`0 0 ${shape.width} ${shape.height}`}
-            preserveAspectRatio="none"
-          >
-            <path
-              d={path}
-              className="dashboard-shared-outline"
-              fill="var(--surface)"
-              stroke="var(--border)"
-              strokeWidth="1"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-        )}
-
-        <div className="relative z-10 grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(290px,.75fr)]">
-          <LearningEntryCard tourFocus={missionFocus} state={state} loading={loading} error={error} />
-          <div ref={examsRef}>
-            <ExamsCard embedded completed={completed} />
-          </div>
-        </div>
-
-        <div className="relative z-10 mt-4 grid gap-4 lg:grid-cols-[minmax(320px,.85fr)_minmax(0,1.4fr)]">
-          <LearnCard tourFocus={learnFocus} />
-          <div ref={progressRef}>
-            <ProgressOverview embedded state={state} loading={loading} />
-          </div>
-        </div>
-      </div>
-    </>
-  );
+  return <div className="editorial-home-sections">
+    <LearningEntryCard tourFocus={missionFocus} state={state} loading={loading} error={error} />
+    <div className="editorial-home-columns"><ExamsCard completed={completed} /><LearnCard tourFocus={learnFocus} /></div>
+    <ProgressOverview state={state} loading={loading} />
+  </div>;
 }
 
 function ExamCard({ exam }: { exam: CompletedExam }) {
