@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { sileo, Toaster } from "sileo";
-import { DashboardTopNav, MobileNav, Sidebar, SidebarToggle, useSidebarCollapsed } from "@/components/app-navigation";
+import { DashboardTopNav, Sidebar } from "@/components/app-navigation";
 import { useTheme } from "@/components/theme-provider";
 import { useSyncIdentity } from "./use-sync-identity";
 import { ProfileStreakProvider } from "./profile-streak";
@@ -35,7 +35,6 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
   const identity = useSyncIdentity();
   const router = useRouter();
   const pathname = usePathname();
-  const [collapsed, toggleSidebar] = useSidebarCollapsed();
   const { dark, setDark: setThemeDark } = useTheme();
   const [monthlyGoal, setMonthlyGoal] = useState(780);
   const [immersiveView, setImmersiveState] = useState({ immersive: false, sidebarOpen: false });
