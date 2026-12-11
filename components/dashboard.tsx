@@ -183,78 +183,152 @@ function MasteryBadge({ state }: { state: MasteryState }) {
 }
 
 function DomainCard({ axis, onOpen, mobile = false, duplicate = false }: { axis: Axis; onOpen: (axis: Axis) => void; mobile?: boolean; duplicate?: boolean }) {
-  const Icon = axis.icon;
-  const critical = axis.state === "Crítico";
-  const axisColor = MASTERY[axis.state].color;
-  const progressColor = axis.percentage === null ? axisColor : carouselMasteryColor(axis.percentage);
-  return (
-    <motion.button
-      onClick={() => onOpen(axis)}
-      tabIndex={duplicate ? -1 : undefined}
-      whileHover={mobile ? undefined : { scale: 1.012 }}
-      whileTap={{ scale: .98 }}
-      transition={{ type: "spring", stiffness: 420, damping: 28 }}
-      className={`${mobile ? "min-w-[84vw] sm:min-w-[370px]" : "domain-card-width"} mastery-card rounded-2xl p-3.5 text-left`}
-      data-critical={critical}
-      style={masteryStyle(axis.state)}
-    >
-      <div className="flex items-start gap-3">
-        <div
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border"
-          style={{
-            color: axisColor,
-            borderColor: `color-mix(in srgb, ${axisColor} 25%, var(--border))`,
-            background: `color-mix(in srgb, ${axisColor} 10%, var(--surface))`,
-          }}
-        >
-          <Icon size={19} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h3 className="truncate text-[15px] font-bold leading-[22px]">{axis.shortName}</h3>
-              <p className="text-[13px] font-medium leading-5 text-[var(--muted)]">{axis.correct}/{axis.total} correctas</p>
-            </div>
-            <span
-              className="rounded-lg px-2.5 py-1 text-[13px] font-bold"
-              style={{ color: axisColor, background: `color-mix(in srgb, ${axisColor} 11%, var(--surface))` }}
-            >
-              {axis.percentage === null ? "—" : `${axis.percentage}%`}
-            </span>
-          </div>
-        </div>
-      </div>
-      <div className="mt-3 h-2 overflow-hidden rounded-full progress-track">
-        <motion.div
-          className="progress-fill h-full rounded-full"
-          initial={{ width: 0 }}
-          animate={{ width: `${axis.percentage ?? 0}%` }}
-          transition={{ duration: .8, delay: .12, ease: [.22, 1, .36, 1] }}
-          style={{ background: carouselProgressGradient(axis.percentage ?? 0) }}
-        />
-      </div>
-      <div className="mt-2.5 flex items-center justify-between gap-3 text-[11px] leading-4">
-        <span className="font-semibold text-[var(--muted)]">
-          <span style={{ color: progressColor }}>
-            {axis.state}
-          </span>
-        </span>
-        <span className="truncate text-right text-[var(--muted)]">{axis.weakest}</span>
-      </div>
-    </motion.button>
-  );
+  return <button type="button" onClick={() => onOpen(axis)} tabIndex={duplicate ? -1 : undefined} className={`editorial-domain-card ${mobile ? "editorial-domain-mobile" : ""}`} aria-label={`Ver detalle de ${axis.name}`}>
+    <div className="editorial-domain-card-heading"><h3>{axis.name}</h3><strong>{axis.percentage === null ? "—" : axis.percentage + "%"}</strong></div>
+    <p>{axis.total < 15 ? axis.total + " de 15 respuestas" : axis.correct + " de " + axis.total + " correctas"}</p>
+    <div className="editorial-domain-meter" aria-hidden="true"><span style={{width: (axis.percentage ?? 0) + "%"}} /></div>
+    <div className="editorial-domain-card-footer"><span>{axis.percentage === null ? "Todavía sin dato" : axis.state}</span><span>Ver detalle ↗</span></div>
+  </button>;
 }
 
 function DomainRail({ axes, onOpen, tourFocus }: { axes: Axis[]; onOpen: (a: Axis) => void; tourFocus: boolean }) {
-  return <section id="tour-domains" className={`editorial-domains ${tourFocus ? "tour-focus" : ""}`}>
-    <h2>Tus cuatro ejes</h2>
-    <p className="editorial-domain-note">El dominio aparece después de 15 respuestas elegibles en cada eje.</p>
-    <div className="editorial-axis-row editorial-axis-head" aria-hidden="true"><span>Eje</span><span>Respuestas</span><span>Dominio</span></div>
-    {axes.map(axis => <button type="button" key={axis.id} className="editorial-axis-row" onClick={() => onOpen(axis)} aria-label={`Ver detalle de ${axis.name}`}>
-      <strong>{axis.name}</strong><span>{axis.total}</span>
-      <span>{axis.percentage === null ? "Todavía sin dato" : <span className="editorial-axis-progress"><span className="editorial-axis-track"><span style={{width: axis.percentage + "%"}} /></span><b>{axis.percentage}%</b></span>}</span>
-    </button>)}
-  </section>;
+  const x = useMotionValue(0);
+  const reduced = useReducedMotion();
+  const unitRef = useRef<HTMLDivElement>(null);
+  const loopWidth = useRef(0);
+  const autoVelocity = useRef(-22);
+  const momentumVelocity = useRef(0);
+  const dragVelocity = useRef(0);
+  const hovered = useRef(false);
+  const dragging = useRef<{ pointerId: number; startX: number; lastX: number; lastTime: number; active: boolean } | null>(null);
+  const suppressClick = useRef(false);
+
+  const wrapPosition = (position: number) => {
+    const width = loopWidth.current;
+    if (width <= 0) return position;
+    return ((position % width) - width) % width;
+  };
+
+  useEffect(() => {
+    const measure = () => {
+      if (unitRef.current) {
+        loopWidth.current = unitRef.current.getBoundingClientRect().width;
+        x.set(wrapPosition(x.get()));
+      }
+    };
+    measure();
+    const obs = new ResizeObserver(measure);
+    if (unitRef.current) obs.observe(unitRef.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      obs.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [x]);
+
+  useAnimationFrame((_, delta) => {
+    if (reduced || !loopWidth.current) return;
+
+    const targetAuto = hovered.current || dragging.current?.active ? 0 : -22;
+    const autoEasing = 1 - Math.exp(-delta / 190);
+    autoVelocity.current += (targetAuto - autoVelocity.current) * autoEasing;
+
+    if (!dragging.current?.active) {
+      const decay = Math.exp(-delta / 460);
+      momentumVelocity.current *= decay;
+      if (Math.abs(momentumVelocity.current) < 4) momentumVelocity.current = 0;
+    }
+
+    x.set(wrapPosition(x.get() + ((autoVelocity.current + momentumVelocity.current) * delta) / 1000));
+  });
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    dragging.current = { pointerId: event.pointerId, startX: event.clientX, lastX: event.clientX, lastTime: event.timeStamp, active: false };
+    dragVelocity.current = 0;
+    momentumVelocity.current = 0;
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const state = dragging.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+    const dx = event.clientX - state.lastX;
+    const dt = Math.max(1, event.timeStamp - state.lastTime);
+    if (!state.active && Math.abs(event.clientX - state.startX) > 4) {
+      state.active = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    if (state.active) {
+      x.set(wrapPosition(x.get() + dx));
+      dragVelocity.current = (dx / dt) * 1000;
+      event.preventDefault();
+    }
+    state.lastX = event.clientX;
+    state.lastTime = event.timeStamp;
+  };
+
+  const finishPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const state = dragging.current;
+    if (!state || state.pointerId !== event.pointerId) return;
+    if (state.active) {
+      suppressClick.current = true;
+      momentumVelocity.current = dragVelocity.current;
+      window.setTimeout(() => { suppressClick.current = false; }, 140);
+    }
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    dragging.current = null;
+  };
+
+  const onTrackClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (!suppressClick.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressClick.current = false;
+  };
+
+  const desktopSet = (copy: string, measure = false) => (
+    <div ref={measure ? unitRef : undefined} className="flex shrink-0 gap-3 pr-3" aria-hidden={measure ? undefined : true}>
+      {axes.map((axis) => (
+        <DomainCard key={`${copy}-${axis.id}`} axis={axis} onOpen={onOpen} duplicate={!measure} />
+      ))}
+    </div>
+  );
+
+  return (
+    <section id="tour-domains" className={`editorial-domains editorial-carousel ${tourFocus ? "tour-focus" : ""}`}>
+      <h2>Tus cuatro ejes</h2>
+      <p className="editorial-domain-note">El dominio aparece después de 15 respuestas elegibles en cada eje.</p>
+      <div
+        className="domain-desktop-viewport hidden overflow-hidden py-[10px] lg:block"
+        onMouseEnter={() => { hovered.current = true; }}
+        onMouseLeave={() => { hovered.current = false; }}
+        onFocusCapture={() => { hovered.current = true; }}
+        onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) hovered.current = false; }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={finishPointer}
+        onPointerCancel={finishPointer}
+        onClickCapture={onTrackClickCapture}
+        aria-label="Ejes M1: arrastra libremente para explorar o pulsa una tarjeta para ver su detalle"
+      >
+        <motion.div className="flex w-max" style={{ x }}>
+          {desktopSet("a", true)}
+          {desktopSet("b")}
+          {desktopSet("c")}
+        </motion.div>
+      </div>
+
+      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 lg:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {axes.map((axis) => (
+          <div className="snap-center" key={axis.id}>
+            <DomainCard axis={axis} onOpen={onOpen} mobile />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function AxisModal({ axis, onClose }: { axis: Axis | null; onClose: () => void }) {
