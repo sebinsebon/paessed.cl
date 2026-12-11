@@ -493,3 +493,9 @@
   .celebrationOverlay { animation: celebration-toast-in 2.3s ease-out both; }
 }
 @keyframes celebration-toast-in { 0% {opacity:0;transform:translateY(-10px)} 10%,86% {opacity:1;transform:translateY(0)} 100% {opacity:0;transform:translateY(-5px)} }
+
+.cover,:global(html.dark) .cover{background:var(--surface);border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none}
+.coverContent{min-height:126px;padding:12px 0 24px}
+.sidebarStreakCard{border-radius:4px;background:var(--surface)}
+.streakVisual .streakGlow,.streakVisual .ember,.streakVisual .streakShadow{display:none}
+.streakVisual .streakFlame,.streakVisual .streakShadow{animation:none!important}
