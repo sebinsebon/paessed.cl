@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MotionConfig, motion } from "motion/react";
 import { ArrowUpRight, BarChart3, CheckCheck, Database, Flag, Moon, Settings2, Sun, Zap } from "lucide-react";
@@ -98,7 +99,8 @@ export function LearningProfilePage() {
   const section = sections.find(item => item.id === params.get("seccion")) ?? sections[0];
   const { account } = useAccount();
   const name = account?.user ? account.profile?.displayName?.trim() : "";
-  const { dark, setDark } = usePersistentAppShell();
+  const { dark, setDark, monthlyGoal, updateMonthlyGoal } = usePersistentAppShell();
+  const [goalDraft, setGoalDraft] = useState<string | null>(null);
   const learning = useLearning();
   const stats = learning.state && !learning.error ? getLearningStats(learning.state) : null;
   return <MotionConfig reducedMotion="user"><AppShell title="Perfil">
@@ -118,7 +120,7 @@ export function LearningProfilePage() {
       <nav aria-label="Secciones del perfil" className="my-4 flex gap-1 border-b border-[var(--border)] sm:my-5 sm:gap-3">
         {sections.map(({ id, title, icon: Icon, href }) => <Link key={id} href={href} scroll={false} aria-current={id === section.id ? "page" : undefined}
           className="relative inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-t-lg px-1 text-xs font-bold text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)] aria-[current=page]:text-[var(--text)] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
-          <Icon size={16} aria-hidden />{title}
+          {title}
           {id === section.id && <motion.span layoutId="profile-section-indicator" aria-hidden="true" transition={{ type: "spring", stiffness: 390, damping: 32 }}
             className="pointer-events-none absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[var(--primary)]" />}
         </Link>)}
@@ -127,6 +129,13 @@ export function LearningProfilePage() {
       {section.id === "progreso" && <StudyProgress learning={learning} stats={stats} />}
       {section.id === "cuenta" && <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <AccountPanel />
+        <section className="editorial-profile-goal" aria-labelledby="monthly-goal-heading">
+          <h2 id="monthly-goal-heading">Meta del mes</h2>
+          <form onSubmit={event => { event.preventDefault(); updateMonthlyGoal(Number(goalDraft ?? monthlyGoal)); setGoalDraft(null); }}>
+            <label htmlFor="monthly-goal-input">Puntaje objetivo</label>
+            <div className="editorial-profile-goal-fields"><input id="monthly-goal-input" type="number" min={100} max={1000} step={1} required value={goalDraft ?? monthlyGoal} onChange={event => setGoalDraft(event.target.value)} /><button className="tactile-primary" type="submit" disabled={goalDraft === null}>Guardar</button></div>
+          </form>
+        </section>
         <section className="surface rounded-2xl p-5 sm:p-6">
           <h2 className="text-lg font-extrabold">Apariencia</h2>
           <motion.button type="button" whileTap={{ scale: .96 }} className="soft-button mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold" onClick={() => setDark(!dark)}>
