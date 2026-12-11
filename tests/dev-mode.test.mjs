@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { devModeAvailable } from "../lib/auth/dev-mode.ts";
+import { devModeAvailable, editorialDemoActive } from "../lib/auth/dev-mode.ts";
 import { databaseName, scopedStorageKey, openLocalDatabase } from "../lib/sync/local.ts";
 
 test("developer shortcuts are explicit and unavailable in production, including forged environment opt-ins", () => {
@@ -28,4 +28,11 @@ test("developer sandbox keeps learning and storage keys separate from real guest
     assert.equal(databaseName(null), "paessed-dev:paessed-learning");
     await assert.rejects(openLocalDatabase(null), /IndexedDB/);
   } finally { if (previousWindow === undefined) delete globalThis.window; else globalThis.window = previousWindow; }
+});
+
+test("editorial demo is isolated to its preview or explicitly enabled local development", () => {
+  assert.equal(editorialDemoActive({VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"feat/editorial-redesign",NODE_ENV:"production"}), true);
+  assert.equal(editorialDemoActive({VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"main",PAESSED_EDITORIAL_DEMO:"true"}), false);
+  assert.equal(editorialDemoActive({VERCEL_ENV:"production",PAESSED_DEV_MODE:"true",PAESSED_EDITORIAL_DEMO:"true"}), false);
+  assert.equal(editorialDemoActive({NODE_ENV:"development",PAESSED_DEV_MODE:"true",PAESSED_EDITORIAL_DEMO:"true"}), true);
 });
