@@ -283,3 +283,24 @@
 .pathSvgConnections{display:none}.pathContainer{padding:0}.pathStepRow{min-height:88px;border-bottom:1px solid var(--border)}.pathStepRow .tactileNodeWrapper{width:100%;transform:none;gap:16px}.tactileNode{width:44px;height:44px;border-radius:4px;border:1px solid var(--border-strong);background:var(--surface);box-shadow:none}.tactileNode:hover,.tactileNode:active{transform:none;box-shadow:none}.tactileNode svg{width:20px;height:20px}.activeNode{background:var(--primary);color:#000;border:1px solid var(--primary)}.completedNode{background:var(--surface-2);color:var(--text);border-color:var(--border)}
 .pathStepRow:has(.activeNode){outline:2px solid var(--text);outline-offset:-2px;padding:0 12px;border-radius:4px}.nodeCopy h3{font-size:16px}.nodeCopy p,.nodeCopy>span{font-size:12px}.nextCard{background:var(--surface);border:2px solid var(--text);border-radius:4px;padding:18px}.goalCard{border:0;border-top:1px solid var(--border);border-radius:0;padding:18px 0}.nextIcon{display:none}.goalDots span{border-radius:4px}.goalDots span[data-done=true]{color:#000}.btnPrimary,.btnPrimary:hover:not(:disabled),.btnPrimary:active:not(:disabled){color:#000;box-shadow:none;transform:none}.dialogOverlay{backdrop-filter:none}.drawerPanel{box-shadow:none}
 @media(max-width:760px){.routeLayout{grid-template-columns:1fr;gap:24px}.routeAside{border-left:0;padding-left:0}.routeColumn{padding:0}.nextCard{display:block}.goalCard{padding:16px 0}.goalHeading h2{display:block}.pathStepRow{min-height:82px}}
+
+/* Restore the original winding route, with flat editorial nodes. */
+.pathSvgConnections{display:block;opacity:.85}
+.pathContainer{padding:14px 0 8px}
+.pathStepRow{min-height:110px;border:0}
+.pathStepRow:has(.activeNode){outline:none;padding:0}
+.pathStepRow .tactileNodeWrapper{width:calc(100% - 48px);gap:18px}
+.pos0 .tactileNodeWrapper{transform:translateX(4px)}
+.pos1 .tactileNodeWrapper{transform:translateX(28px)}
+.pos2 .tactileNodeWrapper{transform:translateX(48px)}
+.pos3 .tactileNodeWrapper{transform:translateX(24px)}
+.pos4 .tactileNodeWrapper{transform:translateX(4px)}
+.pos5 .tactileNodeWrapper{transform:translateX(22px)}
+.pos6 .tactileNodeWrapper{transform:translateX(42px)}
+.tactileNode{width:56px;height:56px;border:1px solid var(--border-strong);border-radius:0;box-shadow:none;background:var(--surface);color:var(--muted)}
+.activeNode{width:64px;height:64px;background:var(--primary);border:1px solid var(--text);color:#000}
+.completedNode{background:var(--text);color:var(--surface);border-color:var(--text)}
+.tactileNode:hover{border-color:var(--primary);outline:1px solid var(--primary)}
+.nodeCopy h3{font-size:15px}.nextCard{border:1px solid var(--text);border-radius:0}
+.posMilestone{min-height:72px}.milestoneMarker{border-radius:0}
+@media(max-width:760px){.pathStepRow{min-height:100px}.pathStepRow .tactileNodeWrapper{gap:12px}.tactileNode{width:48px;height:48px}.activeNode{width:56px;height:56px}}
