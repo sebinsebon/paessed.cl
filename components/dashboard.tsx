@@ -374,13 +374,26 @@ function LearnCard({ tourFocus }: { tourFocus: boolean }) {
   );
 }
 
-function DashboardCards({ missionFocus, learnFocus, completed, state, loading, error }: {
+function DashboardCards({ missionFocus, learnFocus, state, loading, monthlyGoal }: {
   missionFocus: boolean; learnFocus: boolean; completed?: CompletedExam[];
-  state: LearningState | null; loading: boolean; error: string;
+  state: LearningState | null; loading: boolean; error: string; monthlyGoal: number | null;
 }) {
   return <div className="editorial-home-sections">
-    <LearningEntryCard tourFocus={missionFocus} state={state} loading={loading} error={error} />
-    <div className="editorial-home-columns"><ExamsCard completed={completed} /><LearnCard tourFocus={learnFocus} /></div>
+    <div className="editorial-home-columns">
+      <section aria-labelledby="quick-study-heading">
+        <h2 id="quick-study-heading">Si hoy quieres otra cosa</h2>
+        <div className="editorial-quick-links">
+          <Link id="tour-exams-summary" href="/app/ensayos">Rendir un ensayo completo <ArrowUpRight size={15} /></Link>
+          <Link id="tour-learn" href="/app/playground" className={learnFocus ? "tour-focus" : undefined}>Responder preguntas sueltas <ArrowUpRight size={15} /></Link>
+          <Link href="/app/aprender" className={missionFocus ? "tour-focus" : undefined}>Consultar mi ruta <ArrowUpRight size={15} /></Link>
+        </div>
+      </section>
+      <section aria-label="Meta mensual">
+        <h2>Tu meta</h2>
+        <p className="editorial-goal-copy">{monthlyGoal == null ? "Consulta tu objetivo en el perfil." : `${monthlyGoal} puntos.`}</p>
+        <Link className="editorial-text-link" href="/app/perfil?seccion=cuenta">Cambiar la meta</Link>
+      </section>
+    </div>
     <ProgressOverview state={state} loading={loading} />
   </div>;
 }
@@ -471,7 +484,7 @@ function LastExams({ tourFocus, exams }: { tourFocus: boolean; exams?: Completed
 }
 
 const tourSteps = [
-  { key: "domains", title: "Tu dominio M1", body: "Aquí ves los cuatro ejes. El color depende de tu nivel, no del eje. Haz clic para ver detalle." },
+  { key: "domains", title: "Tu dominio M1", body: "Aquí ves los cuatro ejes. Selecciona un eje para consultar su detalle." },
   { key: "mission", title: "Tu misión diaria", body: "PAESSED prioriza una actividad corta usando tus debilidades y tu práctica reciente." },
   { key: "exams-summary", title: "Realiza ensayos completos", body: "Desde aquí puedes hacer un ensayo PAES M1, consultar tu último resultado y medir tu dominio con 65 preguntas." },
   { key: "progress", title: "Revisa tus respuestas", body: "Aquí puedes ver el avance que has registrado en diagnóstico, práctica y ensayos." },
@@ -740,21 +753,21 @@ export function Dashboard({ diagnostic, displayName, state, profile, examSession
 
   return (
     <MotionConfig reducedMotion="user"><div className="paessed-home min-h-screen">
-      <FloatingHomeActions dark={dark} setDark={setDark} onTour={startTour} />
+      
       <main className="min-h-screen transition-[padding-left] duration-[240ms] ease-[cubic-bezier(.22,1,.36,1)] lg:pl-[var(--sidebar-width)]">
         <div
-          className="mx-auto w-full max-w-[1280px] px-4 pb-28 pt-6 sm:px-6 lg:pb-12 lg:pt-7"
+          className="editorial-home-inner mx-auto w-full px-4 pb-16 pt-10 sm:px-6"
           style={tourOpen && tourStep === tourSteps.length - 1 ? { paddingBottom: "max(46vh, 220px)" } : undefined}
         >
-          <section className="mb-6 px-1 sm:px-[30px]">
+          <section className="editorial-home-heading">
             <PageHeadingTransition>
-              <h1 className="text-[28px] font-extrabold leading-[36px] tracking-[-.035em] sm:text-[36px] sm:leading-[44px]">{displayName ? `¡Hola, ${displayName}!` : "¡Hola!"}{!neutral && <> Tu meta es de {monthlyGoal} pts en <span className="dashboard-m1 whitespace-nowrap">M1</span></>}</h1>
+              <h1>{displayName ? `Hola, ${displayName}` : "Tu preparación M1"}</h1>
             </PageHeadingTransition>
-            <p className="mt-2 text-[14px] font-medium leading-6 text-[var(--muted)]">Mira cómo estás progresando y qué vale más la pena practicar hoy.</p>
+            <p className="mt-2 text-[14px] font-medium leading-6 text-[var(--muted)]">Matemática M1</p>
           </section>
 
           {notice}
-          {diagnostic}
+          {diagnostic ? <div id="tour-mission">{diagnostic}</div> : <LearningEntryCard tourFocus={tourKey === "mission"} state={state} loading={learningLoading} error={learningError} />}
           <div>
               {learningLoading ? <section id="tour-domains" className={tourKey === "domains" ? "tour-focus" : undefined}>
                 <LoadingRegion label="Cargando tu dominio M1." className="border-b border-[var(--border)] bg-[var(--surface)]">
@@ -766,10 +779,11 @@ export function Dashboard({ diagnostic, displayName, state, profile, examSession
                   </div>
                 </LoadingRegion>
               </section> : <DomainRail axes={axes} onOpen={setSelectedAxis} tourFocus={tourKey === "domains"} />}
-              <DashboardCards missionFocus={tourKey === "mission"} learnFocus={tourKey === "learn"} completed={completed} state={state} loading={learningLoading} error={learningError} />
-              <div className="mt-7">
+              <DashboardCards missionFocus={tourKey === "mission"} learnFocus={tourKey === "learn"} state={state} loading={learningLoading} error={learningError} completed={completed} monthlyGoal={neutral ? null : monthlyGoal} />
+              <details className="editorial-disclosure" open={tourOpen && tourKey === "exams" ? true : undefined}>
+                <summary>Últimos ensayos {completed ? `(${completed.length})` : ""}</summary>
                 <LastExams tourFocus={tourKey === "exams"} exams={completed} />
-              </div>
+              </details>
           </div>
         </div>
       </main>
