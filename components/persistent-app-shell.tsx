@@ -44,9 +44,10 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
   const immersiveToggle = useRef<(() => void) | null>(null);
 
   useEffect(() => {
+    if (identity.status !== "verified") return;
     const storedGoal = Number(localStorage.getItem(scopedStorageKey("paessed-monthly-goal")));
-    if (Number.isFinite(storedGoal) && storedGoal > 0) setMonthlyGoal(storedGoal);
-  }, []);
+    setMonthlyGoal(Number.isInteger(storedGoal) && storedGoal >= 100 && storedGoal <= 1000 ? storedGoal : 780);
+  }, [identity.status, identity.epoch]);
 
   const updateMonthlyGoal = useCallback((goal: number) => {
     if (!Number.isInteger(goal) || goal < 100 || goal > 1000) return;
