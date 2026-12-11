@@ -544,3 +544,19 @@ body{font-family:Arial,Helvetica, sans-serif;font-weight:400;line-height:1.55;fo
   .editorial-nav>a{padding:12px 0 9px;font-size:13px}
   .editorial-nav>a:last-child{margin-left:0}
 }
+
+.editorial-domains{margin:36px 0 48px}
+.editorial-domains h2{font-size:23px;font-weight:800;letter-spacing:-.02em}
+.editorial-domain-note{color:var(--muted);font-size:14px;margin:4px 0 18px}
+.editorial-axis-row{display:grid;grid-template-columns:2fr 1fr 1.35fr;gap:12px;width:100%;text-align:left;align-items:center;border-bottom:1px solid var(--border);padding:14px 0;font-size:14px}
+button.editorial-axis-row:hover{background:var(--surface-2)}
+.editorial-axis-row strong{font-weight:600}
+.editorial-axis-head{font-size:12px;font-weight:800;color:var(--muted);padding:8px 0}
+.editorial-axis-progress{display:flex;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.editorial-axis-track{flex:1;height:6px;background:var(--surface-3)}
+.editorial-axis-track>span{height:100%;display:block;background:var(--text)}
+.editorial-home-sections{display:grid;gap:28px}
+.editorial-home-columns{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.editorial-home-sections :is(#tour-exams-summary,#tour-learn,#tour-progress){border:0;border-top:1px solid var(--border);padding:24px 0}
+.editorial-home-sections #tour-mission{border-radius:4px;border-color:var(--text);box-shadow:none}
+@media(max-width:600px){.editorial-axis-row{grid-template-columns:1.5fr .65fr 1fr;font-size:12px;gap:8px}.editorial-axis-track{display:none}.editorial-home-columns{grid-template-columns:1fr}}
