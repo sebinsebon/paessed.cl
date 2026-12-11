@@ -314,9 +314,9 @@ export function LearningRouteDashboard({
                 d={curveBetween(p1, p2)}
                 fill="none"
                 stroke={isCompleted ? "var(--success)" : isActive ? "var(--primary)" : "var(--border-strong)"}
-                strokeWidth={isCompleted || isActive ? 7 : 6}
+                strokeWidth={isCompleted || isActive ? 2.5 : 2}
                 strokeLinecap="round"
-                strokeDasharray={isCompleted || isActive ? undefined : "6 6"}
+                strokeDasharray={isCompleted || isActive ? undefined : "4 5"}
               />
             );
           })}
@@ -370,7 +370,7 @@ export function LearningRouteDashboard({
                     ${node.type === "M" ? "Mantenimiento" : "Refuerzo"}.
                   `}
                 >
-                  {isCompleted ? <Check size={18} /> : <span>{node.position + 1}</span>}
+                  {isCompleted ? <Check size={25} strokeWidth={2.5} /> : isCurrent ? (node.startedAt ? <Play size={24} fill="currentColor" /> : <Flag size={25} />) : <BookOpen size={22} />}
 
                 </button>
                 <div className={styles.nodeCopy}>
