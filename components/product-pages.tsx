@@ -823,16 +823,16 @@ export function PlaygroundExperience() {
           </button>
         </section>
 
-        <section className="surface overflow-hidden rounded-[20px]" aria-labelledby="playground-setup-title">
+        <section className="editorial-practice-setup" aria-labelledby="playground-setup-title">
           <div className="border-b border-[var(--border)] px-5 py-5 sm:px-7">
-            <p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-[var(--primary)]">Configura tu sesión</p>
-            <h2 id="playground-setup-title" className="mt-1.5 text-[22px] font-extrabold tracking-[-.035em] sm:text-[25px]">Practica a tu manera</h2>
+            
+            <h2 id="playground-setup-title" className="mt-1.5 text-[22px] font-extrabold tracking-[-.035em] sm:text-[25px]">Configura tu práctica</h2>
             <p className="mt-1 text-[13px] leading-6 text-[var(--muted)]">
-              Las preguntas se mezclan automáticamente. Puedes limitar los temas, practicar solo las guardadas o elegir por dónde comenzar.
+              Elige los temas y comienza.
             </p>
           </div>
 
-          <motion.div layoutId="playground-config" transition={{ type: "spring", stiffness: 280, damping: 35 }} className="grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-7 lg:py-7">
+          <motion.div data-editorial-fields layoutId="playground-config" transition={{ type: "spring", stiffness: 280, damping: 35 }} className="grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-7 lg:py-7">
             <div className="min-w-0">
               <label htmlFor="playground-start-year" className="mb-2 block text-[12px] font-bold text-[var(--text)]">Año</label>
               <select
@@ -890,7 +890,7 @@ export function PlaygroundExperience() {
             </AnimatePresence>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--surface-2)] px-5 py-4 sm:px-7">
+          <div className="editorial-practice-submit flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] py-4">
             <p className="text-[12px] leading-5 text-[var(--muted)]">
               {questions.length === 0
                 ? "No hay preguntas disponibles con esta combinación de ensayos, preguntas, año y subejes."
