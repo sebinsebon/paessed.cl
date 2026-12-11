@@ -370,17 +370,7 @@ export function LearningRouteDashboard({
                     ${node.type === "M" ? "Mantenimiento" : "Refuerzo"}.
                   `}
                 >
-                  {isCompleted ? (
-                    <Check size={36} strokeWidth={3.2} />
-                  ) : isCurrent ? (
-                    node.startedAt ? (
-                      <Play size={34} fill="currentColor" />
-                    ) : (
-                      <Flag size={32} strokeWidth={2.4} />
-                    )
-                  ) : (
-                    <BookOpen size={26} strokeWidth={2.2} />
-                  )}
+                  {isCompleted ? <Check size={18} /> : <span>{node.position + 1}</span>}
 
                 </button>
                 <div className={styles.nodeCopy}>
