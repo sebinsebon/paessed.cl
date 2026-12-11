@@ -44,7 +44,17 @@ export async function loadDevProgressFixture() {
   notifyLocalChange();
 }
 export function devAccountInfo(): AccountInfo {
-  const account = selectedDevAccount();
+  let account = selectedDevAccount();
+  if (!account && devSandboxActive() && document.documentElement.dataset.editorialDemo === "true") {
+    const all = accounts();
+    account = all.find(item => item.email === "demo@paessed.test") ?? null;
+    if (!account) {
+      account = { id: crypto.randomUUID(), email: "demo@paessed.test", name: "Estudiante de prueba", providers: ["email"] };
+      all.push(account);
+      localStorage.setItem(ACCOUNTS, JSON.stringify(all));
+    }
+    select(account);
+  }
   return { configured: true, user: account ? { id: account.id, email: account.email, providers: account.providers } : null,
     ...(account ? { profile: { displayName: account.name, timezone: "America/Santiago" } } : {}) };
 }
