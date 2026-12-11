@@ -35,3 +35,7 @@
 :global(html.dark) .card:focus-within, :global(html.dark) .resultLink:focus-visible { border-color: var(--dashboard-hover-border); }
 @media (hover: hover) { :global(html.dark) .card:hover, :global(html.dark) .resultLink:hover { border-color: var(--dashboard-hover-border); } }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+
+.card{grid-template-columns:minmax(0,1fr) auto;border:2px solid var(--text);border-radius:4px;padding:24px;margin-bottom:40px}
+.card h2{font-size:24px}.card p{font-size:14px}.illustration{display:none}.primary,.resultLink{border-radius:4px;font-weight:600}
+@media(max-width:600px){.card{grid-template-columns:1fr}.primary{justify-self:start}}
