@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "sileo/styles.css";
 import { DevPanel } from "@/components/dev-panel";
-import { devModeAvailable } from "@/lib/auth/dev-mode";
+import { devModeAvailable, editorialDemoActive } from "@/lib/auth/dev-mode";
 import { devBypassActive } from "@/lib/server/entry";
 import { ThemeProvider } from "@/components/theme-provider";
 import { DevModeProvider } from "@/components/dev-context";
@@ -36,7 +36,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const devAvailable = devModeAvailable();
   const devActive = devAvailable && await devBypassActive();
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" data-editorial-demo={editorialDemoActive() ? "true" : undefined} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
         {devActive && <script dangerouslySetInnerHTML={{ __html: "window.__PAESSED_DEV_SANDBOX__ = true;" }} />}
