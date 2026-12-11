@@ -560,3 +560,11 @@ button.editorial-axis-row:hover{background:var(--surface-2)}
 .editorial-home-sections :is(#tour-exams-summary,#tour-learn,#tour-progress){border:0;border-top:1px solid var(--border);padding:24px 0}
 .editorial-home-sections #tour-mission{border-radius:4px;border-color:var(--text);box-shadow:none}
 @media(max-width:600px){.editorial-axis-row{grid-template-columns:1.5fr .65fr 1fr;font-size:12px;gap:8px}.editorial-axis-track{display:none}.editorial-home-columns{grid-template-columns:1fr}}
+
+/* Catalog and custom practice retain every control; separate entries like a workbook. */
+.editorial-app section[aria-label="Listado de ensayos"]>div>div{border-bottom:1px solid var(--border);padding-bottom:12px}
+.editorial-app section[aria-label="Listado de ensayos"] .surface{border-radius:0!important;box-shadow:none!important}
+.editorial-app section[aria-labelledby="playground-setup-title"]{border-radius:4px!important;border:1px solid var(--border);background:var(--surface)}
+.editorial-app section[aria-labelledby="playground-setup-title"] h2{letter-spacing:-.02em}
+.editorial-app [aria-label="Tu actividad"]{border:0;border-block:1px solid var(--border)}
+.editorial-app nav[aria-label="Secciones del perfil"] a{border-radius:0}
