@@ -30,21 +30,5 @@ export function LearningEntryCard({ tourFocus, state, loading, error }: {
       <p className={styles.description}>{description}</p>
       <Link href={href} className={`tactile-primary ${styles.cta}`}>{cta}<ArrowRight size={18} /></Link>
     </div>
-    <div className={styles.preview} aria-hidden="true">
-      <div className={styles.miniRoute}>
-        <span className={styles.smallNode}>{completed > 0 ? <Check size={22} /> : <BookOpen size={22} />}</span>
-        <span className={styles.line} />
-        <span className={styles.currentNode}><Play size={28} fill="currentColor" /></span>
-        <span className={styles.line} />
-        <span className={styles.smallNode}><BookOpen size={22} /></span>
-      </div>
-      {loading ? <LoadingRegion label="Preparando tu ruta de aprendizaje.">
-        <Skeleton className="mx-auto h-4 w-32" />
-        <Skeleton className="mx-auto mt-2 h-3 w-24" />
-      </LoadingRegion> : <>
-        <strong>{ready ? `${completed} ${completed === 1 ? "sesión completada" : "sesiones completadas"}` : "Diagnóstico → práctica → repaso"}</strong>
-        <span>{ready ? "Tu avance se guarda automáticamente" : "Una ruta según tus respuestas"}</span>
-      </>}
-    </div>
   </section>;
 }
