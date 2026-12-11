@@ -55,3 +55,23 @@
 @media(max-width:760px) { .footer { flex-wrap:wrap; gap:12px; } .footer>span,.footer a { white-space:nowrap; } .domainCard { width:min(320px,calc(100vw - 64px)); } }
 @media(max-width:760px) { .domains { padding-bottom:50px; } .main>.hero { min-height:calc(100dvh - 163px); } }
 @media(max-width:360px) { .domainCard { width:calc(100vw - 64px); } }
+
+/* Editorial landing: same real components, a paper-like rhythm. */
+.header{max-width:none;margin:0;padding:12px max(24px,calc((100vw - 1040px)/2));border-bottom:2px solid var(--text);min-height:64px}
+.header img{width:132px}
+.header nav{gap:20px;flex-wrap:wrap;font-size:14px}
+.header nav>a:not(.accountButton):not(.profile){text-decoration:none}
+.header nav>a:hover{text-decoration:underline}
+.accountButton,.primaryButton{border-radius:4px;font-weight:600}
+.main>.hero{min-height:0}
+.hero{max-width:1040px;min-height:0;gap:48px;padding:72px 24px 48px;align-items:start}
+.heroCopy h1{font-size:clamp(36px,4.5vw,44px);letter-spacing:-.02em;line-height:1.14}
+.heroCopy h1>span,.domainHeading h2>span{color:var(--text)}
+.heroCopy>p{font-size:16px;line-height:1.55;margin-top:16px}
+.primaryButton{margin-top:24px;min-height:44px}
+.domains{padding:0}
+.domainHeading h2{font-size:24px}
+.domainCard,.carouselViewport,.domainIcon{border-radius:4px}
+.domainCard{border-width:1px;box-shadow:none}
+.footer{max-width:992px}
+@media(max-width:760px){.header{padding:12px 16px;flex-wrap:wrap;gap:12px}.header nav{gap:12px;font-size:12px}.hero{padding:40px 24px;gap:32px}.heroCopy h1{font-size:36px}}
