@@ -533,48 +533,29 @@ export function FloatingHomeActions({
 }
 
 export function DashboardTopNav({
-  dark,
-  setDark,
-  onTour,
-  sidebarCollapsed,
+  dark, setDark, onTour,
 }: {
   dark: boolean;
   setDark: (v: boolean) => void;
   onTour: () => void;
   sidebarCollapsed: boolean;
 }) {
-  return (
-    <MotionConfig reducedMotion="user"><header className="paessed-soft-nav relative z-30 h-[64px] border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] transition-[margin-left] duration-[240ms] ease-[cubic-bezier(.22,1,.36,1)] lg:ml-[var(--sidebar-width)] lg:border-b-0 lg:bg-transparent">
-      <div className="mx-auto flex h-full w-full max-w-[1280px] items-center gap-2 px-4 sm:px-6">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {sidebarCollapsed && (
-            <motion.div
-              key="desktop-nav-logo"
-              initial={{ opacity: 0, x: -14, scale: .96 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: -10, scale: .97 }}
-              transition={{ duration: .22, ease: [.22, 1, .36, 1] }}
-              className="hidden lg:block"
-            >
-              <Link href="/app/inicio">
-                <img src={dark ? "/paessed-logo-dark.svg" : "/paessed-logo.svg"} alt="PAESSED" className="block h-auto w-[132px]" />
-              </Link>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <Link href="/app/inicio" className="lg:hidden">
-          <img src={dark ? "/paessed-logo-dark.svg" : "/paessed-logo.svg"} alt="PAESSED" className="block h-auto w-[118px]" />
-        </Link>
-
-        <div className="ml-auto">
-          <HomeActions dark={dark} setDark={setDark} onTour={onTour} />
-        </div>
-      </div>
-    </header></MotionConfig>
-  );
+  const pathname = usePathname();
+  return <header className="editorial-header">
+    <div className="editorial-nav-inner">
+      <Link href="/" aria-label="Portada de Paessed" className="editorial-brand">
+        <img src={dark ? "/paessed-logo-dark.svg" : "/paessed-logo.svg"} alt="Paessed" width={132} />
+      </Link>
+      <nav aria-label="Navegación principal" className="editorial-nav">
+        {navigationItems.map(({ label, href }) => {
+          const active = pathname === href || pathname.startsWith(href + "/");
+          return <Link key={href} href={href} prefetch aria-current={active ? "page" : undefined}>{label}</Link>;
+        })}
+      </nav>
+      <div className="editorial-nav-actions"><HomeActions dark={dark} setDark={setDark} onTour={onTour} /></div>
+    </div>
+  </header>;
 }
-
 
 export function MobileNav() {
   const pathname = usePathname();
