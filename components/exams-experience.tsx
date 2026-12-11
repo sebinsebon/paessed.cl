@@ -228,7 +228,7 @@ function ExamCard({ exam, expanded, onToggle, onSettings, onDelete, progress, re
             : "Rendido"
           : started ? "En curso" : "Sin rendir"}</p>
         <p className={styles.meta}>{completed && exam.questions.length
-          ? `${result.wrong} malas, ${result.omitted} omitidas.${result.answered ? ` ${result.answered} sin clave.` : ""} ${displayDate(exam.completedAt!)}`
+          ? `${result.wrong} ${result.wrong === 1 ? "mala" : "malas"}, ${result.omitted} ${result.omitted === 1 ? "omitida" : "omitidas"}.${result.answered ? ` ${result.answered} sin clave.` : ""} ${displayDate(exam.completedAt!)}`
           : started ? `${result.answered || progress?.answeredCount} de ${exam.questionCount} respondidas`
           : `${exam.questionCount} preguntas`}</p>
       </div>

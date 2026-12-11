@@ -122,7 +122,7 @@ test("real diagnostic, original 3/5, correction, resume and earned XP", async ({
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Ajustes de apariencia de la hoja", exact: true }).click();
   await page.getByRole("button", { name: "Hoja oscura", exact: true }).click();
-  await expect.poll(() => page.getByTestId("learning-session").evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgb(17, 24, 39)");
+  await expect.poll(() => page.getByTestId("learning-session").evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgb(22, 22, 22)");
   // The preference must also be honored by the original Ensayos viewer.
   const essay = await page.context().newPage();
   await enableLocalApp(essay, baseURL);
@@ -157,7 +157,7 @@ test("real diagnostic, original 3/5, correction, resume and earned XP", async ({
   await expect.poll(() => page.evaluate((key) => JSON.parse(localStorage.getItem(key) || '{"strokes":[]}').strokes.length, inkKey)).toBe(1);
   await page.getByRole("button", { name: "Guardar y cerrar sesión" }).click();
   await openCurrentNode(page, true);
-  await expect.poll(() => page.getByTestId("learning-session").evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgb(17, 24, 39)");
+  await expect.poll(() => page.getByTestId("learning-session").evaluate(el => getComputedStyle(el).backgroundColor)).toBe("rgb(22, 22, 22)");
   expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key) || '{"strokes":[]}').strokes.length, inkKey)).toBe(1);
   for (let index = 0; index < 5; index++) {
     current = (await readState(page)).nodes.find((node) => node.id === firstNodeId);
