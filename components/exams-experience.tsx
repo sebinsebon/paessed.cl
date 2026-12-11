@@ -288,8 +288,8 @@ function ExamCard({ exam, expanded, onToggle, onSettings, onDelete, progress }: 
   const isCompleted = exam.status === "completed";
   const actionLabel = "Practicar";
   return (
-    <article className="group overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] transition-[border-color,box-shadow] duration-200 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-1)]">
-      <div className="grid items-center gap-5 p-4 sm:p-5 md:grid-cols-[minmax(235px,.9fr)_minmax(280px,1fr)] xl:grid-cols-[minmax(250px,.82fr)_minmax(320px,1fr)_148px] xl:gap-7">
+    <article className="editorial-exam-row">
+      <div className="editorial-exam-row-inner">
         <div className="min-w-0">
           <div className="mb-2 flex min-w-0 flex-wrap items-center gap-2">
             <span className="rounded-md bg-[var(--surface-2)] px-2 py-1 text-[9px] font-extrabold uppercase tracking-[.07em] text-[var(--muted)]">
@@ -330,9 +330,8 @@ function ExamCard({ exam, expanded, onToggle, onSettings, onDelete, progress }: 
           <p className="mt-2 text-[11px] font-medium text-[var(--muted)]">{exam.dateLabel}</p>
         </div>
 
-        <QuestionMap exam={exam} />
 
-        <div className="flex items-center gap-2 md:col-span-2 xl:col-span-1 xl:flex-col xl:items-stretch">
+        <div className="editorial-exam-actions">
           <Link
             href={exam.kind === "example" ? exam.href + "?source=" + encodeURIComponent(exam.id) : exam.href}
             aria-label={actionLabel + ": " + exam.title}
@@ -362,6 +361,7 @@ function ExamCard({ exam, expanded, onToggle, onSettings, onDelete, progress }: 
             transition={{ height: { duration: 0.34, ease: [0.22, 1, 0.36, 1] }, opacity: { duration: 0.24 } }}
             className="overflow-hidden border-t border-[var(--border)] bg-[var(--surface-2)]"
           >
+            <div className="editorial-exam-map"><QuestionMap exam={exam} /></div>
             <div className="flex flex-col gap-4 px-4 py-4 sm:px-5 md:flex-row md:items-center md:justify-between">
               <div className="min-w-0 flex-1">
                 {isImported ? (
