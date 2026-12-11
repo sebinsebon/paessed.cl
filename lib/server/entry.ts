@@ -3,10 +3,10 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { authConfigured, requireAccount } from "./auth";
 import { HttpError } from "./http";
-import { DEV_MODE_COOKIE, devModeAvailable } from "../auth/dev-mode";
+import { DEV_MODE_COOKIE, devModeAvailable, editorialDemoActive } from "../auth/dev-mode";
 
 export async function devBypassActive() {
-  return devModeAvailable() && (await cookies()).get(DEV_MODE_COOKIE)?.value === "1";
+  return editorialDemoActive() || devModeAvailable() && (await cookies()).get(DEV_MODE_COOKIE)?.value === "1";
 }
 
 /** Read identity on the server; neither cookie existence nor local flags prove identity. */
