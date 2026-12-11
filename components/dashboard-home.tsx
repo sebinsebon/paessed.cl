@@ -78,9 +78,9 @@ function DiagnosticReminder({ answered, href, pendingSave }: { answered: number;
   return <section aria-labelledby="diagnostic-reminder-title" className={styles.card}>
     <IllustratedIcon name="target" size={40} className={styles.illustration} />
     <div>
-      <h2 id="diagnostic-reminder-title">{pendingSave ? "Tu diagnóstico está listo para guardarse" : "Tu diagnóstico M1"}</h2>
-      <p>{answered ? `${answered} de 16 respuestas guardadas en este navegador.` : "16 preguntas para conocer tu punto de partida. Puedes hacerlas a tu ritmo."}</p>
+      <h2 id="diagnostic-reminder-title">{pendingSave ? "Tu diagnóstico está listo para guardarse" : "Parte por el diagnóstico"}</h2>
+      <p>{answered ? `${answered} de 16 respuestas guardadas en este navegador.` : "Son 16 preguntas, una por subeje, sin reloj. Con tus respuestas se arma tu ruta."}</p>
     </div>
-    <Link href={href} className={`tactile-primary ${styles.primary}`}>{pendingSave ? "Guardar diagnóstico" : answered ? "Retomar diagnóstico" : "Hacer diagnóstico"}</Link>
+    <Link href={href} className={`tactile-primary ${styles.primary}`}>{pendingSave ? "Guardar diagnóstico" : answered ? "Retomar diagnóstico" : "Empezar diagnóstico"}</Link>
   </section>;
 }
