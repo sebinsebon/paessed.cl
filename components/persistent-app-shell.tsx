@@ -94,7 +94,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
   const importedExamSession = pathname.startsWith("/app/ensayos/importado/");
   const standaloneResult = pathname === "/app/ensayos/resultado";
   const immersiveNav = examSession || importedExamSession || immersiveView.immersive;
-  const visuallyCollapsed = standaloneResult || (immersiveNav ? !immersiveView.sidebarOpen : collapsed);
+  const visuallyCollapsed = standaloneResult || !immersiveNav || !immersiveView.sidebarOpen;
   const context: AppNavigationContextValue = {
     dark, setDark, monthlyGoal, registerTour, setImmersiveView, registerImmersiveToggle,
   };
@@ -102,7 +102,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
   return (
     <AppNavigationContext.Provider value={context}>
       <ProfileStreakProvider identity={identity} mobileCelebration={pathname !== "/app/perfil"} desktopCelebration={visuallyCollapsed && pathname !== "/app/perfil"}>
-      <div className="paessed-app-canvas min-h-screen" style={{ "--sidebar-width": visuallyCollapsed ? "0px" : "264px" } as CSSProperties}>
+      <div className="paessed-app-canvas editorial-app min-h-screen" data-editorial-immersive={immersiveNav || standaloneResult ? "true" : "false"} style={{ "--sidebar-width": visuallyCollapsed ? "0px" : "264px" } as CSSProperties}>
         <Toaster
           position="top-right"
           options={{
@@ -117,18 +117,16 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
             },
           }}
         />
-        {!standaloneResult && <Sidebar tourFocus={false} dark={dark} collapsed={visuallyCollapsed}
+        {!standaloneResult && immersiveNav && <Sidebar tourFocus={false} dark={dark} collapsed={visuallyCollapsed}
           goal={identity.status === "verified" ? monthlyGoal : 780}
           progressEpoch={identity.status === "verified" ? identity.epoch : null} />}
-        {!standaloneResult && !immersiveNav && (
-          <SidebarToggle collapsed={collapsed} onToggle={toggleSidebar} />
-        )}
+        
         {pathname === "/app/inicio" && <EarlyAccessRibbon dashboard />}
         {!standaloneResult && !immersiveNav && (
-          <DashboardTopNav dark={dark} setDark={setDark} onTour={openTour} sidebarCollapsed={collapsed} />
+          <DashboardTopNav dark={dark} setDark={setDark} onTour={openTour} sidebarCollapsed={true} />
         )}
         {children}
-        {!standaloneResult && !immersiveNav && <MobileNav />}
+        
       </div>
       </ProfileStreakProvider>
     </AppNavigationContext.Provider>
