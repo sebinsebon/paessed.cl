@@ -187,7 +187,7 @@ function DomainCard({ axis, onOpen, mobile = false, duplicate = false }: { axis:
     <div className="editorial-domain-card-heading"><h3>{axis.name}</h3><strong>{axis.percentage === null ? "—" : axis.percentage + "%"}</strong></div>
     <p>{axis.total < 15 ? axis.total + " de 15 respuestas" : axis.correct + " de " + axis.total + " correctas"}</p>
     <div className="editorial-domain-meter" aria-hidden="true"><span style={{width: (axis.percentage ?? 0) + "%"}} /></div>
-    <div className="editorial-domain-card-footer"><span>{axis.percentage === null ? "Todavía sin dato" : axis.state}</span><span>Ver detalle ↗</span></div>
+    <div className="editorial-domain-card-footer"><span>{axis.percentage === null ? "Todavía sin dato" : axis.state}</span><span>Ver detalle</span></div>
   </button>;
 }
 
@@ -457,9 +457,9 @@ function DashboardCards({ missionFocus, learnFocus, state, loading, monthlyGoal 
       <section aria-labelledby="quick-study-heading">
         <h2 id="quick-study-heading">Si hoy quieres otra cosa</h2>
         <div className="editorial-quick-links">
-          <Link id="tour-exams-summary" href="/app/ensayos">Rendir un ensayo completo <ArrowUpRight size={15} /></Link>
-          <Link id="tour-learn" href="/app/playground" className={learnFocus ? "tour-focus" : undefined}>Responder preguntas sueltas <ArrowUpRight size={15} /></Link>
-          <Link href="/app/aprender" className={missionFocus ? "tour-focus" : undefined}>Consultar mi ruta <ArrowUpRight size={15} /></Link>
+          <Link id="tour-exams-summary" href="/app/ensayos">Rendir un ensayo completo</Link>
+          <Link id="tour-learn" href="/app/playground" className={learnFocus ? "tour-focus" : undefined}>Responder preguntas sueltas</Link>
+          <Link href="/app/aprender" className={missionFocus ? "tour-focus" : undefined}>Consultar mi ruta</Link>
         </div>
       </section>
       <section aria-label="Meta mensual">
@@ -837,7 +837,6 @@ export function Dashboard({ diagnostic, displayName, state, profile, examSession
             <PageHeadingTransition>
               <h1>{displayName ? `Hola, ${displayName}` : "Tu preparación M1"}</h1>
             </PageHeadingTransition>
-            <p className="mt-2 text-[14px] font-medium leading-6 text-[var(--muted)]">Matemática M1</p>
           </section>
 
           {notice}

@@ -37,9 +37,10 @@ type SavedImportedProgress = {
   strokes: Record<number, PlaygroundInkStroke[]>;
 };
 
-function readSavedProgress(id: string, questionCount: number): SavedImportedProgress {
+function readSavedProgress(id: string, questionCount: number, repeat = false): SavedImportedProgress {
   const empty: SavedImportedProgress = { sessionId: crypto.randomUUID(), assisted: [], legacyExposed: [], index: 0, answers: {}, bookmarks: [], strokes: {} };
   try {
+    if (repeat) return empty;
     const stored = localStorage.getItem(scopedStorageKey(PROGRESS_PREFIX + id));
     if (!stored) return empty;
     const candidate: unknown = JSON.parse(stored);
@@ -76,7 +77,7 @@ function readSavedProgress(id: string, questionCount: number): SavedImportedProg
   }
 }
 
-export function ImportedExamViewer({ id }: { id: string }) {
+export function ImportedExamViewer({ id, repeat = false, initialIndex }: { id: string; repeat?: boolean; initialIndex?: number }) {
   const router = useRouter();
   const [record, setRecord] = useState<ImportedExamRecord | null>(null);
   const [sourceHash, setSourceHash] = useState("");
@@ -134,11 +135,11 @@ export function ImportedExamViewer({ id }: { id: string }) {
           const count = items.length;
           const [hash, revision] = await Promise.all([personalSourceHash(value), personalSourceRevision(value)]);
           const references = items.map((question, i) => personalQuestionReference(value, hash, originalQuestionNumber(question, i)));
-          const synced = await readPracticeSession("exam", `sha256:${hash}`);
+          const synced = repeat ? null : await readPracticeSession("exam", `sha256:${hash}`);
           if (cancelled) return;
           setSourceHash(hash);
           setSourceRevision(revision);
-          const previous = readSavedProgress(id, count);
+          const previous = readSavedProgress(id, count, repeat);
           pendingRestore.current = previous.pendingRestore;
           lastProjection.current = "";
           if (synced && !previous.pendingRestore) {
@@ -150,7 +151,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
             previous.assisted = references.flatMap((key, i) => synced.assisted?.includes(key) ? [i] : []);
             previous.evidenceDelivered = synced.evidenceDelivered;
           }
-          setActive(previous.index);
+          setActive(initialIndex !== undefined && initialIndex < count ? initialIndex : previous.index);
           setAnswers(previous.answers);
           setBookmarks(previous.bookmarks);
           setStrokes(previous.strokes);
@@ -172,10 +173,10 @@ export function ImportedExamViewer({ id }: { id: string }) {
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [id, loadAttempt]);
+  }, [id, loadAttempt, repeat, initialIndex]);
 
   useEffect(() => {
-    if (!restored || !record) return;
+    if (repeat || !restored || !record) return;
     try {
       const saved = JSON.parse(localStorage.getItem(scopedStorageKey(PROGRESS_PREFIX + id)) ?? "null") as SavedImportedProgress | null;
       if (saved?.completedAt && !completedAt) {
@@ -193,7 +194,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
         setProgressError("No se pudo guardar tu progreso. Libera espacio o habilita el almacenamiento antes de entregar.");
       }
     }
-  }, [id, restored, record, active, answers, bookmarks, strokes, sessionId, completedAt, submittedAnswers, evidenceDelivered, assisted, legacyExposed]);
+  }, [id, repeat, restored, record, active, answers, bookmarks, strokes, sessionId, completedAt, submittedAnswers, evidenceDelivered, assisted, legacyExposed]);
 
   useEffect(() => {
     setPaperTheme(readQuestionPaperTheme());
@@ -201,7 +202,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
 
   const questions = useMemo(() => getQuestions(record?.finalJson), [record]);
   useEffect(() => {
-    if (!restored || !record || !sourceHash || !sessionId) return;
+    if (repeat || !restored || !record || !sourceHash || !sessionId) return;
     const refs = questions.map((question, i) => personalQuestionReference(record, sourceHash, originalQuestionNumber(question, i)));
     const session = { id: sessionId, index: active, questionIds: refs,
       answers: Object.fromEntries(Object.entries(submittedAnswers ?? answers).flatMap(([index, answer]) => refs[Number(index)] && /^[A-E]$/.test(answer) ? [[refs[Number(index)], answer]] : [])),
@@ -222,7 +223,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
       lastProjection.current = signature;
     })
       .catch(error => setProgressError(error instanceof Error ? error.message : "No se pudo guardar la sesión."));
-  }, [id, restored, record, sourceHash, sourceRevision, sessionId, active, questions, answers, submittedAnswers, assisted, completedAt, evidenceDelivered]);
+  }, [id, repeat, restored, record, sourceHash, sourceRevision, sessionId, active, questions, answers, submittedAnswers, assisted, completedAt, evidenceDelivered]);
   const current = questions[active];
   const currentOptions = useMemo(() => getOptions(current), [current]);
   const aiQuestion = {
@@ -261,17 +262,17 @@ export function ImportedExamViewer({ id }: { id: string }) {
   }, [restored, record, sessionId, legacyExposed, id]);
   useEffect(() => {
     const meta = canonicalQuestions[active];
-    if (!restored || loading || resourcesLoading || displayedResourceError || !meta || !sessionId || completedAt) return;
+    if (repeat || !restored || loading || resourcesLoading || displayedResourceError || !meta || !sessionId || completedAt) return;
     void recordEvidence({ type: "expose", questionId: meta.id, sessionId, mode: "exam" }).catch(error => setProgressError(error instanceof Error ? error.message : "No se pudo registrar la pregunta mostrada."));
-  }, [active, canonicalQuestions, restored, loading, resourcesLoading, displayedResourceError, sessionId, completedAt]);
+  }, [active, canonicalQuestions, repeat, restored, loading, resourcesLoading, displayedResourceError, sessionId, completedAt]);
   const assetUrls=useMemo(()=>referencedImages.flatMap(path=>{
     const url=resourceUrls.byPath.get(path);return url?[{path,url}]:[];
   }),[referencedImages,resourceUrls]);
 
   const paperPalette = paperTheme === "dark"
-    ? { bg: "#111827", fg: "#f8fafc", muted: "#94a3b8", border: "#334155", soft: "#1e293b", option: "#1a2536", optionHover: "#25344b", selected: "#3b261b", footer: "#151d2c" }
+    ? { bg: "#161616", fg: "#f6f6f6", muted: "#b5b5b5", border: "#555555", soft: "#242424", option: "#161616", optionHover: "#303030", selected: "#3b261b", footer: "#161616" }
     : paperTheme === "light"
-      ? { bg: "#ffffff", fg: "#111827", muted: "#64748b", border: "#e2e8f0", soft: "#f1f5f9", option: "#f8fafc", optionHover: "#fff7ed", selected: "#fff7ed", footer: "#fcfcfd" }
+      ? { bg: "#ffffff", fg: "#000000", muted: "#555555", border: "#dddddd", soft: "#f4f4f4", option: "#ffffff", optionHover: "#f4f4f4", selected: "#fff7ed", footer: "#ffffff" }
       : { bg: "var(--surface)", fg: "var(--text)", muted: "var(--muted)", border: "var(--border)", soft: "var(--surface-2)", option: "var(--surface-2)", optionHover: "var(--surface-3)", selected: "var(--primary-soft)", footer: "var(--surface)" };
   const paperStyle = {
     "--pg-bg": paperPalette.bg, "--pg-fg": paperPalette.fg, "--pg-muted": paperPalette.muted,
@@ -287,7 +288,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
   const finalAnswers = submittedAnswers ?? answers;
   const evaluated = completedAt ? verifiedQuestions.flatMap((meta, i) => meta && finalAnswers[String(i)] ? [{ correct: finalAnswers[String(i)] === meta.correct }] : []) : [];
   const requestHelp = () => {
-    if (!sessionId) return;
+    if (repeat || !sessionId) return;
     const meta = canonicalQuestions[active];
     if (completedAt) {
       if (meta && evidenceDelivered) void recordEvidence({ type: "expose", questionId: meta.id, sessionId, mode: "exam", assisted: true }).catch(error => setProgressError(error instanceof Error ? error.message : "No se pudo guardar el uso de ayuda."));
@@ -296,19 +297,26 @@ export function ImportedExamViewer({ id }: { id: string }) {
     const next = [...new Set([...assistedRef.current, active])];
     assistedRef.current = next; setAssisted(next);
     try {
-      const saved = readSavedProgress(id, questions.length);
+      const saved = readSavedProgress(id, questions.length, repeat);
       localStorage.setItem(scopedStorageKey(PROGRESS_PREFIX + id), JSON.stringify({ ...saved, assisted: next }));
     } catch { setProgressError("No se pudo guardar el uso de ayuda. No cierres esta pestaña antes de entregar."); }
     if (meta) void recordEvidence({ type: "expose", questionId: meta.id, sessionId, mode: "exam", assisted: true }).catch(error => setProgressError(error instanceof Error ? error.message : "No se pudo guardar el uso de ayuda."));
   };
   const deliver = async () => {
     if (!record || !restored || !sessionId || deliveryInFlight.current) return;
+    if (repeat) {
+      setSubmittedAnswers({ ...answers });
+      setCompletedAt(new Date().toISOString());
+      setEvidenceDelivered(true);
+      setDeliveryOpen(false);
+      return;
+    }
     deliveryInFlight.current = true;
     setDelivering(true);
     try {
       // Persist and lock the delivered snapshot before recording any evidence.
       // A close or a failed write can then resume the same immutable submission.
-      const saved = readSavedProgress(id, questions.length);
+      const saved = readSavedProgress(id, questions.length, repeat);
       const snapshot = saved.completedAt ? saved.submittedAnswers ?? saved.answers : { ...answers };
       const completion = saved.completedAt ?? new Date().toISOString();
       const helped = [...new Set([...assistedRef.current, ...saved.assisted])];
@@ -330,7 +338,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
   };
   const chooseAnswer = (answer: string) => {
     if (completedAt || delivering) return;
-    const saved = readSavedProgress(id, questions.length);
+    const saved = readSavedProgress(id, questions.length, repeat);
     if (saved.completedAt) {
       setCompletedAt(saved.completedAt); setSubmittedAnswers(saved.submittedAnswers ?? saved.answers); setAnswers(saved.submittedAnswers ?? saved.answers); setEvidenceDelivered(!!saved.evidenceDelivered);
       return;
@@ -370,7 +378,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
           {!evidenceDelivered && <button type="button" disabled={delivering} onClick={() => void deliver()} className="mt-3 min-h-11 rounded-lg border px-3 font-bold"><PendingLabel pending={delivering} label="Guardando…">Reintentar registro de evidencia</PendingLabel></button>}
         </section>}
       </>}
-      renderAiHelp={onOpenChange => <AskAiButton onOpenChange={onOpenChange} question={aiQuestion} settings={aiSettings} onChange={updateAiSettings} disabled={delivering || (!!completedAt && !evidenceDelivered)} onHelp={requestHelp} />}
+      renderAiHelp={onOpenChange => <AskAiButton onOpenChange={onOpenChange} question={aiQuestion} settings={aiSettings} onChange={updateAiSettings} disabled={repeat || delivering || (!!completedAt && !evidenceDelivered)} onHelp={requestHelp} />}
       tools={<div className="space-y-3">
         <label className="block text-sm font-bold">Ir a pregunta<select aria-label="Ir a pregunta" value={active} onChange={event => setQuestion(Number(event.target.value))} className="mt-1 min-h-11 w-full rounded-lg border border-[var(--pg-border)] bg-[var(--pg-bg)] px-3 text-base">{questions.map((question, index) => <option key={index} value={index}>{getQuestionId(question, index)}{answers[String(index)] ? " · respondida" : ""}{bookmarks.includes(index) ? " · marcada" : ""}</option>)}</select></label>
         <button type="button" onClick={toggleBookmark} aria-pressed={marked} className="min-h-11 w-full rounded-lg border border-[var(--pg-border)] px-3 text-left text-base">{marked ? "Quitar marca de revisión" : "Marcar para revisar"}</button>

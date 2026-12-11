@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight } from "lucide-react";
 import { LandingFeatures } from "./landing/features";
 import { ThemeToggle } from "./theme-provider";
 import styles from "./landing/landing.module.css";
@@ -30,7 +29,7 @@ export function Landing({ accountsAvailable = true }: { accountsAvailable?: bool
         <section className={styles.heroCopy} aria-labelledby="landing-title">
           <h1 id="landing-title">Prepárate para la PAES.</h1>
           <p>Matemática M1. Resuelve preguntas, rinde ensayos y descubre qué necesitas reforzar.</p>
-          {(account?.user || demoActive) ? <Link href="/diagnostico" className={`tactile-primary ${styles.primaryButton}`}>Empezar mi diagnóstico <ArrowRight size={18} /></Link> : <button type="button" disabled={loading} onClick={() => { setDiagnostic(true); setAuth("register"); }} className={`tactile-primary ${styles.primaryButton}`}>Empezar mi diagnóstico <ArrowRight size={18} /></button>}
+          {(account?.user || demoActive) ? <Link href="/diagnostico" className={`tactile-primary ${styles.primaryButton}`}>Empezar mi diagnóstico</Link> : <button type="button" disabled={loading} onClick={() => { setDiagnostic(true); setAuth("register"); }} className={`tactile-primary ${styles.primaryButton}`}>Empezar mi diagnóstico</button>}
         </section>
         <section className="editorial-landing-links" aria-label="Modos de estudio"><h2>Estudia a tu ritmo</h2><Link href="/app/aprender"><strong>Aprender</strong><span>Una ruta según tus respuestas.</span></Link><Link href="/app/ensayos"><strong>Ensayos</strong><span>Pruebas completas y resultados.</span></Link><Link href="/app/playground"><strong>Playground</strong><span>Preguntas y práctica libre.</span></Link></section>
       </div>

@@ -31,16 +31,7 @@ export function EarlyAccessRibbon({ dashboard = false }: { dashboard?: boolean }
   };
 
   return <aside className={`${styles.ribbon} ${dashboard ? styles.dashboard : ""}`} aria-label="Acceso anticipado de PAESSED">
-    <p className={styles.srOnly}>Acceso anticipado · PAESSED está en desarrollo.</p>
-    <div className={styles.viewport} aria-hidden="true">
-      <div className={styles.track}>
-        {[0, 1].map(copy => <div className={styles.segment} key={copy}>
-          {Array.from({ length: 12 }, (_, item) => item).map(item => <span className={styles.message} key={item}>
-            <span className={styles.spark}>✦</span><strong>Acceso anticipado</strong><span className={styles.detail}>PAESSED está en desarrollo</span>
-          </span>)}
-        </div>)}
-      </div>
-    </div>
+    <p><strong>Acceso anticipado</strong><span>PAESSED está en desarrollo.</span></p>
     <button type="button" className={styles.close} onClick={close} aria-label="Cerrar aviso de acceso anticipado"><X size={17} strokeWidth={2.5} aria-hidden="true" /></button>
   </aside>;
 }

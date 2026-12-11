@@ -8,7 +8,6 @@ import {
   Check,
   ChevronDown,
   CircleCheck,
-  Compass,
   Flame,
   Flag,
   Play,
@@ -230,7 +229,7 @@ export function LearningRouteDashboard({
           ========================================================================== */}
       <header className={styles.headerClean}>
         <div><h1 className={`${styles.title} paessed-section-title-entry`}>Aprender</h1><p className={styles.muted}>Tu ruta de práctica en Matemática M1.</p></div>
-        <button type="button" className={styles.mapButton} onClick={() => setMapaM1Open(true)} aria-label="Mapa M1"><Compass size={18} />Mapa M1<ArrowRight size={16} /></button>
+        <button type="button" className={styles.mapButton} onClick={() => setMapaM1Open(true)} aria-label="Mapa M1">Mapa M1</button>
       </header>
       <div className={styles.routeLayout}>
       <div className={styles.routeColumn}>
@@ -423,7 +422,7 @@ export function LearningRouteDashboard({
           <p className={styles.sectionLabel}>{current.startedAt ? "Continúa tu sesión" : "Tu próxima sesión"}</p>
           <h2>{getM1Unit(current.unitId)?.name ?? current.unitId}</h2>
           <p className={styles.muted}>{axisName(current.axisId)} · 5 preguntas</p>
-          <button className={styles.btnPrimary} onClick={() => setActiveDialogNode(current)}>{current.startedAt ? "Continuar" : "Empezar sesión"}<Play size={16} fill="currentColor" /></button>
+          <button className={styles.btnPrimary} onClick={() => setActiveDialogNode(current)}>{current.startedAt ? "Continuar" : "Empezar sesión"}</button>
           <p className={styles.asideNote}>Revisa tus errores al terminar.</p>
         </section>}
         <section className={styles.goalCard}>

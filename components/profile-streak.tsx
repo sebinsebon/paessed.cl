@@ -87,6 +87,11 @@ export function StreakBadge({ placement }: { placement: Placement }) {
   const count = days?.toLocaleString("es-CL");
   const label = days === 1 ? "día de racha" : "días de racha";
   const dailyLabel = today === null || goal === null ? "" : `, ${today} de ${goal} nodos hoy`;
+  if (placement === "banner") return <div data-streak-placement={placement} className="shrink-0 text-sm text-[var(--muted)]"
+    role="img" aria-label={days === null ? "Racha no disponible" : `${count} ${label}${dailyLabel}`}>
+    <strong className="block text-2xl font-extrabold text-[var(--text)]">{count ?? "—"}</strong>{label}
+  </div>;
+
   return <div className={styles.streakAnchor} data-streak-placement={placement}
     role="img" aria-label={days === null ? "Racha no disponible" : `${count} ${label}${dailyLabel}`}>
     <div className={styles.streakVisual} data-placement={placement} data-tier={tier} data-lit={progress > 0} data-full={full} data-century={days !== null && days >= 100} data-celebration={celebration ?? undefined} aria-hidden="true">

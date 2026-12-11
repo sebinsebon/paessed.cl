@@ -64,27 +64,31 @@ export type ImportedExamProgressSummary = {
   completedAt?: string;
 };
 
-export function readImportedExamProgress(id: string, questionCount: number): ImportedExamProgressSummary {
-  const empty: ImportedExamProgressSummary = { answeredCount: 0, status: "not-started" };
+export function readImportedExamAnswers(id: string, questionCount: number): {
+  answers: Record<string, string>; completedAt?: string; pendingRestore?: boolean;
+} {
   try {
-    const stored = localStorage.getItem(scopedStorageKey(IMPORTED_EXAM_PROGRESS_PREFIX + id));
-    if (!stored) return empty;
-    const parsed: unknown = JSON.parse(stored);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return empty;
-    const value = parsed as { answers?: unknown; completedAt?: unknown };
-    const answers = value.answers && typeof value.answers === "object" && !Array.isArray(value.answers)
-      ? Object.entries(value.answers).filter(([index, answer]) =>
-          Number.isInteger(Number(index)) && Number(index) >= 0 && Number(index) < questionCount &&
-          typeof answer === "string" && answer.length > 0).length : 0;
-    const completedAt = typeof value.completedAt === "string" && !Number.isNaN(Date.parse(value.completedAt))
-      ? value.completedAt : undefined;
-    const status = completedAt ? "completed"
-      : answers === 0 ? "not-started"
-      : questionCount > 0 && answers >= questionCount ? "all-answered" : "in-progress";
-    return { answeredCount: answers, status, completedAt };
+    const raw = localStorage.getItem(scopedStorageKey(IMPORTED_EXAM_PROGRESS_PREFIX + id));
+    const saved = JSON.parse(raw ?? "null");
+    const completedAt = typeof saved?.completedAt === "string" && Number.isFinite(Date.parse(saved.completedAt))
+      ? saved.completedAt : undefined;
+    const snapshot = (completedAt && saved?.submittedAnswers) || saved?.answers;
+    const answers = Object.fromEntries(Object.entries(snapshot ?? {}).filter(([index, answer]) =>
+      /^\d+$/.test(index) && Number(index) < questionCount && typeof answer === "string" && answer.length > 0
+    )) as Record<string, string>;
+    return { answers, completedAt, pendingRestore: typeof saved?.pendingRestore === "string" };
   } catch {
-    return empty;
+    return { answers: {} };
   }
+}
+
+export function readImportedExamProgress(id: string, questionCount: number): ImportedExamProgressSummary {
+  const { answers, completedAt } = readImportedExamAnswers(id, questionCount);
+  const answeredCount = Object.keys(answers).length;
+  const status = completedAt ? "completed"
+    : answeredCount === 0 ? "not-started"
+    : answeredCount >= questionCount ? "all-answered" : "in-progress";
+  return { answeredCount, status, completedAt };
 }
 
 

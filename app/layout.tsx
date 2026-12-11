@@ -12,6 +12,13 @@ import { DevModeProvider } from "@/components/dev-context";
 // deployments built before authentication credentials were provisioned.
 export const dynamic = "force-dynamic";
 
+const libreFranklin = localFont({
+  src: "../node_modules/@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-libre-franklin",
+});
+
 const plusJakarta = localFont({
   src: "../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
   weight: "200 800",
@@ -41,7 +48,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
         {devActive && <script dangerouslySetInnerHTML={{ __html: "window.__PAESSED_DEV_SANDBOX__ = true;" }} />}
       </head>
-      <body className={plusJakarta.variable}><ThemeProvider><DevModeProvider active={devActive} available={devAvailable}>{children}{devAvailable && <DevPanel active={devActive} />}</DevModeProvider></ThemeProvider></body>
+      <body className={`${libreFranklin.variable} ${plusJakarta.variable}`}><ThemeProvider><DevModeProvider active={devActive} available={devAvailable}>{children}{devAvailable && <DevPanel active={devActive} />}</DevModeProvider></ThemeProvider></body>
     </html>
   );
 }

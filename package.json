@@ -33,6 +33,7 @@
     "measure:sync": "node --experimental-strip-types scripts/measure-sync-pilot.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/libre-franklin": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.0",

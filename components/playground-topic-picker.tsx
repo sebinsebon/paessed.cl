@@ -111,7 +111,7 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
           return (
             <section
               key={axis.id}
-              className={`min-w-0 overflow-hidden rounded-2xl border bg-[var(--surface)] transition-[border-color,box-shadow] duration-200 ${nSelected > 0 ? "border-[var(--border-strong)]" : "border-[var(--border)]"}`}
+              className={`min-w-0 border-b bg-[var(--surface)] transition-colors duration-200 ${nSelected > 0 ? "border-[var(--border-strong)]" : "border-[var(--border)]"}`}
             >
               <div className="flex items-center gap-2 px-3 py-3">
                 <button
@@ -125,7 +125,7 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
                     aria-hidden="true"
                     animate={{ scale: nSelected > 0 ? 1 : 0.97 }}
                     transition={spring}
-                    className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-[11px] font-extrabold tabular-nums transition-colors duration-200 ${nSelected ? "border-orange-500/30 bg-[var(--primary-soft)] text-[var(--primary)]" : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--muted)]"}`}
+                    className={`grid h-8 w-8 shrink-0 place-items-center text-[14px] font-extrabold tabular-nums transition-colors duration-200 ${nSelected ? "text-[var(--text)]" : "text-[var(--muted)]"}`}
                   >
                     <AnimatePresence initial={false} mode="wait">
                       <motion.span
@@ -140,7 +140,7 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
                     </AnimatePresence>
                   </motion.span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[12px] font-extrabold leading-5 text-[var(--text)]">{axis.name}</span>
+                    <span className="block text-[15px] font-semibold leading-5 text-[var(--text)]">{axis.name}</span>
                     <span className="block text-[10px] leading-4 text-[var(--muted)]">{countLabel(matchingCount)} en el banco</span>
                   </span>
                   <motion.span
@@ -170,7 +170,7 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
                     whileHover={reduceMotion ? undefined : { scale: 1.09 }}
                     animate={{ scale: nSelected ? 1 : 0.96 }}
                     transition={spring}
-                    className={`grid h-[22px] w-[22px] place-items-center rounded-[6px] border transition-[background-color,border-color,box-shadow] duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--primary)] peer-focus-visible:ring-offset-2 ${nSelected ? "border-[var(--primary)] bg-[var(--primary)] text-white" : "border-[var(--border-strong)] bg-[var(--surface)]"}`}
+                    className={`grid h-[22px] w-[22px] place-items-center border transition-[background-color,border-color,box-shadow] duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--primary)] peer-focus-visible:ring-offset-2 ${nSelected ? "border-[var(--primary)] bg-[var(--primary)] text-black" : "border-[var(--border-strong)] bg-[var(--surface)]"}`}
                   >
                     <AnimatePresence initial={false} mode="wait">
                       {(checked || partial) && (
@@ -222,7 +222,7 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
                               aria-hidden="true"
                               animate={{ scale: chosen ? 1 : 0.96 }}
                               transition={spring}
-                              className={`grid h-[19px] w-[19px] shrink-0 place-items-center rounded-[5px] border transition-colors duration-200 ${chosen ? "border-[var(--primary)] bg-[var(--primary)] text-white" : "border-[var(--border-strong)] bg-[var(--surface)]"}`}
+                              className={`grid h-[19px] w-[19px] shrink-0 place-items-center border transition-colors duration-200 ${chosen ? "border-[var(--primary)] bg-[var(--primary)] text-black" : "border-[var(--border-strong)] bg-[var(--surface)]"}`}
                             >
                               <motion.span
                                 animate={{ opacity: chosen ? 1 : 0, scale: chosen ? 1 : 0.45, rotate: chosen ? 0 : -20 }}
@@ -231,7 +231,7 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
                                 <Check size={13} strokeWidth={3} />
                               </motion.span>
                             </motion.span>
-                            <span className="min-w-0 flex-1 text-[11px] font-bold leading-4 text-[var(--text)]">{unit.name}</span>
+                            <span className="min-w-0 flex-1 text-[14px] font-semibold leading-4 text-[var(--text)]">{unit.name}</span>
                             <span className={`shrink-0 text-[10px] font-semibold tabular-nums ${n ? "text-[var(--muted)]" : "text-[var(--muted-2)]"}`} title={countLabel(n)}>{n} preg.</span>
                           </motion.label>
                         );
@@ -272,7 +272,7 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
                     transition={{ duration: fadeTime, ease: easeOut }}
                     onClick={() => toggleUnit(id)}
                     aria-label={`Quitar ${unit.name} de la práctica`}
-                    className="inline-flex max-w-full items-center gap-1 rounded-full bg-[var(--primary-soft)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--primary)]"
+                    className="inline-flex max-w-full items-center gap-1 bg-[var(--surface-2)] px-2.5 py-1.5 text-[10px] font-bold text-[var(--primary)]"
                   >
                     <span className="max-w-[200px] truncate">{unit.name}</span><X size={12} aria-hidden="true" />
                   </motion.button>

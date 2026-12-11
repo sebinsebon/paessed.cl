@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MotionConfig, motion } from "motion/react";
-import { ArrowUpRight, BarChart3, CheckCheck, Database, Flag, Moon, Settings2, Sun, Zap } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { AppShell } from "./app-shell";
 import { PageHeadingTransition } from "./app-page-transition";
 import { AccountPanel } from "./account-panel";
@@ -20,9 +20,9 @@ import { M1_AXES } from "@/lib/m1-curriculum";
 import styles from "./profile.module.css";
 
 const sections = [
-  { id: "progreso", title: "Mi progreso", icon: BarChart3, href: "/app/perfil" },
-  { id: "cuenta", title: "Cuenta", icon: Settings2, href: "/app/perfil?seccion=cuenta" },
-  { id: "datos", title: "Datos locales", icon: Database, href: "/app/perfil?seccion=datos" },
+  { id: "progreso", title: "Mi progreso", href: "/app/perfil" },
+  { id: "cuenta", title: "Cuenta", href: "/app/perfil?seccion=cuenta" },
+  { id: "datos", title: "Datos locales", href: "/app/perfil?seccion=datos" },
 ] as const;
 
 
@@ -34,21 +34,21 @@ function StudyProgress({ learning, stats }: {
   if (learning.loading || !learning.state || !stats) return <ProfileSectionsSkeleton />;
   const { state } = learning;
   const metrics = [
-    { title: "XP ganados", value: stats.xp, icon: Zap, color: "text-indigo-700 [html.dark_&]:text-indigo-300" },
-    { title: "Nodos completados", value: state.nodes.filter(node => node.state === "completed").length, icon: CheckCheck, color: "text-emerald-700 [html.dark_&]:text-emerald-300" },
+    { title: "XP ganados", value: stats.xp },
+    { title: "Nodos completados", value: state.nodes.filter(node => node.state === "completed").length },
   ];
   return <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
     <section aria-label="Tu actividad" className="surface overflow-hidden rounded-2xl lg:col-span-2">
       <dl className="grid grid-cols-2 divide-x divide-[var(--border)]">
-        {metrics.map(({ title, value, icon: Icon, color }) => <div key={title} className="flex min-w-0 flex-col items-start px-3 py-4 sm:px-6">
+        {metrics.map(({ title, value }) => <div key={title} className="flex min-w-0 flex-col items-start px-3 py-4 sm:px-6">
           <dt className="order-2 mt-1 text-xs font-semibold text-[var(--muted)]">{title}</dt>
           <dd className="flex flex-wrap items-center gap-2 text-2xl font-extrabold leading-none tracking-tight tabular-nums sm:text-3xl">
-            <Icon size={18} aria-hidden className={color} />{value.toLocaleString("es-CL")}
+            {value.toLocaleString("es-CL")}
           </dd>
         </div>)}
       </dl>
     </section>
-    <section className="surface rounded-2xl p-5 sm:p-6">
+    <section className="py-5">
       <h2 className="text-xl font-extrabold tracking-tight">Dominio por eje</h2>
       <p className="mt-1 text-xs leading-5 text-[var(--muted)]">Cada eje necesita 15 respuestas originales para estimar tu dominio.</p>
       <dl className="mt-3 divide-y divide-[var(--border)]">
@@ -69,8 +69,8 @@ function StudyProgress({ learning, stats }: {
         })}
       </dl>
     </section>
-    <section className="surface flex flex-col items-start rounded-2xl p-5 sm:p-6">
-      <div className="flex items-center gap-2"><Flag size={18} aria-hidden className="text-orange-700 [html.dark_&]:text-orange-300" /><h2 className="text-xl font-extrabold tracking-tight">Meta diaria</h2></div>
+    <section className="flex flex-col items-start border-t border-[var(--border)] py-5 lg:border-t-0 lg:border-l lg:pl-6">
+      <h2 className="text-xl font-extrabold">Meta diaria</h2>
       <p className="mt-4 text-sm"><strong className="text-2xl font-extrabold tabular-nums">{stats.today} / {stats.goal}</strong> nodos hoy</p>
       <div aria-hidden className="mt-3 flex w-full max-w-56 gap-1.5">
         {Array.from({ length: stats.goal }, (_, index) => <motion.span layout key={index} className={`h-1.5 flex-1 rounded-full transition-colors ${index < stats.today ? "bg-[var(--primary)]" : "bg-[var(--surface-3)]"}`} />)}
@@ -83,13 +83,13 @@ function StudyProgress({ learning, stats }: {
             className="relative isolate min-h-11 rounded-xl border border-[var(--border)] px-3 text-sm font-bold transition-colors hover:bg-[var(--surface-2)] aria-pressed:border-transparent aria-pressed:text-orange-800 [html.dark_&]:aria-pressed:text-orange-300"
             onClick={() => void learning.dispatch({ type: "set-goal", goal })}>
             {selected && <motion.span layoutId="profile-goal-selection" aria-hidden="true" transition={{ type: "spring", stiffness: 410, damping: 30 }}
-              className="pointer-events-none absolute -inset-px -z-10 rounded-xl border border-orange-400 bg-[var(--primary-soft)]" />}
+              className="pointer-events-none absolute -inset-px -z-10 border border-orange-400 bg-[var(--primary-soft)]" />}
             {goal} {goal === 1 ? "nodo" : "nodos"}
           </motion.button>;
         })}</div>
       </fieldset>
       {state.pendingGoal && <p role="status" className={`${styles.panelEnter} mt-2 text-xs text-[var(--muted)]`}>Tu nueva meta comienza mañana.</p>}
-      <div className="mt-auto pt-5"><Link href="/app/aprender" className="soft-button inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold">Ir a Aprender <ArrowUpRight size={15} aria-hidden /></Link></div>
+      <div className="mt-auto pt-5"><Link href="/app/aprender" className="soft-button inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold">Ir a Aprender</Link></div>
     </section>
   </div>;
 }
@@ -111,14 +111,14 @@ export function LearningProfilePage() {
             <ProfileAvatar name={name} large />
             <div className="min-w-0">
               <p className="mb-1 text-xs font-bold text-[var(--muted)]">Matemática M1</p>
-              <PageHeadingTransition><h1 className="break-words text-[24px] font-extrabold leading-tight tracking-[-.04em] sm:text-4xl">{name || "Mi perfil"}</h1></PageHeadingTransition>
+              <PageHeadingTransition><h1 className="break-words text-[24px] font-extrabold leading-tight tracking-[-.02em] sm:text-4xl">{name || "Mi perfil"}</h1></PageHeadingTransition>
             </div>
           </div>
           <StreakBadge placement="banner" />
         </div>
       </header>
       <nav aria-label="Secciones del perfil" className="my-4 flex gap-1 border-b border-[var(--border)] sm:my-5 sm:gap-3">
-        {sections.map(({ id, title, icon: Icon, href }) => <Link key={id} href={href} scroll={false} aria-current={id === section.id ? "page" : undefined}
+        {sections.map(({ id, title, href }) => <Link key={id} href={href} scroll={false} aria-current={id === section.id ? "page" : undefined}
           className="relative inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-t-lg px-1 text-xs font-bold text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)] aria-[current=page]:text-[var(--text)] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
           {title}
           {id === section.id && <motion.span layoutId="profile-section-indicator" aria-hidden="true" transition={{ type: "spring", stiffness: 390, damping: 32 }}

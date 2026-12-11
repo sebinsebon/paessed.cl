@@ -22,7 +22,6 @@ import { ImportedExamSummary,listImportedExams } from "@/lib/local-imports";
 import { type M1UnitId } from "@/lib/m1-curriculum";
 import { loadPlaygroundImports,type BankQuestion,type BankSource } from "@/lib/playground-imports";
 import {
-ArrowRight,
 Bookmark,
 ChevronLeft,
 ChevronRight,
@@ -796,7 +795,7 @@ export function PlaygroundExperience() {
         </>}
         <header className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <PageHeadingTransition><h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Playground</h1></PageHeadingTransition>
+            <PageHeadingTransition><h1 className="text-[36px] font-extrabold leading-tight tracking-[-.02em]">Playground</h1></PageHeadingTransition>
             <p className="mt-1.5 max-w-[640px] text-[13px] leading-[1.6] text-[var(--muted)] sm:text-sm">
               Prepara tu práctica de Matemática M1. Elige qué quieres reforzar y comienza.
             </p>
@@ -810,7 +809,6 @@ export function PlaygroundExperience() {
           <span className="text-[14px] font-bold text-[var(--text)]">
             <strong className="font-extrabold tabular-nums">{questions.length}</strong> {questions.length === 1 ? "pregunta" : "preguntas"} en total
           </span>
-          <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[10px] font-bold text-[var(--muted)]">M1 · Demostración y ensayos importados</span>
           <button
             type="button"
             aria-pressed={savedOnly}
@@ -902,7 +900,7 @@ export function PlaygroundExperience() {
               disabled={!questions.length}
               className="tactile-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-6 text-[13px] font-extrabold disabled:cursor-not-allowed disabled:opacity-45"
             >
-              Comenzar práctica <ArrowRight size={17} />
+              Comenzar práctica
             </button>
           </div>
         </section>

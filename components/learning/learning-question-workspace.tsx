@@ -32,9 +32,9 @@ type Step = { number: number; answered: boolean; current: boolean };
 // Exact sheet palette used by Ensayos and Playground, independent of app theme.
 function paperStyle(theme: QuestionPaperTheme): CSSProperties {
   const p = theme === "dark"
-    ? { bg: "#111827", fg: "#f8fafc", muted: "#94a3b8", border: "#334155", soft: "#1e293b", option: "#1a2536", optionHover: "#25344b", selected: "#3b261b", good: "#093d30", bad: "#441e2a", footer: "#151d2c" }
+    ? { bg: "#161616", fg: "#f6f6f6", muted: "#b5b5b5", border: "#555555", soft: "#242424", option: "#161616", optionHover: "#303030", selected: "#3b261b", good: "#093d30", bad: "#441e2a", footer: "#161616" }
     : theme === "light"
-      ? { bg: "#ffffff", fg: "#111827", muted: "#64748b", border: "#e2e8f0", soft: "#f1f5f9", option: "#f8fafc", optionHover: "#fff7ed", selected: "#fff7ed", good: "#ecfdf5", bad: "#fff1f2", footer: "#fcfcfd" }
+      ? { bg: "#ffffff", fg: "#000000", muted: "#555555", border: "#dddddd", soft: "#f4f4f4", option: "#ffffff", optionHover: "#f4f4f4", selected: "#fff7ed", good: "#ecfdf5", bad: "#fff1f2", footer: "#ffffff" }
       : { bg: "var(--surface)", fg: "var(--text)", muted: "var(--muted)", border: "var(--border)", soft: "var(--surface-2)", option: "var(--surface-2)", optionHover: "var(--surface-3)", selected: "var(--primary-soft)", good: "color-mix(in srgb, #10b981 14%, var(--surface))", bad: "color-mix(in srgb, #ef4444 14%, var(--surface))", footer: "var(--surface)" };
   return { "--pg-bg": p.bg, "--pg-fg": p.fg, "--pg-muted": p.muted, "--pg-border": p.border, "--pg-soft": p.soft, "--pg-option": p.option, "--pg-option-hover": p.optionHover, "--pg-selected": p.selected, "--pg-good": p.good, "--pg-bad": p.bad, "--pg-footer": p.footer } as CSSProperties;
 }

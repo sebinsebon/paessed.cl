@@ -370,11 +370,13 @@ function HomeActions({
   setDark,
   onTour,
   floating = false,
+  editorial = false,
 }: {
   dark: boolean;
   setDark: (v: boolean) => void;
   onTour: () => void;
   floating?: boolean;
+  editorial?: boolean;
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const { account } = useAccount();
@@ -452,14 +454,14 @@ function HomeActions({
           ref={trigger}
           type="button"
           whileTap={{ scale: .94 }}
-          aria-label="Abrir perfil"
+          aria-label={editorial ? "Abrir menú de cuenta" : "Abrir perfil"}
           aria-expanded={profileOpen}
           aria-controls={profileOpen ? panelId : undefined}
           onClick={() => setProfileOpen((value) => !value)}
           className="surface flex min-h-11 items-center gap-2 rounded-[14px] py-1 pl-1.5 pr-2.5 text-[13px] font-extrabold transition-colors hover:border-[var(--border-strong)] aria-expanded:border-[var(--nav-active-border)]"
         >
-          <ProfileAvatar name={name} />
-          <span>Perfil</span>
+          {!editorial && <ProfileAvatar name={name} />}
+          <span>{editorial ? "Cuenta" : "Perfil"}</span>
           <ChevronDown aria-hidden size={14} className={`text-[var(--muted)] motion-safe:transition-transform ${profileOpen ? "rotate-180" : ""}`} />
         </motion.button>
 
@@ -552,7 +554,7 @@ export function DashboardTopNav({
           return <Link key={href} href={href} prefetch aria-current={active ? "page" : undefined}>{label}</Link>;
         })}
       </nav>
-      <div className="editorial-nav-actions"><HomeActions dark={dark} setDark={setDark} onTour={onTour} /></div>
+      <div className="editorial-nav-actions"><HomeActions editorial dark={dark} setDark={setDark} onTour={onTour} /></div>
     </div>
   </header>;
 }

@@ -1,5 +1,5 @@
 /** Text on the question sheet; KaTeX keeps its own mathematical fonts. */
-export const QUESTION_PAPER_FONT = { fontFamily: 'Arial, Helvetica, sans-serif' };
+export const QUESTION_PAPER_FONT = { fontFamily: 'var(--font-libre-franklin), Arial, sans-serif' };
 
 export type QuestionPaperTheme = 'auto' | 'light' | 'dark';
 export const QUESTION_PAPER_THEME_KEY = 'paessed-question-paper-theme';

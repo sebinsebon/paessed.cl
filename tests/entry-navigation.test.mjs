@@ -14,7 +14,7 @@ function entry({ signedIn = true, dev = false } = {}) {
     "next/navigation": { redirect: href => { throw new Error(`redirect:${href}`); } },
     "./auth": { authConfigured: () => true, requireAccount: async () => { calls.push("verify"); if (!signedIn) throw new HttpError(401, "No session"); return { user: { id: "verified-user" } }; } },
     "./http": { HttpError },
-    "../auth/dev-mode": { DEV_MODE_COOKIE: "paessed-dev-mode", devModeAvailable: () => dev },
+    "../auth/dev-mode": { DEV_MODE_COOKIE: "paessed-dev-mode", devModeAvailable: () => dev, editorialDemoActive: () => false },
   };
   new Function("require", "exports", compiled)(name => { assert.ok(modules[name], `Unexpected dependency ${name}`); return modules[name]; }, result);
   return { ...result, calls };
