@@ -7,6 +7,7 @@
     "test:onboarding": "node --experimental-strip-types --test tests/diagnostic-onboarding.test.mjs tests/diagnostic-onboarding-local.test.mjs tests/diagnostic-onboarding-api.test.mjs tests/dev-mode.test.mjs tests/entry-navigation.test.mjs",
     "test:inicio-ui": "playwright test --config tests/inicio-cuentas.config.cjs",
     "dev": "next dev",
+    "dev:editorial": "node scripts/dev-editorial.mjs",
     "build": "next build",
     "test:curriculum": "node --experimental-strip-types --test tests/m1-curriculum.test.mjs",
     "test:exam-progress": "node --experimental-strip-types --test tests/demo-exam-progress.test.mjs",
