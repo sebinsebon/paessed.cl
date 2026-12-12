@@ -6,6 +6,10 @@ import { HttpError } from "./http";
 import { DEV_MODE_COOKIE, devModeAvailable } from "../auth/dev-mode";
 
 // Opt-in only for the loopback launcher, without a configured auth backend.
+export function publicStudyDemo(env: Record<string,string|undefined> = process.env) {
+  return env.VERCEL_ENV === "preview" && env.VERCEL_GIT_COMMIT_REF === "feat/estudio-paessed";
+}
+
 export function localStudy() {
   return process.env.NODE_ENV === "development" && process.env.PAESSED_LOCAL_STUDY === "1" &&
     process.env.APP_ENV === "local" &&
@@ -13,7 +17,7 @@ export function localStudy() {
 }
 
 export async function devBypassActive() {
-  if (localStudy()) return true;
+  if (localStudy() || publicStudyDemo()) return true;
   return devModeAvailable() && (await cookies()).get(DEV_MODE_COOKIE)?.value === "1";
 }
 

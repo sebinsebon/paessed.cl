@@ -6,7 +6,7 @@ import "./rewards.css";
 import "sileo/styles.css";
 import { DevPanel } from "@/components/dev-panel";
 import { devModeAvailable } from "@/lib/auth/dev-mode";
-import { devBypassActive, localStudy } from "@/lib/server/entry";
+import { devBypassActive, localStudy, publicStudyDemo } from "@/lib/server/entry";
 import { ThemeProvider } from "@/components/theme-provider";
 import { DevModeProvider } from "@/components/dev-context";
 
@@ -35,7 +35,7 @@ const themeBootstrap = `(() => {
 })();`;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const local = localStudy();
+  const local = localStudy() || publicStudyDemo();
   const devAvailable = devModeAvailable();
   const devActive = devAvailable && await devBypassActive();
   return (
