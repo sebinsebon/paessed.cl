@@ -35,10 +35,6 @@ export function PlaygroundAdvancedPicker({ questions, sources, selected, onChang
   return (
     <section aria-label="Ajustes avanzados de ensayos y preguntas" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-2 text-[12px] font-extrabold text-[var(--text)]"><Filter size={15} className="text-[var(--primary)]"/> Elige tus ensayos y preguntas</div>
-          <p className="mt-1 text-[11px] leading-5 text-[var(--muted)]">Marca un ensayo completo o ábrelo para seleccionar preguntas una por una.</p>
-        </div>
         <span aria-live="polite" className="rounded-full bg-[var(--primary-soft)] px-2.5 py-1 text-[11px] font-extrabold tabular-nums text-[var(--primary)]">{count}/{questions.length} elegidas</span>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -97,7 +93,7 @@ export function PlaygroundAdvancedPicker({ questions, sources, selected, onChang
                   className="flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1 text-left">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[12px] font-extrabold text-[var(--text)]">{source.name}</span>
-                    <span className="block text-[10px] leading-4 text-[var(--muted)]">{source.imported?"Importado · ":"Demostración · "}{chosen} de {sourceQuestions.length} preguntas</span>
+                    <span className="block text-[10px] leading-4 text-[var(--muted)]">{source.imported?"Importado · ":"Catálogo · "}{chosen} de {sourceQuestions.length} preguntas</span>
                   </span>
                   <motion.span animate={{rotate:open?180:0}} transition={{duration:reduced?0:.18}} className="text-[var(--muted)]"><ChevronDown size={16}/></motion.span>
                 </button>

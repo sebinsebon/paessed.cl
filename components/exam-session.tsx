@@ -1,5 +1,6 @@
 "use client";
 
+import { Brand } from "@/components/culpeo";
 import { AiHelpSettings,AskAiButton,useAiSettings } from "@/components/ask-ai";
 import { ExternalQuestionWorkspace } from "@/components/learning/workspace/external-question-workspace";
 import { QuestionDialog } from "@/components/learning/workspace/question-dialog";
@@ -218,8 +219,7 @@ export function ExamResult() {
       <header className="border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto flex h-20 max-w-[1180px] items-center px-5 sm:px-7">
           <Link href="/app/ensayos" className="flex items-center gap-2 text-xs font-extrabold text-[var(--muted)]"><ArrowLeft size={15} />Volver a ensayos</Link>
-          <img src="/paessed-logo.svg" alt="PAESSED" className="ml-auto h-auto w-[132px] dark:hidden" />
-          <img src="/paessed-logo-dark.svg" alt="PAESSED" className="ml-auto hidden h-auto w-[132px] dark:block" />
+          <Brand />
         </div>
       </header>
 

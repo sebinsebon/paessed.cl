@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode, type CS
 import { getLearningStats, localDate } from "@/lib/learning/engine";
 import { readLearningState, subscribeLearning } from "@/lib/learning/repository";
 import { LOCAL_CHANGED } from "@/lib/sync/local";
+import { bonus, rewardEvent } from "./learning/pack";
 import styles from "./profile.module.css";
 import { streakVisual, streakCelebration, streakFillBoundary, type StreakCelebration } from "@/lib/streak-visual";
 
@@ -11,8 +12,8 @@ type Placement = "sidebar" | "banner" | "celebration";
 type Identity = { status: "checking" | "unavailable"; epoch: number } |
   { status: "verified"; epoch: number; owner: string | null };
 
-type StreakStats = { days: number | null; today: number | null; goal: number | null };
-const emptyStats: StreakStats = { days: null, today: null, goal: null };
+type StreakStats = { xp: number | null; days: number | null; today: number | null; goal: number | null };
+const emptyStats: StreakStats = { xp: null, days: null, today: null, goal: null };
 type StreakSnapshot = { epoch: number; stats: StreakStats; celebration: StreakCelebration | null };
 const StreakContext = createContext<(StreakStats & { celebration: StreakCelebration | null }) | null>(null);
 
@@ -51,12 +52,14 @@ export function ProfileStreakProvider({ identity, children, mobileCelebration = 
       };
       void readLearningState(owner).then(state => {
         const stats = getLearningStats(state);
-        save({ days: stats.streak, today: stats.today, goal: stats.goal });
+        save({ xp: stats.xp + bonus(state), days: stats.streak, today: stats.today, goal: stats.goal });
       }, () => save(emptyStats));
     };
     const dayTimer = window.setInterval(() => { if (localDate() !== calendarDay) refresh(); }, 60_000);
     const unsubscribe = subscribeLearning(refresh);
     window.addEventListener(LOCAL_CHANGED, refresh);
+    window.addEventListener(rewardEvent, refresh);
+    window.addEventListener("storage",refresh);
     window.addEventListener("focus", refresh);
     refresh();
     return () => {
@@ -65,6 +68,8 @@ export function ProfileStreakProvider({ identity, children, mobileCelebration = 
       window.clearInterval(dayTimer);
       window.clearTimeout(celebrationTimer);
       window.removeEventListener(LOCAL_CHANGED, refresh);
+      window.removeEventListener(rewardEvent,refresh);
+      window.removeEventListener("storage",refresh);
       window.removeEventListener("focus", refresh);
     };
   }, [verified, owner, epoch]);
@@ -79,6 +84,8 @@ export function ProfileStreakProvider({ identity, children, mobileCelebration = 
     </div>}
   </StreakContext.Provider>;
 }
+
+export function useStreakStats() { return useContext(StreakContext)!; }
 
 export function StreakBadge({ placement }: { placement: Placement }) {
   const { days, today, goal, celebration } = useContext(StreakContext)!;

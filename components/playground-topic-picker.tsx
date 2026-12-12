@@ -34,11 +34,31 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
   const toggleUnit = (id: M1UnitId) => update(toggleM1UnitSelection(selected, id));
   const toggleAxis = (axisId: (typeof M1_AXES)[number]["id"]) => update(toggleM1AxisSelection(selected, axisId));
 
+  if (!compact) return <section className="topic-board">
+    <header><h2>Temas</h2>
+      <button disabled={allSelected} onClick={()=>update(ALL_M1_UNIT_IDS)}>Todos</button>
+      <button disabled={!selected.length} onClick={()=>update([])}>Limpiar</button>
+    </header>
+    {M1_AXES.map(axis=>{
+      const n = axis.units.filter(unit=>selectedSet.has(unit.id)).length;
+      return <section key={axis.id} data-axis={axis.id}>
+        <header>
+          <button onClick={()=>toggleAxis(axis.id)} aria-pressed={n===0?false:n===axis.units.length?true:"mixed"}>
+            <span>{n===axis.units.length?<Check size={14}/>:n>0?<Minus size={14}/>:null}</span>{axis.name}
+          </button>
+          <button onClick={()=>update(axis.units.map(unit=>unit.id))}>Solo este eje</button>
+        </header>
+        <div>{axis.units.map(unit=><button key={unit.id} aria-pressed={selectedSet.has(unit.id)}
+          onClick={()=>toggleUnit(unit.id)}><span>{selectedSet.has(unit.id)&&<Check size={14}/>}</span>{unit.name}</button>)}</div>
+      </section>
+    })}
+  </section>;
+
   return (
     <div className={compact ? "space-y-3" : "space-y-4"}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-[12px] font-extrabold text-[var(--text)]">Elige qué quieres practicar</div>
+          <div className="text-[12px] font-extrabold text-[var(--text)]">Temas</div>
           <div className="mt-0.5 flex min-h-5 flex-wrap items-center gap-x-1 text-[11px] text-[var(--muted)]" aria-hidden="true">
             <AnimatePresence initial={false} mode="popLayout">
               <motion.span
@@ -70,7 +90,7 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
           <span className="sr-only" role="status" aria-live="polite">
             {selected.length} de {ALL_M1_UNIT_IDS.length} subejes seleccionados; {countLabel(totalAvailable)} disponibles.
           </span>
-          {!compact && <p className="mt-1 text-[11px] text-[var(--muted)]">Puedes combinar subejes de distintos ejes o seleccionar un eje completo.</p>}
+
         </div>
         <div className="flex items-center gap-1.5">
           <motion.button
@@ -141,7 +161,7 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
                   </motion.span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[12px] font-extrabold leading-5 text-[var(--text)]">{axis.name}</span>
-                    <span className="block text-[10px] leading-4 text-[var(--muted)]">{countLabel(matchingCount)} en el banco</span>
+                    <span className="block text-[10px] leading-4 text-[var(--muted)]">{countLabel(matchingCount)}</span>
                   </span>
                   <motion.span
                     aria-hidden="true"

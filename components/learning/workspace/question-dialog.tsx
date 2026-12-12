@@ -18,6 +18,11 @@ export function QuestionDialog({ title, onClose, children, wide = false, paperSt
     if (mobile || wide) dialog?.showModal(); else dialog?.show();
     const fit = () => {
       if (!dialog || (!mobile && !wide)) return;
+      if (wide) {
+        dialog.style.inset = "0";
+        dialog.style.margin = "auto";
+        return;
+      }
       const viewport = window.visualViewport;
       dialog.style.maxHeight = `${Math.max(120, (viewport?.height ?? window.innerHeight) - 24)}px`;
       dialog.style.top = `${(viewport?.offsetTop ?? 0) + 12}px`;

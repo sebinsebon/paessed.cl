@@ -17,8 +17,8 @@ export function readQuestionPaperTheme(): QuestionPaperTheme {
       const stored = localStorage.getItem(key);
       if (stored === 'auto' || stored === 'light' || stored === 'dark') return stored;
     }
-  } catch { /* Privacy or storage restrictions: show a light sheet. */ }
-  return 'light';
+  } catch { /* Privacy or storage restrictions: inherit the app theme. */ }
+  return 'auto';
 }
 
 export function saveQuestionPaperTheme(theme: QuestionPaperTheme): void {

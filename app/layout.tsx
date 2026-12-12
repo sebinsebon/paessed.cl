@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./study.css";
+import "./rewards.css";
 import "sileo/styles.css";
 import { DevPanel } from "@/components/dev-panel";
 import { devModeAvailable } from "@/lib/auth/dev-mode";
-import { devBypassActive } from "@/lib/server/entry";
+import { devBypassActive, localStudy } from "@/lib/server/entry";
 import { ThemeProvider } from "@/components/theme-provider";
 import { DevModeProvider } from "@/components/dev-context";
 
@@ -27,21 +29,29 @@ export const metadata: Metadata = {
 const themeBootstrap = `(() => {
   try {
     const saved = localStorage.getItem("paessed-theme");
-    const dark = saved === "dark";
+    const dark = saved !== "light";
     document.documentElement.classList.toggle("dark", dark);
   } catch {}
 })();`;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const local = localStudy();
   const devAvailable = devModeAvailable();
   const devActive = devAvailable && await devBypassActive();
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
-        {devActive && <script dangerouslySetInnerHTML={{ __html: "window.__PAESSED_DEV_SANDBOX__ = true;" }} />}
+        {devActive && <script dangerouslySetInnerHTML={{ __html: "window.__PAESSED_DEV_SANDBOX__ = true;" + (local ? "window.__PAESSED_LOCAL_STUDY__ = true;" : "") }} />}
       </head>
-      <body className={plusJakarta.variable}><ThemeProvider><DevModeProvider active={devActive} available={devAvailable}>{children}{devAvailable && <DevPanel active={devActive} />}</DevModeProvider></ThemeProvider></body>
+      <body className={plusJakarta.variable}>
+        <ThemeProvider>
+          <DevModeProvider active={devActive && !local} available={devAvailable && !local} local={local}>
+            {children}
+            {devAvailable && !local && <DevPanel active={devActive} />}
+          </DevModeProvider>
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

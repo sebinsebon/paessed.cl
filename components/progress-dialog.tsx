@@ -31,7 +31,6 @@ export function ProgressDialog({ title, children, busy, error, onChoose, saveExp
     try { await onChoose(selection.choice); } finally { confirming.current = false; setSelection(null); }
   }
   return <Modal labelledBy="progress-title" onDismiss={() => { if (!busy) onDismiss(); }}>
-    <img src="/emoji-apple/1f4da.png" width="52" height="52" alt="" className={styles.emoji} />
     <h2 id="progress-title" tabIndex={-1} className={styles.title}>{title}</h2>
     <div className={styles.copy}>{children}</div>
     {selection ? <div className={styles.review}>

@@ -12,7 +12,7 @@ import { loadLearningCatalog } from "@/lib/learning/catalog";
 import { dispatchDiagnostic, readDiagnosticState, readLearningState, subscribeDiagnostic } from "@/lib/learning/repository";
 import type { LearningAction, LearningAttempt, LearningQuestion, LearningState } from "@/lib/learning/types";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Check, ChevronDown, X } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, X, Hash, Sigma, Triangle, ChartColumn } from "lucide-react";
 import { M1_AXES, M1_UNITS, type M1AxisId } from "@/lib/m1-curriculum";
 import { LearningError, LearningLoading } from "./question-card";
 import styles from "./diagnostic-flow.module.css";
@@ -22,11 +22,11 @@ import { AuthDialog } from "@/components/auth-dialog";
 import { useAccount } from "@/components/use-account";
 import { OnboardingHandoff } from "@/components/onboarding-handoff";
 
-const AXIS_PRESENTATION: Record<M1AxisId, { emoji: string; shortName: string; description: string }> = {
-  numeros: { emoji: "1f522", shortName: "Números", description: "Cálculos, porcentajes, potencias y raíces." },
-  algebra: { emoji: "1f9ee", shortName: "Álgebra", description: "Relaciones, ecuaciones y funciones." },
-  geometria: { emoji: "1f4cf", shortName: "Geometría", description: "Figuras, medidas y transformaciones." },
-  datos: { emoji: "1f4ca", shortName: "Datos", description: "Gráficos, medidas de posición y probabilidades." },
+const AXIS_PRESENTATION: Record<M1AxisId, { icon: typeof Hash; shortName: string; description: string }> = {
+  numeros: { icon: Hash, shortName: "Números", description: "Cálculos, porcentajes, potencias y raíces." },
+  algebra: { icon: Sigma, shortName: "Álgebra", description: "Relaciones, ecuaciones y funciones." },
+  geometria: { icon: Triangle, shortName: "Geometría", description: "Figuras, medidas y transformaciones." },
+  datos: { icon: ChartColumn, shortName: "Datos", description: "Gráficos, medidas de posición y probabilidades." },
 };
 
 export function LearningDiagnostic({ resultOnly = false, guestDraft = false }: { resultOnly?: boolean; guestDraft?: boolean }) {
@@ -129,24 +129,24 @@ function DiagnosticSession({ resultOnly, authenticatedOwner, guestDraft }: { res
     key={meta.id} meta={meta} context="diagnostic" scratchpadKey={`${diagnostic.id}:${meta.id}`} selected={selected} onSelect={setSelected}
     locked={busy} revealSolution={false} onReady={value => { setReady(value); if (value) void learning.dispatch({ type: "expose", questionId: meta.id, mode: "diagnostic", sessionId: diagnostic.id }); }}
     number={meta.number} total={diagnostic.questionIds.length} progress={answered} progressMax={diagnostic.questionIds.length}
-    subtitle={`Diagnóstico · ${answered + 1} de ${diagnostic.questionIds.length} · Sin tiempo límite`} onClose={() => { if (!busy) router.push(authenticatedOwner ? "/app/inicio" : "/"); }} busy={busy}
+    subtitle={`${answered + 1} de ${diagnostic.questionIds.length} · Sin tiempo límite`} onClose={() => { if (!busy) router.push(authenticatedOwner ? "/app/inicio" : "/"); }} busy={busy}
     steps={diagnostic.questionIds.map((id, index) => ({ number: index + 1, answered: !!diagnostic.answers[id], current: id === meta.id }))}
     showAiHelp={false} onAiHelp={() => {}} notices={learning.error ? <LearningError message={learning.error} /> : undefined}
-    footer={drawing => <div className={mobileStyles.sessionActions}><button type="button" className="tactile-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold disabled:opacity-40" disabled={!selected || busy || !ready || drawing} onClick={() => void confirm()}><PendingLabel pending={busy} label="Guardando…">Confirmar y continuar<ArrowRight size={17} /></PendingLabel></button></div>} />;
+    footer={drawing => <div className={mobileStyles.sessionActions}><button type="button" className="tactile-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold disabled:opacity-40" disabled={!selected || busy || !ready || drawing} onClick={() => void confirm()}><PendingLabel pending={busy} label="Guardando…">Continuar<ArrowRight size={17} /></PendingLabel></button></div>} />;
   return <DiagnosticShell>
     {learning.error && <LearningError message={learning.error} retry={() => void learning.refresh()} />}
     {learning.loading ? resultOnly ? <DiagnosticSkeleton /> : <LearningLoading label="Preparando tu diagnóstico…" /> : state && <>
       {(!learning.catalog.length || !diagnostic && missingUnits.length > 0) ? <section className={styles.card}><h1 className={styles.title}>Todavía no hay preguntas suficientes</h1><p className={styles.description}>Faltan preguntas verificadas para {missingUnits.length} de los 16 subejes.</p><Link href="/app/ensayos" className={styles.secondary}>Ver mis ensayos</Link></section> : diagnostic?.completedAt ? <DiagnosticResult learning={learning} authenticatedOwner={authenticatedOwner} /> : !diagnostic ? <section className={`${styles.card} ${styles.setup}`} aria-busy={busy}>
-        <div className={styles.setupIllustration} aria-hidden="true"><img src="/emoji-apple/1f3af.png" alt="" width="80" height="80" className={styles.setupEmoji} /></div>
         <h1 className={styles.title}>Diagnóstico M1</h1>
-        <p className={styles.description}><strong>16 preguntas</strong> para conocer<br /> tu punto de partida.</p>
-        <ul className={styles.setupAxes} aria-label="Los cuatro ejes del diagnóstico">{M1_AXES.map(axis => <li key={axis.id}>
-          <img src={`/emoji-apple/${AXIS_PRESENTATION[axis.id].emoji}.png`} alt="" width="36" height="36" />
-          <span>{AXIS_PRESENTATION[axis.id].shortName}</span>
-        </li>)}</ul>
+        <p className={styles.description}>16 preguntas sin límite de tiempo. Puedes salir y retomar cuando quieras.</p>
+        <ul className="diagnostic-topics">{M1_AXES.map(axis => {
+          const { icon: Icon, description } = AXIS_PRESENTATION[axis.id];
+          return <li key={axis.id} data-axis={axis.id}>
+            <span className="study-symbol"><Icon size={22}/></span>
+            <div><strong>{axis.name}</strong><p>{description}</p></div>
+          </li>;
+        })}</ul>
         <button type="button" className={`${styles.primary} tactile-primary`} disabled={busy} onClick={() => void start()}>{busy ? "Preparando…" : "Empezar diagnóstico"}<ArrowRight size={17} /></button>
-        <p className={styles.setupNote}>Una pregunta por subeje · Sin límite de tiempo</p>
-        <p className={styles.footnote}>Tus respuestas se guardan en este navegador.</p>
       </section> : resultOnly ? <section className={styles.card}><h1 className={styles.title}>Tu diagnóstico sigue en curso</h1><p className={styles.description}>{answered} de 16 respuestas guardadas. Termina para ver tus resultados.</p><Link className={`${styles.primary} tactile-primary`} href="/diagnostico">Retomar diagnóstico <ArrowRight size={17} /></Link></section> : answered === 16 ? <section className={styles.card}><h1 className={styles.title}>Diagnóstico completado</h1><p className={styles.description}>Tus 16 respuestas están guardadas.</p><button type="button" className={`${styles.primary} tactile-primary`} disabled={busy} onClick={() => void finish()}><PendingLabel pending={busy} label="Guardando…">{authenticatedOwner ? "Guardar y ver resultados" : "Ver resultados"}<ArrowRight size={17} /></PendingLabel></button></section> : <LearningError message="No encontramos la siguiente pregunta. Tus respuestas están guardadas." retry={() => void learning.refresh()} />}
     </>}
   </DiagnosticShell>;
@@ -162,9 +162,9 @@ function DiagnosticResult({ learning, authenticatedOwner }: { learning: ReturnTy
   return <motion.section className={styles.result} initial={reducedMotion ? false : { opacity: 0.9 }} animate={{ opacity: 1 }} transition={{ duration: reducedMotion ? 0 : 0.16 }}>
     <div className={styles.completed}><Check size={15} aria-hidden="true" /> Diagnóstico completado</div>
     <h1 className={styles.title}>Tu punto de partida</h1>
-    <p className={styles.description}>Ya tienes una primera mirada a los cuatro ejes de M1.</p>
+    <p className={styles.description}>Así te fue en los cuatro ejes de M1.</p>
     <div className={styles.resultSummary}>
-      <div><p className={styles.summaryLabel}>Tus respuestas originales</p><p className={styles.correctTotal}><strong>{totalCorrect} <span>de {diagnostic.questionIds.length}</span></strong> correctas</p></div>
+      <div><p className={styles.summaryLabel}>Resultado</p><p className={styles.correctTotal}><strong>{totalCorrect} <span>de {diagnostic.questionIds.length}</span></strong> correctas</p></div>
       <div className={styles.summaryContext}><span className={styles.badge}>Resultado provisional</span><p>Orienta tu práctica.<br />No predice tu puntaje PAES.</p></div>
     </div>
     <section className={styles.learningMap} aria-labelledby="diagnostic-map-title">
@@ -177,8 +177,8 @@ function DiagnosticResult({ learning, authenticatedOwner }: { learning: ReturnTy
       <p>Una pregunta por subeje no basta para estimar tu dominio. Cada eje sigue en calibración: necesita al menos <strong>15 respuestas elegibles</strong>, sin ayuda, para estimarlo.</p>
     </aside>
     <div className={styles.nextStep}>
-      <h2>Sigamos desde aquí</h2>
-      <p className={styles.description}>{learning.confirmed ? "Tus respuestas están guardadas en tu cuenta." : authenticatedOwner ? "Continúa para guardar este diagnóstico en tu cuenta." : "Crea una cuenta para guardar tu diagnóstico y empezar tu ruta."}</p>
+      <h2>Tu ruta de estudio</h2>
+      <p className={styles.description}>{learning.confirmed ? "Tus respuestas están guardadas." : authenticatedOwner ? "Continúa para guardar este diagnóstico en tu cuenta." : "Crea una cuenta para guardar tu diagnóstico y empezar tu ruta."}</p>
       <div className={styles.actions}>{learning.confirmed
         ? <><Link href="/app/aprender" className={`${styles.primary} tactile-primary`}>Ver mi ruta <ArrowRight size={17} /></Link><Link href="/app/inicio" className={styles.secondary}>Volver a Inicio</Link></>
         : authenticatedOwner ? <Link href="/bienvenida" className={`${styles.primary} tactile-primary`}>Continuar <ArrowRight size={17} /></Link>
@@ -192,13 +192,14 @@ function DiagnosticResult({ learning, authenticatedOwner }: { learning: ReturnTy
 function DiagnosticAxisCard({ axis, attempts, questionIds }: { axis: (typeof M1_AXES)[number]; attempts: LearningAttempt[]; questionIds: string[] }) {
   const [expanded, setExpanded] = useState(false);
   const presentation = AXIS_PRESENTATION[axis.id];
+  const Icon = presentation.icon;
   const correct = attempts.filter(attempt => attempt.correct).length;
   const eligible = attempts.filter(attempt => attempt.eligible && !attempt.assisted).length;
   const ordered = [...attempts].sort((a, b) => questionIds.indexOf(a.questionId) - questionIds.indexOf(b.questionId));
   const detailsId = `diagnostic-details-${axis.id}`;
   return <article className={styles.axisCard} data-axis={axis.id}>
     <div className={styles.axisHeading}>
-      <div className={styles.axisEmoji}><img src={`/emoji-apple/${presentation.emoji}.png`} alt="" width="36" height="36" /></div>
+      <div className="study-symbol"><Icon size={22}/></div>
       <div><h3>{axis.name}</h3><p>{presentation.description}</p></div>
     </div>
     <p className={styles.axisCount}><strong>{correct} de {attempts.length}</strong> correctas</p>

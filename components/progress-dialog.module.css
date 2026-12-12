@@ -5,7 +5,7 @@
 .copy details { margin-top:14px; }
 .copy summary { cursor:pointer; color:var(--text); font-weight:700; }
 .actions { display:grid; gap:12px; margin-top:24px; }
-.button,.confirm { display:flex; align-items:center; justify-content:center; width:100%; border-radius:12px; padding:13px 18px; min-height:48px; font-size:13px; font-weight:800; cursor:pointer; }
+.button,.confirm { display:flex; align-items:center; justify-content:center; width:100%; border-radius: 7px; padding:13px 18px; min-height:48px; font-size:13px; font-weight:800; cursor:pointer; }
 .back { display:block; margin:auto; padding:10px 16px; min-height:40px; color:var(--muted); font-size:13px; font-weight:700; cursor:pointer; }
 .review { margin-top:24px; border-top:1px solid var(--border); padding-top:22px; }
 .review h3 { font-size:16px; font-weight:800; }

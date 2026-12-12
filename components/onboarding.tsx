@@ -1,5 +1,6 @@
 "use client";
 
+import { Brand } from "@/components/culpeo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, Sparkles, Target, Trophy, UserRound } from "lucide-react";
@@ -38,8 +39,7 @@ function BrandHeader() {
   return (
     <header className="flex h-20 items-center border-b border-[var(--border)] bg-[var(--surface)] px-5 sm:px-7">
       <Link href="/" className="flex items-center gap-3">
-        <img src="/paessed-logo.svg" alt="PAESSED" className="h-auto w-[145px] dark:hidden" />
-        <img src="/paessed-logo-dark.svg" alt="PAESSED" className="hidden h-auto w-[145px] dark:block" />
+        <Brand />
       </Link>
       <Link href="/" className="ml-auto inline-flex items-center gap-2 text-xs font-extrabold text-[var(--muted)] hover:text-[var(--text)]">
         <ArrowLeft size={15} />

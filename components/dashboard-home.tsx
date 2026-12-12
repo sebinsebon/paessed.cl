@@ -1,13 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LearningError } from "./learning/question-card";
 import { Dashboard } from "./dashboard";
-import { IllustratedIcon } from "./illustrated-icon";
 import { useLearning } from "./learning/use-learning";
 import { hasCompletedInitialDiagnostic } from "@/lib/learning/engine";
-import styles from "./diagnostic-reminder.module.css";
 import { useAccount } from "./use-account";
 import { readDiagnosticState, subscribeDiagnostic } from "@/lib/learning/repository";
 import { guestDiagnosticHandoff } from "@/lib/sync/client";
@@ -61,26 +58,12 @@ export function DashboardHome() {
   const draft = pending?.draft;
   const answered = Object.keys(draft?.answers ?? {}).length;
   const pendingSave = !!draft?.completedAt && !!owner;
-  const diagnostic = pending && state && !learning.error && (!complete || pendingSave)
-    ? <DiagnosticReminder answered={answered} href={pendingSave ? "/bienvenida" : pending.guest ? "/diagnostico?invitado=1" : "/diagnostico"} pendingSave={pendingSave} />
-    : pending && complete && state?.diagnostic?.completedAt
-      ? <Link href="/diagnostico/resultado" className={styles.resultLink}>Ver resultado del diagnóstico</Link>
-      : null;
+  const diagnostic = pending && state && !learning.error && (!complete || pendingSave) ? {
+    answered, pendingSave, href: pendingSave ? "/bienvenida" : pending.guest ? "/diagnostico?invitado=1" : "/diagnostico",
+  } : undefined;
   return <Dashboard diagnostic={diagnostic}
-    displayName={owner && accountMatches ? account?.profile?.displayName : undefined}
     state={state} profile={accountMatches ? learning.profile : null} neutral={!accountMatches}
     learningLoading={learning.loading || !accountMatches} learningError={accountMatches ? learning.error : ""}
     examSessions={accountMatches ? exams : undefined}
     notice={accountMatches && learning.error && <LearningError message={learning.error} retry={() => void learning.refresh()} />} />;
-}
-
-function DiagnosticReminder({ answered, href, pendingSave }: { answered: number; href: string; pendingSave: boolean }) {
-  return <section aria-labelledby="diagnostic-reminder-title" className={styles.card}>
-    <IllustratedIcon name="target" size={40} className={styles.illustration} />
-    <div>
-      <h2 id="diagnostic-reminder-title">{pendingSave ? "Tu diagnóstico está listo para guardarse" : "Tu diagnóstico M1"}</h2>
-      <p>{answered ? `${answered} de 16 respuestas guardadas en este navegador.` : "16 preguntas para conocer tu punto de partida. Puedes hacerlas a tu ritmo."}</p>
-    </div>
-    <Link href={href} className={`tactile-primary ${styles.primary}`}>{pendingSave ? "Guardar diagnóstico" : answered ? "Retomar diagnóstico" : "Hacer diagnóstico"}</Link>
-  </section>;
 }

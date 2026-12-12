@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Paessed - Dashboard - Perfil",
-  description: "Paessed - Dashboard - Perfil",
+  title: "Paessed - Perfil",
+  description: "Paessed - Perfil",
 };
 
 import { LearningProfilePage } from "@/components/learning-profile";

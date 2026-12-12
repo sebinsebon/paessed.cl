@@ -1,5 +1,6 @@
 "use client";
 
+import { Brand } from "@/components/culpeo";
 import Link from "next/link";
 import { takeAuthReturnTo } from "@/lib/auth/return-to";
 import { useRouter } from "next/navigation";
@@ -83,8 +84,7 @@ export function OnboardingHandoff({ ownerId }: { ownerId: string }) {
   return <main className={styles.page}>
     <header className={styles.header}>
       <Link href="/" aria-label="Paessed, inicio" className={styles.logo}>
-        <img className={styles.logoLight} src="/paessed-logo.svg" alt="PAESSED" width="154" height="28" />
-        <img className={styles.logoDark} src="/paessed-logo-dark.svg" alt="PAESSED" width="154" height="28" />
+        <Brand />
       </Link>
       <ThemeToggle />
     </header>

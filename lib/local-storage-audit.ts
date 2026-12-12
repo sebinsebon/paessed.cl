@@ -15,7 +15,7 @@ export const STORAGE_CATEGORIES: Array<{ id: StorageCategoryId; label: string; d
   { id: "drawings", label: "Dibujos", description: "Trazos realizados en los ensayos", color: "bg-pink-500" },
   { id: "marked", label: "Preguntas marcadas", description: "Marcas y preguntas guardadas", color: "bg-amber-500" },
   { id: "diagnostic", label: "Diagnóstico", description: "Resultado almacenado del diagnóstico", color: "bg-emerald-500" },
-  { id: "playground", label: "Playground", description: "Historial de preguntas recientes", color: "bg-blue-500" },
+  { id: "playground", label: "Práctica libre", description: "Historial de preguntas recientes", color: "bg-blue-500" },
   { id: "preferences", label: "Preferencias y perfil", description: "Temas, ajustes y perfil local", color: "bg-violet-500" },
   { id: "other", label: "Otros datos", description: "Claves PAESSED aún sin clasificar", color: "bg-slate-500" },
 ];

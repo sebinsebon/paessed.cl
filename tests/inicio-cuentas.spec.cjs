@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("paessed-dashboard-tour-seen", "1"));
 });
 async function expectDiagnosticLink(page) {
-  await expect(page.getByRole("link", { name: "Hacer diagnóstico", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Empezar diagnóstico", exact: true })).toBeVisible();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
 }
 
@@ -53,7 +53,7 @@ test("dev bypass requires same-origin server opt-in and isolates browser data", 
   await page.getByRole("button", { name: "DEV", exact: true }).click();
   await page.getByRole("button", { name: "Dashboard", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/inicio$/);
-  await expect(page.getByRole("heading", { name: /¡Hola/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expectDiagnosticLink(page);
   await expect.poll(() => page.evaluate(async () => (await indexedDB.databases()).map(db => db.name))).toContain("paessed-dev:paessed-learning");
   const names = await page.evaluate(async () => (await indexedDB.databases()).map(db => db.name));
@@ -72,9 +72,9 @@ test("completed guest diagnostic survives the registration boundary", async ({ p
   await seedCompletedDiagnostic(page);
   await page.goto("/diagnostico/resultado");
   await expect(page.getByRole("heading", { name: "Tu punto de partida" })).toBeVisible();
-  await page.screenshot({ path: info.outputPath("resultado-light.png"), fullPage: true });
-  await page.getByRole("button", { name: "Usar tema oscuro", exact: true }).click();
   await page.screenshot({ path: info.outputPath("resultado-dark.png"), fullPage: true });
+  await page.getByRole("button", { name: "Usar tema claro", exact: true }).click();
+  await page.screenshot({ path: info.outputPath("resultado-light.png"), fullPage: true });
   await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Crea tu cuenta", exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/diagnostico\/resultado$/);
@@ -105,8 +105,8 @@ test("diagnostic results explain real answers per axis and expand subejes withou
   await collapse.click();
   await expect(page.getByRole("heading", { name: "Qué significa", exact: true })).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.getByRole("button", { name: "Usar tema oscuro", exact: true }).click();
-  await page.screenshot({ path: info.outputPath("diagnostic-map-mobile-dark.png"), fullPage: true });
+  await page.getByRole("button", { name: "Usar tema claro", exact: true }).click();
+  await page.screenshot({ path: info.outputPath("diagnostic-map-mobile-light.png"), fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -115,7 +115,7 @@ test("declining mastery contribution still unlocks Aprender without repeating di
   await page.getByRole("button", { name: "DEV", exact: true }).click();
   await page.getByRole("button", { name: "Dashboard", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/inicio$/);
-  await expect(page.getByRole("heading", { name: /¡Hola/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expectDiagnosticLink(page);
   await page.evaluate(() => new Promise((resolve, reject) => {
     const request = indexedDB.open("paessed-dev:paessed-learning", 1);
@@ -143,7 +143,7 @@ test("landing and account forms fit mobile and desktop without hydration failure
     await expect(page.getByText("Ejemplo de tu progreso", { exact: true })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Aprender", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Ensayos", exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Playground", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Práctica libre", exact: true })).toBeVisible();
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Diagnóstico M1", exact: true })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath(`landing-${width}.png`), fullPage: true });
@@ -156,33 +156,11 @@ test("landing and account forms fit mobile and desktop without hydration failure
   expect(errors).toEqual([]);
 });
 
-test("mastery demo moves, pauses and supports keyboard and drag without personal data", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
+test("the public study modes do not open private learning data", async ({ page }) => {
   await page.goto("/");
-  const carousel = page.getByRole("group", { name: "Ejes de Matemática M1; usa las flechas o arrastra" });
-  const track = carousel.locator(":scope > div");
-  await carousel.scrollIntoViewIfNeeded();
-  const position = () => track.evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41);
-  const start = await position();
-  await expect.poll(async () => Math.abs(await position() - start)).toBeGreaterThan(5);
-  await expect(page.getByRole("button", { name: /Pausar carrusel|Eje anterior|Eje siguiente/ })).toHaveCount(0);
-  await carousel.hover();
-  const paused = await position();
-  const samples = await track.evaluate(el => new Promise(resolve => {
-    const values = [];
-    function frame() { values.push(new DOMMatrixReadOnly(getComputedStyle(el).transform).m41); if (values.length === 12) resolve(values); else requestAnimationFrame(frame); }
-    requestAnimationFrame(frame);
-  }));
-  expect(samples.every(value => Math.abs(value - paused) < 1)).toBe(true);
-  await carousel.focus();
-  await page.keyboard.press("ArrowRight");
-  await expect.poll(async () => Math.abs(await position() - paused)).toBeGreaterThan(100);
-  const beforeDrag = await position(), box = await carousel.boundingBox();
-  await page.mouse.move(box.x + 200, box.y + 50);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 60, box.y + 50, { steps: 12 });
-  await page.mouse.up();
-  expect(Math.abs(await position() - beforeDrag)).toBeGreaterThan(80);
+  const modes = page.getByRole("region", { name: "Formas de estudiar" });
+  await expect(modes.getByRole("heading")).toHaveCount(3);
+  await expect(modes.getByRole("link")).toHaveCount(0);
   const names = await page.evaluate(async () => (await indexedDB.databases()).map(db => db.name));
   expect(names).not.toContain("paessed-learning");
 });
@@ -217,51 +195,44 @@ async function devAccountState(page) {
 test("a new account explores Inicio without interruption, then resumes at the next question", async ({ page }, info) => {
   await activateDev(page);
   await registerTestAccount(page);
-  await expect(page.getByRole("heading", { name: /¡Hola/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("#tour-domains")).toBeVisible();
   await expect(page.locator("#tour-exams")).toBeVisible();
-  await expect(page.getByText("Sin ensayos rendidos").filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Últimos ensayos" })).toHaveCount(0);
   await expect(page.getByText("742 pts", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Tu próxima conquista empieza aquí." })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("dashboard-restored.png"), fullPage: true });
-  await page.getByRole("link", { name: "Hacer diagnóstico", exact: true }).click();
+  await page.getByRole("link", { name: "Empezar diagnóstico", exact: true }).click();
   await expect(page).toHaveURL(/\/diagnostico$/);
   await expect(page.getByRole("heading", { name: "Diagnóstico M1", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Empezar diagnóstico", exact: true }).click();
   await page.getByRole("dialog", { name: "Recorrido del visor de preguntas" }).getByRole("button", { name: "Omitir" }).click();
   await page.getByRole("radio").first().click();
-  await page.getByRole("button", { name: "Confirmar y continuar", exact: true }).click();
-  await expect(page.getByText(/Diagnóstico · 2 de 16/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+  await expect(page.getByText(/2 de 16/).first()).toBeVisible();
   await page.goto("/app/inicio");
-  await expect(page.getByText("1 de 16 respuestas guardadas en este navegador.")).toBeVisible();
+  await expect(page.getByText("1 de 16 preguntas respondidas.")).toBeVisible();
   await page.getByRole("link", { name: "Retomar diagnóstico", exact: true }).click();
-  await expect(page.getByText(/Diagnóstico · 2 de 16/).first()).toBeVisible();
+  await expect(page.getByText(/2 de 16/).first()).toBeVisible();
   for (let question = 2; question <= 16; question++) {
     await page.getByRole("radio").first().click();
-    await page.getByRole("button", { name: "Confirmar y continuar", exact: true }).click();
-    if (question < 16) await expect(page.getByText(new RegExp(`Diagnóstico · ${question + 1} de 16`)).first()).toBeVisible();
+    await page.getByRole("button", { name: "Continuar", exact: true }).click();
+    if (question < 16) await expect(page.getByText(new RegExp(`${question + 1} de 16`)).first()).toBeVisible();
   }
   await page.getByRole("button", { name: "Guardar y ver resultados", exact: true }).click();
   await expect(page).toHaveURL(/\/diagnostico\/resultado$/);
-  await expect(page.getByText("Tus respuestas están guardadas en tu cuenta.")).toBeVisible();
+  await expect(page.getByText("Tus respuestas están guardadas.")).toBeVisible();
   await page.getByRole("link", { name: "Volver a Inicio", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Ver resultado del diagnóstico", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Hacer diagnóstico", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Ver diagnóstico", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Empezar diagnóstico", exact: true })).toHaveCount(0);
 });
 
-test("one shared theme defaults to light and survives public routes, dashboard and another tab", async ({ page, context }, info) => {
+test("one shared theme defaults to dark and survives public routes, dashboard and another tab", async ({ page, context }, info) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await expect(page.locator("html")).not.toHaveClass(/dark/);
-  await expect(page.getByRole("button", { name: "Empezar mi diagnóstico" })).toHaveCSS("background-color", "rgb(249, 115, 22)");
-  await expect(page.getByText("PREPÁRATE CON UN PLAN.")).toHaveCount(0);
-  const hero = page.locator("main");
-  const carousel = page.getByRole("region", { name: "Demostración de tu dominio M1" });
-  const [heroBox, carouselBox] = await Promise.all([hero.boundingBox(), carousel.boundingBox()]);
-  expect(carouselBox.y).toBeLessThan(600);
-  expect(carouselBox.x).toBeGreaterThan(heroBox.x + heroBox.width / 3);
-  await page.getByRole("button", { name: "Usar tema oscuro", exact: true }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(page.getByRole("button", { name: "Empezar mi diagnóstico" })).toHaveCSS("background-color", "rgb(255, 130, 45)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(22, 22, 22)");
   await page.screenshot({ path: info.outputPath("landing-dark.png"), fullPage: true });
   for (const route of ["/registro", "/diagnostico"]) {
     await page.goto(route);
@@ -316,18 +287,18 @@ test("dev registration, logout, email login and Google simulation make no remote
   await page.getByLabel("Contraseña", { exact: true }).fill("never-save-this-password");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/inicio$/);
-  await expect(page.getByRole("heading", { name: /¡Hola/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expectDiagnosticLink(page);
   expect((await devAccountState(page)).goal).toBe(3);
   await page.goto("/login");
   await page.getByRole("button", { name: "Continuar con Google", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/inicio$/);
-  await expect(page.getByRole("heading", { name: /¡Hola/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expectDiagnosticLink(page);
   expect((await devAccountState(page)).goal).toBe(2);
   await page.getByRole("button", { name: "DEV · activo", exact: true }).click();
   await page.getByLabel("Cuenta de prueba", { exact: true }).selectOption(firstId);
-  await expect(page.getByRole("heading", { name: /¡Hola/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expectDiagnosticLink(page);
   await expect.poll(async () => (await devAccountState(page))?.goal).toBe(3);
   const saved = await page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
@@ -403,7 +374,7 @@ for (const include of [true, false]) test(`existing dev account ${include ? "inc
   await page.getByRole("button", { name: "DEV · activo", exact: true }).click();
   await page.getByRole("button", { name: "Usar cuenta con progreso", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/inicio$/);
-  await expect(page.getByRole("heading", { name: /¡Hola/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expectDiagnosticLink(page);
   const before = await devAccountState(page);
   expect(before.attempts).toHaveLength(16);
@@ -427,7 +398,7 @@ test("landing opens account dialogs, explains the diagnostic and resumes it afte
   await activateDev(page);
   await page.goto("/");
   await expect(page.getByText("Escribe sobre la pregunta", { exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Ya tengo cuenta", exact: true }).click();
+  await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
   const login = page.getByRole("dialog", { name: "Inicia sesión", exact: true });
   await expect(login).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
@@ -452,7 +423,7 @@ test("landing opens account dialogs, explains the diagnostic and resumes it afte
   await expect(page.getByRole("heading", { name: "Diagnóstico M1", exact: true })).toBeVisible();
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Mi perfil, Mi cuenta", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ir al dashboard", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ir a Inicio", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Mi perfil, Mi cuenta", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/perfil$/);
 });
@@ -477,12 +448,12 @@ test("login stays centered, has a back link and copyright at the bottom left", a
 test("the diagnostic link leaves other Inicio actions available on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await activateDev(page);
-  const start = page.getByRole("link", { name: "Hacer diagnóstico", exact: true });
+  const start = page.getByRole("link", { name: "Empezar diagnóstico", exact: true });
   await expect(start).toBeInViewport();
   await start.focus();
   await page.keyboard.press("Tab");
   await expect(start).not.toBeFocused();
-  await page.getByRole("link", { name: "Hacer un ensayo", exact: true }).filter({ visible: true }).click();
+  await page.getByRole("main").getByRole("link", { name: "Ensayos", exact: true }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/app\/ensayos$/);
 });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { CircleHelp, Sparkles } from "lucide-react";
+import { CircleHelp, BookOpen } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { scopedStorageKey } from "@/lib/sync/local";
 import { QuestionTourInkDemo } from "./question-tour-ink-demo";
@@ -13,7 +13,7 @@ type FocusRect = { top: number; bottom: number; left: number; right: number };
 const tourKey = (mobile: boolean) => scopedStorageKey("paessed-question-tour-v1-" + (mobile ? "mobile" : "desktop"));
 function getSteps(mobile: boolean, context: Context): Step[] {
   const action = context === "diagnostic"
-    ? "Al elegir una alternativa aparece «Confirmar y continuar». En el diagnóstico no se revela la respuesta correcta al instante."
+    ? "Al elegir una alternativa aparece «Continuar». En el diagnóstico no se revela la respuesta correcta al instante."
     : context === "exam"
       ? "Al elegir una alternativa aparece «Siguiente». También puedes recorrer el ensayo sin responder desde el menú."
       : mobile
@@ -40,7 +40,7 @@ function getSteps(mobile: boolean, context: Context): Step[] {
       id: "answers",
       selector: '[role="radiogroup"] [role="radio"]',
       title: "Así funcionan las alternativas",
-      description: "Un toque o clic elige una alternativa; el botón se hunde mientras lo presionas. Si empiezas a dibujar fuera, puedes continuar el trazo sobre ella sin seleccionarla.",
+      description: "Toca una alternativa para elegirla. Puedes dibujar encima si empiezas el trazo fuera de ella.",
     },
     {
       id: "tools",
@@ -208,7 +208,7 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
           exit={reducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8, scale: .99 }}
           transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 530, damping: 37, mass: .7 }}>
       <div className="flex items-start gap-3">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--pg-selected)] text-[var(--primary)]"><Sparkles size={19} /></div>
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--pg-selected)] text-[var(--primary)]"><BookOpen size={19} /></div>
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-extrabold uppercase tracking-widest text-[var(--pg-muted)]">Primer recorrido · {index + 1}/{steps.length}</div>
           <h2 className="mt-1 text-base font-extrabold">{step.title}</h2>

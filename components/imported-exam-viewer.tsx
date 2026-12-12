@@ -104,7 +104,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
   const [progressError, setProgressError] = useState("");
   const [sidebarVisible, setSidebarVisible] = useState(false);
 
-  const [paperTheme, setPaperTheme] = useState<"auto" | "light" | "dark">("light");
+  const [paperTheme, setPaperTheme] = useState<"auto" | "light" | "dark">("auto");
   const { aiSettings, updateAiSettings } = useAiSettings();
   const { resourceUrls, resourceIssues, resourceError, resourcesLoading } = useImportedResourceUrls(record);
 
@@ -269,7 +269,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
   }),[referencedImages,resourceUrls]);
 
   const paperPalette = paperTheme === "dark"
-    ? { bg: "#111827", fg: "#f8fafc", muted: "#94a3b8", border: "#334155", soft: "#1e293b", option: "#1a2536", optionHover: "#25344b", selected: "#3b261b", footer: "#151d2c" }
+    ? { bg: "#161616", fg: "#f6f6f6", muted: "#b5b5b5", border: "#444", soft: "#242424", option: "#242424", optionHover: "#303030", selected: "#37291f", good: "#193329", bad: "#412320", footer: "#161616" }
     : paperTheme === "light"
       ? { bg: "#ffffff", fg: "#111827", muted: "#64748b", border: "#e2e8f0", soft: "#f1f5f9", option: "#f8fafc", optionHover: "#fff7ed", selected: "#fff7ed", footer: "#fcfcfd" }
       : { bg: "var(--surface)", fg: "var(--text)", muted: "var(--muted)", border: "var(--border)", soft: "var(--surface-2)", option: "var(--surface-2)", optionHover: "var(--surface-3)", selected: "var(--primary-soft)", footer: "var(--surface)" };

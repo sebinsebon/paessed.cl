@@ -27,6 +27,8 @@ import { AppShell } from "@/components/app-shell";
 import { PageHeadingTransition } from "@/components/app-page-transition";
 import { ExamSettingsDialog } from "@/components/exam-settings-dialog";
 import { type ImportedExamSummary, type ImportedExamProgressSummary, deleteImportedExam, getImportedExam, listImportedExams, readImportedExamProgress } from "@/lib/local-imports";
+import { listExamSessions, type SavedDefaultExamSession } from "@/lib/learning/exam-repository";
+import { DEFAULT_QUESTION_INDEX } from "@/lib/learning/catalog";
 import { DEFAULT_EXAMS } from "@/lib/default-exams";
 import { listPracticeSessions, LOCAL_CHANGED } from "@/lib/sync/local";
 import { QuestionMapHoverCard, positionQuestionMapHover, type QuestionMapHoverData } from "@/components/question-map-hover";
@@ -45,6 +47,8 @@ type ExamRow = {
   questionCount: number;
   href: string;
   imported?: ImportedExamSummary;
+  answered?: number;
+  results?: string[];
 };
 
 type ExamSource = "default" | "local";
@@ -132,27 +136,26 @@ function buildLocalRows(imported: ImportedExamSummary[]): ExamRow[] {
     }));
 }
 
-function buildDefaultRows(): ExamRow[] {
+function buildDefaultRows(sessions: Record<string, SavedDefaultExamSession>): ExamRow[] {
   // Preserve demo cards until real Gold exams are published in the default catalog.
   if (DEFAULT_EXAMS.length === 0) return exampleExams;
-  return DEFAULT_EXAMS.map((exam): ExamRow => ({
-    id: "default-" + exam.id,
-    kind: "default",
-    status: "library",
-    title: exam.title,
-    dateValue: exam.publishedAt ? new Date(exam.publishedAt).getTime() || 0 : 0,
-    dateLabel: exam.publishedAt ? "Publicado el " + displayDate(exam.publishedAt) : "Banco Gold PAESSED",
-    score: null,
-    correct: null,
-    incorrect: null,
-    omitted: null,
-    questionCount: exam.questionCount,
-    href: exam.href,
-  }));
+  return DEFAULT_EXAMS.map((exam): ExamRow => {
+    const session = sessions[exam.id];
+    const answered = Object.keys(session?.answers ?? {}).length;
+    const results = session?.completedAt ? DEFAULT_QUESTION_INDEX.filter(q => q.examId === exam.id)
+      .map(q => !session.answers[q.id] ? "Omitida" : session.answers[q.id] === q.correct ? "Correcta" : "Incorrecta") : undefined;
+    const count = (label: string) => results?.filter(result => result === label).length ?? null;
+    return {
+      id: "default-" + exam.id, kind: "default", title: exam.title, href: exam.href,
+      status: results ? "completed" : answered ? "pending" : "library",
+      questionCount: exam.questionCount, answered, results, score: null,
+      dateValue: Date.parse(exam.publishedAt ?? "") || Number(exam.title.match(/20[0-9]{2}/)?.[0] ?? 0),
+      dateLabel: exam.publishedAt ? "Publicado el " + displayDate(exam.publishedAt) : "",
+      correct: count("Correcta"), incorrect: count("Incorrecta"), omitted: count("Omitida"),
+    };
+  });
 }
 
-
-/** Read text from a locally imported exam. Demo records have no per-question prompts. */
 function importedQuestionStatements(document: unknown): string[] {
   const record = (value: unknown): Record<string, unknown> | null =>
     value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
@@ -205,7 +208,7 @@ function QuestionMap({ exam }: { exam: ExamRow }) {
       .then((record) => { if (record) setImportedStems(importedQuestionStatements(record.finalJson)); })
       .catch(() => setImportedStems([]));
   };
-  const hasResult = exam.status === "completed" && exam.kind === "example";
+  const hasResult = exam.status === "completed" && (exam.kind === "example" || !!exam.results);
   const count = Math.min(Math.max(exam.questionCount, 0), 500);
   const legend = [
     { label: "Correctas", number: exam.correct, className: "bg-emerald-500" },
@@ -222,13 +225,13 @@ function QuestionMap({ exam }: { exam: ExamRow }) {
             role="img"
             aria-label={
               hasResult
-                ? "Mapa ilustrativo: " + exam.correct + " correctas, " + exam.incorrect + " incorrectas y " + exam.omitted + " omitidas"
+                ? "Mapa de respuestas: " + exam.correct + " correctas, " + exam.incorrect + " incorrectas y " + exam.omitted + " omitidas"
                 : exam.questionCount + " preguntas sin resultados individuales disponibles"
             }
             className="grid grid-cols-[repeat(22,minmax(0,1fr))] gap-[3px] sm:gap-1"
           >
           {Array.from({ length: count }, (_, index) => {
-            const state = !hasResult ? "Sin resultado" : exampleOmitted.has(index) ? "Omitida" : exampleIncorrect.has(index) ? "Incorrecta" : "Correcta";
+            const state = exam.results?.[index] ?? (!hasResult ? "Sin resultado" : exampleOmitted.has(index) ? "Omitida" : exampleIncorrect.has(index) ? "Incorrecta" : "Correcta");
             const color = !hasResult
               ? "bg-[var(--muted-2)] opacity-55"
               : state === "Correcta"
@@ -239,7 +242,7 @@ function QuestionMap({ exam }: { exam: ExamRow }) {
             return (
               <motion.span
                 key={index}
-                aria-label={"Pregunta " + (index + 1) + " · " + state + (hasResult ? " (ejemplo)" : "")}
+                aria-label={"Pregunta " + (index + 1) + " · " + state + (hasResult && exam.kind === "example" ? " (ejemplo)" : "")}
                 whileHover={{ scale: 1.18, y: -1 }}
                 onMouseEnter={(event) => showQuestion(event.currentTarget, index, state)}
                 onMouseLeave={() => setHoveredQuestion(null)}
@@ -265,7 +268,7 @@ function QuestionMap({ exam }: { exam: ExamRow }) {
         }}
       />
       {hasResult ? (
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5" aria-label="Distribución de respuestas de ejemplo">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5" aria-label="Distribución de respuestas">
           {legend.map((item) => (
             <span key={item.label} className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[var(--muted)]">
               <span className={"h-2 w-2 shrink-0 rounded-[2px] " + item.className} />
@@ -286,70 +289,29 @@ function ExamCard({ exam, expanded, onToggle, onSettings, onDelete, progress }: 
   const isImported = exam.kind === "imported";
   const isDefault = exam.kind === "default";
   const isCompleted = exam.status === "completed";
-  const actionLabel = "Practicar";
+  const finished = isCompleted || progress?.status === "completed";
+  const answered = exam.answered ?? progress?.answeredCount ?? 0;
+  const actionLabel = finished ? "Revisar" : answered ? "Continuar" : "Practicar";
   return (
-    <article className="group overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--surface)] transition-[border-color,box-shadow] duration-200 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-1)]">
-      <div className="grid items-center gap-5 p-4 sm:p-5 md:grid-cols-[minmax(235px,.9fr)_minmax(280px,1fr)] xl:grid-cols-[minmax(250px,.82fr)_minmax(320px,1fr)_148px] xl:gap-7">
-        <div className="min-w-0">
-          <div className="mb-2 flex min-w-0 flex-wrap items-center gap-2">
-            <span className="rounded-md bg-[var(--surface-2)] px-2 py-1 text-[9px] font-extrabold uppercase tracking-[.07em] text-[var(--muted)]">
-              {isImported ? "Biblioteca local" : isDefault ? "Gold · Default" : "Demostración"}
-            </span>
-            {isCompleted && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-500">
-                <CheckCircle2 size={12} /> Rendido
-              </span>
-            )}
-          </div>
-          {isImported ? (
-            <h2 className="text-[18px] font-extrabold leading-snug tracking-[-.025em] text-[var(--text)] sm:text-[20px]" title={exam.title}>
-              {exam.title}
-            </h2>
-          ) : (
-            <ViewTransition name={`paessed-essay-${exam.id}`} share="paessed-essay-open" default="none">
-              <h2 className="text-[18px] font-extrabold leading-snug tracking-[-.025em] text-[var(--text)] sm:text-[20px]" title={exam.title}>
-                {exam.title}
-              </h2>
-            </ViewTransition>
-          )}
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            {exam.score === null ? (
-              <span className="text-[14px] font-bold text-[var(--muted)]">
-                {exam.kind === "example" ? "Pendiente" : "Sin puntaje registrado"}
-              </span>
-            ) : (
-              <div className="flex items-baseline gap-1">
-                <strong className="text-[27px] font-extrabold leading-none tracking-[-.045em] tabular-nums text-[var(--text)]">{exam.score}</strong>
-                <span className="text-[13px] font-bold text-[var(--muted)]">pts</span>
-              </div>
-            )}
-            {isCompleted && (
-              <span className="text-[11px] font-semibold text-[var(--muted)]">{exam.correct}/{exam.questionCount} correctas</span>
-            )}
-          </div>
-          <p className="mt-2 text-[11px] font-medium text-[var(--muted)]">{exam.dateLabel}</p>
+    <article className="exam-row">
+      <div className="exam-line">
+        <div>
+          <ViewTransition name={`paessed-essay-${exam.id}`} share="paessed-essay-open" default="none">
+            <h2>{exam.title}</h2>
+          </ViewTransition>
+          <p>{exam.questionCount} preguntas
+            {finished ? exam.correct != null ? ` · ${exam.correct} correctas` : " · Rendido" : answered ? ` · ${answered} respondidas` : ""}
+            {exam.score !== null && ` · ${exam.score} pts`}
+            {!isDefault && ` · ${exam.dateLabel}`}
+          </p>
         </div>
-
-        <QuestionMap exam={exam} />
-
-        <div className="flex items-center gap-2 md:col-span-2 xl:col-span-1 xl:flex-col xl:items-stretch">
-          <Link
-            href={exam.kind === "example" ? exam.href + "?source=" + encodeURIComponent(exam.id) : exam.href}
-            aria-label={actionLabel + ": " + exam.title}
-            className="inline-flex min-h-10 items-center justify-center gap-2.5 rounded-xl bg-[var(--primary)] px-4 text-[12px] font-extrabold text-white shadow-[0_3px_0_var(--primary-pressed)] transition-[transform,background-color,box-shadow] hover:-translate-y-0.5 hover:bg-[var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--primary)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--primary-pressed)]"
-          >
-            {actionLabel}<ArrowRight size={15} strokeWidth={2.5} />
-          </Link>
-          <button
-            type="button"
-            aria-expanded={expanded}
-            aria-controls={"exam-details-" + exam.id}
-            onClick={onToggle}
-            className="soft-button inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-[12px] font-bold focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--primary)]"
-          >
-            Detalles <ChevronDown size={15} className={"transition-transform duration-150 " + (expanded ? "rotate-180" : "")} />
-          </button>
-        </div>
+        <button type="button" aria-expanded={expanded} aria-controls={"exam-details-" + exam.id} onClick={onToggle}>
+          Detalles <ChevronDown size={16} className={expanded ? "rotate-180" : ""}/>
+        </button>
+        <Link href={exam.kind === "example" ? exam.href + "?source=" + encodeURIComponent(exam.id) : exam.href}
+          aria-label={actionLabel + ": " + exam.title}>
+          {actionLabel}<ArrowRight size={16}/>
+        </Link>
       </div>
       <AnimatePresence initial={false}>
         {expanded && (
@@ -362,6 +324,7 @@ function ExamCard({ exam, expanded, onToggle, onSettings, onDelete, progress }: 
             transition={{ height: { duration: 0.34, ease: [0.22, 1, 0.36, 1] }, opacity: { duration: 0.24 } }}
             className="overflow-hidden border-t border-[var(--border)] bg-[var(--surface-2)]"
           >
+            <div className="grid gap-4 px-4 pt-4"><QuestionMap exam={exam} /></div>
             <div className="flex flex-col gap-4 px-4 py-4 sm:px-5 md:flex-row md:items-center md:justify-between">
               <div className="min-w-0 flex-1">
                 {isImported ? (
@@ -390,8 +353,7 @@ function ExamCard({ exam, expanded, onToggle, onSettings, onDelete, progress }: 
                   </div>
                 ) : isDefault ? (
                   <p className="flex items-start gap-2 text-[12px] leading-5 text-[var(--muted)]">
-                    <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-500" />
-                    Ensayo verificado del catálogo Gold de PAESSED.
+                    {exam.dateLabel}
                   </p>
                 ) : (
                   <p className="flex items-start gap-2 text-[12px] leading-5 text-[var(--muted)]">
@@ -544,7 +506,17 @@ export function ExamsExperience() {
   };
 
   const selectedForDeletion = importedExams.find((item) => item.id === deleteExamId);
-  const defaultRows = buildDefaultRows();
+  const [sessions, setSessions] = useState<Record<string, SavedDefaultExamSession>>({});
+  useEffect(() => {
+    let active = true;
+    const refresh = () => void listExamSessions().then(value => { if (active) setSessions(value); }).catch(() => {
+      if (active) setFeedback({ kind: "error", message: "No se pudo leer el avance de los ensayos." });
+    });
+    refresh();
+    window.addEventListener(LOCAL_CHANGED, refresh);
+    return () => { active = false; window.removeEventListener(LOCAL_CHANGED, refresh); };
+  }, []);
+  const defaultRows = buildDefaultRows(sessions);
   const localRows = buildLocalRows(importedExams);
   const rows = source === "default" ? defaultRows : localRows;
   const term = normalizeSearch(search.trim());
@@ -553,9 +525,9 @@ export function ExamsExperience() {
     .sort((a, b) => {
       if (sort === "name") return a.title.localeCompare(b.title, "es") || b.dateValue - a.dateValue;
       if (sort === "score-high" || sort === "score-low") {
-        if (a.score === null) return b.score === null ? b.dateValue - a.dateValue : 1;
-        if (b.score === null) return -1;
-        return (sort === "score-high" ? b.score - a.score : a.score - b.score) || b.dateValue - a.dateValue;
+        if (a.correct === null) return b.correct === null ? b.dateValue - a.dateValue : 1;
+        if (b.correct === null) return -1;
+        return (sort === "score-high" ? b.correct - a.correct : a.correct - b.correct) || b.dateValue - a.dateValue;
       }
       return sort === "oldest" ? a.dateValue - b.dateValue : b.dateValue - a.dateValue;
     });
@@ -605,17 +577,14 @@ export function ExamsExperience() {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto w-full max-w-[1460px] pb-5"
           >
-        <header className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <header className="mb-7 flex flex-wrap items-center gap-4 justify-between">
           <motion.div
             layoutId={stableLayout ? "exams-import-heading" : undefined}
             transition={{ type: "spring", stiffness: 280, damping: 35 }}
             className="min-w-0">
             <PageHeadingTransition>
-              <h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Tus ensayos</h1>
+              <h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Ensayos</h1>
             </PageHeadingTransition>
-            <p className="mt-1.5 max-w-[640px] text-[13px] leading-[1.6] text-[var(--muted)] sm:text-sm">
-              Revisa tus resultados, explora las preguntas y continúa practicando.
-            </p>
           </motion.div>
           <button
             type="button"
@@ -630,8 +599,8 @@ export function ExamsExperience() {
         <section aria-label="Seleccionar origen de ensayos" className="mb-5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div role="group" aria-label="Origen de ensayos" className="inline-flex w-full items-center gap-1 rounded-[14px] border border-[var(--border)] bg-[var(--surface-2)] p-1 sm:w-auto">
             {([
-              { id: "default", label: "Default", count: defaultRows.length },
-              { id: "local", label: "Local", count: localRows.length },
+              { id: "default", label: "Catálogo", count: defaultRows.length },
+              { id: "local", label: "Importados", count: localRows.length },
             ] as const).map((option) => (
               <button
                 id={"exam-source-" + option.id}
@@ -652,29 +621,12 @@ export function ExamsExperience() {
               </button>
             ))}
           </div>
-          <p className="text-[11px] leading-5 text-[var(--muted)]">
-            {source === "default"
-              ? DEFAULT_EXAMS.length > 0
-                ? "Catálogo oficial Gold de PAESSED."
-                : "El catálogo Gold está en preparación. Por ahora se muestran ejemplos."
-              : "Ensayos que importaste y guardaste en este navegador."}
-          </p>
         </section>
 
         {!sourceChosen || source === "local" && libraryLoading ? <ExamsListSkeleton /> : <div>
-        <section aria-label="Buscar y ordenar ensayos" className="mb-4 flex flex-col gap-3 border-b border-[var(--border)] pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[14px] font-bold text-[var(--text)]">
-              <strong className="font-extrabold tabular-nums">{rows.length}</strong> {rows.length === 1 ? "ensayo" : "ensayos"}
-            </span>
-            <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[10px] font-bold text-[var(--muted)]">
-              {source === "local"
-                ? importedExams.length + (importedExams.length === 1 ? " importado" : " importados")
-                : DEFAULT_EXAMS.length > 0 ? DEFAULT_EXAMS.length + " Gold" : "2 de ejemplo"}
-            </span>
-          </div>
+        <section aria-label="Buscar y ordenar ensayos" className="mb-2 border-b border-[var(--line)] pb-5">
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="relative w-full sm:w-[245px]">
+            <div className="relative w-full sm:flex-1">
               <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
               <label htmlFor="exam-search" className="sr-only">Buscar ensayos</label>
               <input
@@ -701,8 +653,8 @@ export function ExamsExperience() {
               >
                 <option value="recent">Más recientes</option>
                 <option value="oldest">Más antiguos</option>
-                <option value="score-high">Mayor puntaje</option>
-                <option value="score-low">Menor puntaje</option>
+                <option value="score-high">Más aciertos</option>
+                <option value="score-low">Menos aciertos</option>
                 <option value="name">Nombre A–Z</option>
               </select>
               <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
@@ -730,7 +682,7 @@ export function ExamsExperience() {
             <motion.div key={source} initial={reduceMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-3.5">
+              className="exam-list">
           <AnimatePresence initial={false} mode="popLayout">
           {visible.length === 0 ? (
             <div

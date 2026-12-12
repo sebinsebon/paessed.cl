@@ -5,7 +5,15 @@ import { authConfigured, requireAccount } from "./auth";
 import { HttpError } from "./http";
 import { DEV_MODE_COOKIE, devModeAvailable } from "../auth/dev-mode";
 
+// Opt-in only for the loopback launcher, without a configured auth backend.
+export function localStudy() {
+  return process.env.NODE_ENV === "development" && process.env.PAESSED_LOCAL_STUDY === "1" &&
+    process.env.APP_ENV === "local" &&
+    !process.env.VERCEL && !process.env.VERCEL_ENV && devModeAvailable() && !authConfigured();
+}
+
 export async function devBypassActive() {
+  if (localStudy()) return true;
   return devModeAvailable() && (await cookies()).get(DEV_MODE_COOKIE)?.value === "1";
 }
 

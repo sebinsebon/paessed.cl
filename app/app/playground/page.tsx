@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Paessed - Dashboard - Playground",
-  description: "Paessed - Dashboard - Playground",
+  title: "Paessed - Práctica libre",
+  description: "Paessed - Práctica libre",
 };
 
 import { PlaygroundExperience } from "@/components/product-pages";

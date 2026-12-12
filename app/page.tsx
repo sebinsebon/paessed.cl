@@ -5,9 +5,12 @@ export const metadata: Metadata = {
   description: "Paessed - Inicio",
 };
 
+import { redirect } from "next/navigation";
+import { localStudy } from "@/lib/server/entry";
 import { Landing } from "@/components/landing";
 import { authConfigured } from "@/lib/server/auth";
 
 export default async function Home() {
+  if (localStudy()) redirect("/app/inicio");
   return <Landing accountsAvailable={authConfigured()} />;
 }

@@ -111,6 +111,7 @@ function currentOwner(owner: string, epoch: number) {
 async function readIdentity(signal: AbortSignal, revision: string | null): Promise<VerifiedIdentity | undefined> {
   try {
     const remote = !devSandboxActive();
+    if (!remote) await (await import("../auth/dev-accounts.ts")).prepareStudyDemo();
     const account = remote ? await fetchSession(signal) : (await import("../auth/dev-accounts.ts")).devAccountInfo();
     if (signal.aborted) return;
     if (revision !== browserSessionRevision()) return verifyIdentity(true);

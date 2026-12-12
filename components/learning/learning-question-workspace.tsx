@@ -32,7 +32,7 @@ type Step = { number: number; answered: boolean; current: boolean };
 // Exact sheet palette used by Ensayos and Playground, independent of app theme.
 function paperStyle(theme: QuestionPaperTheme): CSSProperties {
   const p = theme === "dark"
-    ? { bg: "#111827", fg: "#f8fafc", muted: "#94a3b8", border: "#334155", soft: "#1e293b", option: "#1a2536", optionHover: "#25344b", selected: "#3b261b", good: "#093d30", bad: "#441e2a", footer: "#151d2c" }
+    ? { bg: "#161616", fg: "#f6f6f6", muted: "#b5b5b5", border: "#444", soft: "#242424", option: "#242424", optionHover: "#303030", selected: "#37291f", good: "#193329", bad: "#412320", footer: "#161616" }
     : theme === "light"
       ? { bg: "#ffffff", fg: "#111827", muted: "#64748b", border: "#e2e8f0", soft: "#f1f5f9", option: "#f8fafc", optionHover: "#fff7ed", selected: "#fff7ed", good: "#ecfdf5", bad: "#fff1f2", footer: "#fcfcfd" }
       : { bg: "var(--surface)", fg: "var(--text)", muted: "var(--muted)", border: "var(--border)", soft: "var(--surface-2)", option: "var(--surface-2)", optionHover: "var(--surface-3)", selected: "var(--primary-soft)", good: "color-mix(in srgb, #10b981 14%, var(--surface))", bad: "color-mix(in srgb, #ef4444 14%, var(--surface))", footer: "var(--surface)" };
@@ -63,7 +63,7 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
   const drawing = useDrawingTools(true);
   const [tool, setTool] = useState<"pen" | "eraser">("pen");
   const [color, setColor] = useState<string>(INKS[0]);
-  const [theme, setTheme] = useState<QuestionPaperTheme>("light");
+  const [theme, setTheme] = useState<QuestionPaperTheme>("auto");
   const [panel, setPanel] = useState<"menu" | "appearance" | "map" | "info" | "drawing" | null>(null);
   const [saved, setSaved] = useState(false);
   const [storageError, setStorageError] = useState("");
@@ -152,8 +152,53 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
   }, [meta.id]);
   useEffect(() => {
     if (!sheetReady) return;
-    setFigures(Array.from(sheetRef.current?.querySelectorAll<HTMLImageElement>("img") ?? []).map(img => ({ src: img.currentSrc || img.src, alt: img.alt || "Figura del ejercicio", width: img.naturalWidth })));
-  }, [sheetReady, content?.question]);
+    const images = Array.from(sheetRef.current?.querySelectorAll<HTMLImageElement>("img") ?? []);
+    setFigures(images.map(img => ({ src: img.currentSrc || img.src, alt: img.alt || "Figura del ejercicio", width: img.naturalWidth })));
+    const controller = new AbortController();
+    const signal = controller.signal;
+    images.forEach((img,index)=>{
+      img.draggable = false;
+      const answer = img.closest<HTMLElement>('[role="radio"]');
+      img.tabIndex = 0;
+      img.title = "Ampliar figura";
+      const open = () => { panelTrigger.current = img; setZoom(1); setFigure(index); };
+      img.addEventListener("keydown", event=>{
+        if (event.key==="Enter" || event.key===" ") { event.preventDefault(); event.stopPropagation(); open(); }
+      },{signal});
+      if (answer) {
+        // An image can itself be an answer. Keep the full answer clickable.
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "zoom-choice";
+        trigger.setAttribute("aria-label","Ampliar figura de alternativa");
+        trigger.textContent = "⤢";
+        trigger.onpointerdown = e=>e.stopPropagation();
+        trigger.onclick = e=>{e.stopPropagation();open()};
+        answer.appendChild(trigger);
+        signal.addEventListener("abort",()=>trigger.remove());
+        return;
+      }
+      img.addEventListener("click",event=>{
+        event.stopPropagation();
+        if (!drawing.drawingEnabled) open();
+      },{signal});
+      img.addEventListener("pointerdown", event=>{
+        if (event.button!==0 || !event.isPrimary || tool==="eraser" || !drawing.drawingEnabled) return;
+        const gesture = new AbortController();
+        const cancel = ()=>gesture.abort();
+        const options = {capture:true,signal:gesture.signal};
+        const moved = (e:PointerEvent)=>Math.hypot(e.clientX-event.clientX,e.clientY-event.clientY)>6;
+        window.addEventListener("pointermove",e=>{if(moved(e)) cancel()},options);
+        window.addEventListener("pointercancel",cancel,options);
+        window.addEventListener("pointerdown",cancel,options);
+        window.addEventListener("pointerup",e=>{
+          cancel();
+          if (!signal.aborted && !moved(e) && e.pointerId===event.pointerId) open();
+        },options);
+      },{signal});
+    });
+    return ()=>controller.abort();
+  }, [sheetReady, content?.question, tool, drawing.drawingEnabled]);
   const toggleSaved = async () => {
     try {
       const ids = await listSavedQuestions();
@@ -172,15 +217,16 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
   const customHelp = renderAiHelp?.(setAiOpen) ?? customAiHelp;
   const help = customHelp ? <div data-external-ai className={styles.externalAi}>{customHelp}</div> : aiHelp;
   const buttonTone = (active: boolean) => "grid h-10 w-10 shrink-0 place-items-center rounded-xl border transition-colors " + (active ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]" : "border-[var(--pg-border)] bg-[var(--pg-bg)] text-[var(--pg-fg)] hover:bg-[var(--pg-soft)]");
+  const random = context === "playground";
   const tools = <>
     <MobilePenButton enabled={drawing.drawingEnabled} disabled={!sheetReady || busy} mode={tool} onActivate={() => { setTool("pen"); drawing.setDrawingEnabled(true); }} onDeactivate={() => { drawing.setDrawingEnabled(false); setPanel(null); }} onErase={() => setTool(current => current === "eraser" ? "pen" : "eraser")} onSettings={() => setPanel("drawing")} />
     <button type="button" data-testid="desktop-question-menu" aria-label="Abrir menú de la pregunta" className={buttonTone(panel === "menu")} onClick={() => setPanel("menu")}><Menu size={20}/></button>
     <button type="button" aria-label={saved ? "Quitar pregunta de guardadas" : "Guardar esta pregunta"} aria-pressed={saved} onClick={toggleSaved} className={buttonTone(saved)}><Bookmark size={18} fill={saved ? "currentColor" : "none"} /></button>
-    <button type="button" aria-label="Abrir mapa de preguntas" onClick={() => setPanel("map")} className={buttonTone(panel === "map")}><Grid3X3 size={18} /></button>
+    {!random && <button type="button" aria-label="Abrir mapa de preguntas" onClick={() => setPanel("map")} className={buttonTone(panel === "map")}><Grid3X3 size={18} /></button>}
     <button type="button" aria-label="Ajustes de apariencia de la hoja" onClick={() => setPanel("appearance")} className={buttonTone(panel === "appearance")}><Settings size={18} /></button>
   </>;
   const panels = <>
-    {panel && <QuestionDialog returnFocusRef={panelTrigger} animatedEntrance={panel === "drawing"} title={{ menu: "Herramientas de la pregunta", appearance: "Apariencia de la hoja", map: "Mapa de preguntas del nodo", info: "Información de la pregunta", drawing: "Herramientas de dibujo" }[panel]} onClose={() => setPanel(null)} paperStyle={paperStyle(theme)}>
+    {panel && <QuestionDialog returnFocusRef={panelTrigger} animatedEntrance={panel === "drawing"} title={{ menu: "Herramientas de la pregunta", appearance: "Apariencia de la hoja", map: "Mapa de preguntas", info: "Información de la pregunta", drawing: "Herramientas de dibujo" }[panel]} onClose={() => setPanel(null)} paperStyle={paperStyle(theme)}>
       {panel === "menu" && <>
         {extraTools && <div onClick={event => { if ((event.target as HTMLElement).closest("button")) setPanel(null); }}>{extraTools}</div>}
         {mobileInk && context === "exam" && <div className={styles.menuNavigation}>
@@ -195,18 +241,18 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
         <button type="button" className={styles.menuButton} onClick={() => { setPanel(null); setTourReplay(value => value + 1); }}><CircleHelp size={20} />Recorrido de ayuda</button>
         <button type="button" className={styles.menuButton} onClick={() => setPanel("appearance")}><Settings size={20} />Apariencia</button>
         <button type="button" className={styles.menuButton} onClick={() => setPanel("info")}><Info size={20} />Información</button>
-        <button type="button" className={styles.menuButton} onClick={() => setPanel("map")}><Grid3X3 size={20} />Mapa de preguntas</button>
+        {!random && <button type="button" className={styles.menuButton} onClick={() => setPanel("map")}><Grid3X3 size={20} />Mapa de preguntas</button>}
         <button type="button" className={styles.menuButton} aria-pressed={timer.enabled} onClick={timer.toggle}><Clock size={20} />{timer.enabled ? "Ocultar cronómetro" : "Mostrar cronómetro"}</button>
       </>}
       {panel === "appearance" && THEMES.map(item => <button type="button" key={item.value} className={styles.menuButton} aria-pressed={theme === item.value} onClick={() => { setTheme(item.value); try { saveQuestionPaperTheme(item.value); } catch { setStorageError("No se pudo guardar la apariencia."); } setPanel(null); }}>{item.title}{theme === item.value && <Check size={18} />}</button>)}
-      {panel === "info" && <div className="space-y-3 text-base leading-relaxed"><p>Pregunta N.º {number}</p><p>{axis}</p><p>{topic}</p><p>{subtitle}</p><p>{context === "diagnostic" ? "Responde sin pistas ni corrección durante el diagnóstico. Las respuestas confirmadas se conservan." : context === "exam" ? "Puedes revisar tus respuestas antes de entregar el ensayo." : "La primera respuesta queda guardada. La ayuda posterior no cambia ese resultado."}</p></div>}
+      {panel === "info" && <div className="space-y-3 text-base leading-relaxed">{!random && <p>Pregunta N.º {number}</p>}<p>{axis}</p><p>{topic}</p><p>{subtitle}</p><p>{context === "diagnostic" ? "Responde sin pistas ni corrección durante el diagnóstico. Las respuestas confirmadas se conservan." : context === "exam" ? "Puedes revisar tus respuestas antes de entregar el ensayo." : "La primera respuesta queda guardada. La ayuda posterior no cambia ese resultado."}</p></div>}
       {panel === "map" && <><div className="grid grid-cols-5 gap-2">{steps.map(step => <span key={step.number} aria-current={step.current ? "step" : undefined} aria-label={`Pregunta ${step.number}, ${step.current ? "actual" : step.answered ? "respondida" : "pendiente"}`} className={`grid min-h-11 place-items-center rounded-lg border text-sm font-bold ${step.current ? "border-[var(--primary)] bg-[var(--pg-selected)]" : step.answered ? "border-emerald-500 bg-[var(--pg-good)]" : "border-[var(--pg-border)]"}`}>{step.number}</span>)}</div><p className="mt-3 text-sm">{subtitle}</p></>}
       {panel === "drawing" && <>
         <p className={styles.drawingHint}>Puedes dibujar sobre el enunciado y todas las alternativas. En celular, desliza con dos dedos para recorrer la pregunta. Si hay tinta sobre una alternativa, toca dos veces el trazo para borrarlo sin elegir esa respuesta; un solo toque la selecciona. También puedes usar la goma.</p>
         <div className={styles.drawingTools}>
           <button type="button" aria-label="Dibujar" aria-pressed={tool === "pen"} onClick={() => { setTool("pen"); drawing.setDrawingEnabled(true); }}><Pencil size={19} /></button>
           <button type="button" aria-label="Borrar trazo" aria-pressed={tool === "eraser"} onClick={() => { setTool("eraser"); drawing.setDrawingEnabled(true); }}><Eraser size={19} /></button>
-          {INKS.map(ink => <button type="button" key={ink} aria-label={`Color de tinta ${ink}`} aria-pressed={color === ink && tool === "pen"} onClick={() => { setColor(ink); setTool("pen"); }}><span className="h-5 w-5 rounded-full border border-slate-400/40" style={{ backgroundColor: ink }} /></button>)}
+          {INKS.map(ink => <button type="button" key={ink} aria-label={`Color de tinta ${ink}`} aria-pressed={color === ink && tool === "pen"} onClick={() => { setColor(ink); setTool("pen"); drawing.setDrawingEnabled(true); }}><span className="h-5 w-5 rounded-full border border-slate-400/40" style={{ backgroundColor: ink }} /></button>)}
           <button type="button" aria-label="Deshacer último trazo" onClick={() => inkControls.current?.undo()}><RotateCcw size={19} /></button>
           <button type="button" aria-label="Borrar todos los trazos" onClick={() => inkControls.current?.clear()}><Trash2 size={19} /></button>
         </div>
@@ -216,10 +262,10 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
     </QuestionDialog>}
     {figure !== null && figures[figure] && <QuestionDialog returnFocusRef={panelTrigger} title="Ampliar figura" wide onClose={() => setFigure(null)} paperStyle={paperStyle(theme)}>
       <div className={styles.figureActions}><button type="button" onClick={() => setZoom(value => Math.max(.5, value - .25))} aria-label="Reducir figura">−</button><span>{Math.round(zoom * 100)} %</span><button type="button" onClick={() => setZoom(value => Math.min(4, value + .25))} aria-label="Ampliar figura más">+</button><button type="button" onClick={() => setZoom(1)}>Tamaño original</button></div>
-      <div className={styles.figureViewport} tabIndex={0} aria-label="Figura ampliada, desplazable"><img src={figures[figure].src} alt={figures[figure].alt} style={{ width: Math.max(280, figures[figure].width) * zoom }} /></div>
+      <div className={styles.figureViewport} tabIndex={0} aria-label="Figura ampliada, desplazable"><img src={figures[figure].src} alt={figures[figure].alt} style={{ width: `${zoom*100}%` }} /></div>
     </QuestionDialog>}
   </>;
-  return <div onClickCapture={event => { const target = event.target as HTMLElement; const button = target.closest<HTMLElement>("button"); if (button && !button.closest("dialog")) panelTrigger.current = button; }}><QuestionWorkspace guide={<QuestionTour ready={!!question && ready && sheetReady} mobile={mobileInk} context={context} replay={tourReplay} onVisibilityChange={setTourOpen} />} modeLabel={context === "diagnostic" ? "Diagnóstico" : context === "exam" ? "Ensayos" : context === "playground" ? "Playground" : "Aprender"} number={number} total={total} axis={axis} topic={topic} subtitle={subtitle} progress={progress} progressMax={progressMax} onClose={onClose} closeDisabled={busy} tools={tools} panels={panels} footer={null} paperStyle={paperStyle(theme)} contentKey={meta.id} mobile={{
+  return <div onClickCapture={event => { const target = event.target as HTMLElement; const button = target.closest<HTMLElement>("button"); if (button && !button.closest("dialog")) panelTrigger.current = button; }}><QuestionWorkspace guide={<QuestionTour ready={!!question && ready && sheetReady} mobile={mobileInk} context={context} replay={tourReplay} onVisibilityChange={setTourOpen} />} modeLabel={context === "diagnostic" ? "Diagnóstico" : context === "exam" ? "Ensayos" : context === "playground" ? "Práctica libre" : "Aprender"} number={number} total={total} axis={axis} topic={topic} subtitle={subtitle} progress={progress} progressMax={progressMax} onClose={onClose} closeDisabled={busy} tools={tools} panels={panels} footer={null} paperStyle={paperStyle(theme)} contentKey={meta.id} mobile={{
     steps,
     compact: true,
     showAction: !!selected || !!checkedAnswer || revealSolution || (context === "playground" && question?.options.length === 0),
@@ -275,7 +321,6 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
         </div>
       </LearningInkSheet>
       </motion.div>
-      {figures.length > 0 && <div className={`${styles.figureLinks} ${styles.mobileOnly}`}>{figures.map((item, index) => <button type="button" key={`${item.src}-${index}`} onClick={() => { setFigure(index); setZoom(1); }}><ZoomIn size={16} className="mr-1 inline" />Ampliar figura{figures.length > 1 ? ` ${index + 1}` : ""}</button>)}</div>}
       {feedback && <div className={styles.bodyFeedback} aria-live="polite">{feedback}</div>}
       {revealSolution && <section aria-label="Revisión de la solución" className="mt-4 max-w-[1060px] rounded-lg border border-emerald-500/50 bg-[var(--pg-good)] px-4 py-3 text-[12px] leading-5 text-[var(--pg-fg)] sm:text-[13px]">
         <p className="font-extrabold">Alternativa correcta: {meta.correct}</p>

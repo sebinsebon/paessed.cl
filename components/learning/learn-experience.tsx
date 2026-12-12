@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ArrowRight, BookOpen, Flag } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import type { DailyGoal, LearningAction, LearningState } from "@/lib/learning/types";
 import { useLearning } from "./use-learning";
@@ -50,15 +50,25 @@ export function LearningSetup({ state, dispatch, onContinue }: { state: Learning
       setBusy(false);
     }
   };
-  return <section className={styles.setup}>
-    <div className={styles.setupArt}><Flag size={36} strokeWidth={2.3} /></div>
-    <span className={styles.eyebrow}>Aprender</span>
-    <h1 className={`${styles.title} mt-3 paessed-section-title-entry`}>Prepara tu ruta de M1</h1>
-    <p className={`${styles.muted} mt-4 max-w-xl`}>Primero, un diagnóstico de 16 preguntas. Después, sesiones de 5 preguntas para repasar y reforzar los temas que necesitas.</p>
-    <fieldset className="mt-8"><legend className="text-sm font-extrabold">¿Cuántas sesiones quieres hacer al día?</legend><div className={styles.goalChoices}>
-      {([1, 2, 3] as DailyGoal[]).map((value) => <button key={value} type="button" aria-pressed={goal === value} className={`${styles.goalChoice} ${goal === value ? styles.goalSelected : ""}`} onClick={() => setGoal(value)}><span>{value === 1 ? "5 preguntas" : value === 2 ? "10 preguntas" : "15 preguntas"}</span><strong>{value} {value === 1 ? "sesión" : "sesiones"}</strong><span>Con revisión de errores</span></button>)}
-    </div></fieldset>
-    <button className={styles.primary} disabled={busy} onClick={() => void choose()}><PendingLabel pending={busy} label="Guardando…">Continuar al diagnóstico<ArrowRight size={18} /></PendingLabel></button>
-    <div className={styles.setupList}><p><strong>16 preguntas iniciales</strong>Para elegir los temas de tu ruta.</p><p><strong>Sin reloj ni pistas</strong>Responde a tu ritmo.</p><p><strong>Tu avance se guarda</strong>En este navegador, sin crear una cuenta.</p></div>
+  return <section className="study-setup">
+    <h1>Aprender</h1>
+    <p>Selecciona tu meta diaria. Puedes cambiarla en tu perfil.</p>
+    <h2 className="mt-8 text-sm font-bold">Primer tramo · 7 sesiones</h2>
+    <ol className="route-preview" aria-label="Primer tramo de aprendizaje">
+      {Array.from({length:7},(_,i)=><li key={i} data-active={i<goal}>{i+1}</li>)}
+    </ol>
+    <fieldset>
+      <legend className="sr-only">Meta diaria</legend>
+      {([1, 2, 3] as DailyGoal[]).map(value =>
+        <button key={value} type="button" aria-pressed={goal === value} onClick={() => setGoal(value)}>
+          <span className="study-steps" aria-hidden>{[1,2,3].map(i => <i key={i} data-lit={i <= value}/>)}</span>
+          <strong>{value} {value === 1 ? "sesión" : "sesiones"}</strong>
+          <small>{value * 5} preguntas</small>
+          <span className="study-radio" />
+        </button>)}
+    </fieldset>
+    <button className="tactile-primary study-cta" disabled={busy} onClick={() => void choose()}>
+      <PendingLabel pending={busy} label="Guardando…">Ir al diagnóstico</PendingLabel>
+    </button>
   </section>;
 }

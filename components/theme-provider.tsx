@@ -13,7 +13,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     const read = () => {
-      try { apply(localStorage.getItem("paessed-theme") === "dark"); }
+      try { apply(localStorage.getItem("paessed-theme") !== "light"); }
       catch { apply(document.documentElement.classList.contains("dark")); }
     };
     read();

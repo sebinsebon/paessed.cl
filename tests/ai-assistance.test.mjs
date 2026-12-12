@@ -74,7 +74,7 @@ describe("AI question handoff", () => {
 });
 
 describe("shared question paper theme", () => {
-  it("defaults to light and migrates existing essay preferences", () => {
+  it("inherits the app theme and migrates existing essay preferences", () => {
     const original = globalThis.localStorage;
     const entries = new Map();
     globalThis.localStorage = {
@@ -82,7 +82,7 @@ describe("shared question paper theme", () => {
       setItem: (key, value) => entries.set(key, value),
     };
     try {
-      assert.equal(readQuestionPaperTheme(), "light");
+      assert.equal(readQuestionPaperTheme(), "auto");
       entries.set("paessed-playground-paper-theme", "auto");
       entries.set("paessed-essay-paper-theme", "light");
       assert.equal(readQuestionPaperTheme(), "light");

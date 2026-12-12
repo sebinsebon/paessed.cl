@@ -1,6 +1,6 @@
 .viewport{position:fixed;inset:0;z-index:60;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--canvas);color:var(--text)}
 .header{flex-shrink:0;display:flex;align-items:center;gap:20px;padding:16px 32px;background:var(--surface);border-bottom:1px solid var(--border)}
-.exit{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+.exit{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--border);border-radius: 7px;background:var(--surface);font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
 .exit:hover{background:var(--surface-2)}.exit:disabled{opacity:.5;cursor:wait}
 .progress{flex:1;max-width:600px;margin:0 auto}.progress p{margin:0 0 8px;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted)}
 .count{font-size:13px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}

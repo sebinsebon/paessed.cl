@@ -1,14 +1,14 @@
 import type { CSSProperties } from "react";
 
 /**
- * Visual accents shared with the current axis carousel preview.
+ * Visual accents shared with the study overview.
  * These colors identify the axis here; they do not imply a student's mastery.
  */
 const AXIS_ACCENTS = {
-  numeros: "#22c55e",
-  algebra: "#6366f1",
-  geometria: "#ef4444",
-  datos: "#eab308",
+  numeros: "#679fe8",
+  algebra: "#b193e8",
+  geometria: "#5ab69e",
+  datos: "#e4a654",
 } as const;
 
 function axisAccent(axis: string) {
@@ -27,7 +27,7 @@ export function QuestionTopicTags({ axis, topic }: { axis?: string | null; topic
 
   const accent = axisAccent(axisLabel ?? "");
   const style: CSSProperties = {
-    color: accent,
+    color: `color-mix(in srgb, ${accent} 56%, var(--pg-fg))`,
     backgroundColor: `color-mix(in srgb, ${accent} 12%, var(--pg-bg))`,
     borderColor: `color-mix(in srgb, ${accent} 38%, var(--pg-border))`,
   };

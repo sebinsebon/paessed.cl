@@ -41,6 +41,7 @@ export function PlaygroundScratchpad({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const liveStrokeRef = useRef<PlaygroundInkStroke | null>(null);
+  const imageStart = useRef(false);
   const activePointer = useRef<number | null>(null);
   const contacts = useRef(new Set<number>());
   const pointerStarted = useRef(0);
@@ -103,7 +104,11 @@ export function PlaygroundScratchpad({
     if (paintFrame.current) return;
     paintFrame.current = requestAnimationFrame(() => { paintFrame.current = 0; draw(); });
   };
-  useEffect(() => () => cancelAnimationFrame(paintFrame.current), []);
+  // Effect replay cancels the first frame. Release the pending flag as well.
+  useEffect(() => () => {
+    cancelAnimationFrame(paintFrame.current);
+    paintFrame.current = 0;
+  }, []);
   useEffect(() => { schedulePaint(); }, [strokes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -192,6 +197,7 @@ export function PlaygroundScratchpad({
       }
       activePointer.current = event.pointerId;
     }
+    imageStart.current = event.target instanceof HTMLImageElement;
     if (optionTapToSelect && mode === "pen") {
       const options = event.currentTarget.closest('[data-testid="learning-ink-sheet"]')?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
       const button = [...(options ?? [])].find(candidate => {
@@ -372,6 +378,7 @@ export function PlaygroundScratchpad({
         const rect = canvasRef.current!.getBoundingClientRect();
         const first = stroke.points[0];
         const tap = performance.now() - pointerStarted.current < 280 && stroke.points.every(point => Math.hypot((point.x - first.x) * rect.width, (point.y - first.y) * rect.height) < 8);
+        if (imageStart.current && tap) { schedulePaint(); return; }
         const previous = lastTap.current;
         const x = first.x * rect.width, y = first.y * rect.height;
         if (tap && previous && performance.now() - previous.time < 340 && Math.hypot(x - previous.x, y - previous.y) < 24 && previous.target >= 0) {

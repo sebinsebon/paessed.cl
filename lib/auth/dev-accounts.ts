@@ -13,6 +13,11 @@ function accounts(): DevAccount[] {
 }
 export function selectedDevAccount(): DevAccount | null {
   if (!devSandboxActive()) return null;
+  // The offline profile has its own IndexedDB scope. No cookie or remote identity.
+  if ((window as Window & { __PAESSED_LOCAL_STUDY__?: boolean }).__PAESSED_LOCAL_STUDY__) {
+    if (sessionStorage.getItem("paessed-demo") === "1") return { id: DEMO_ID, name: "Modo demo", email: "", providers: [] };
+    return { id: "10000000-0000-4000-8000-000000000001", name: "Estudiante", email: "", providers: [] };
+  }
   const id = localStorage.getItem(ACTIVE);
   return accounts().find(account => account.id === id) ?? null;
 }
@@ -117,4 +122,44 @@ export async function devSubmitDiagnostic(owner: string, submission: OnboardingS
   });
   notifyLocalChange();
   return onboardingStatus(state);
+}
+
+const DEMO_ID = "10000000-0000-4000-8000-000000000002";
+
+// A different local profile, generated once through the same learning engine.
+export async function prepareStudyDemo() {
+  if (selectedDevAccount()?.id !== DEMO_ID) return;
+  const db = await openLocalDatabase(DEMO_ID);
+  const existing = await new Promise<boolean>((resolve,reject)=>{
+    const request = db.transaction("state").objectStore("state").get("current");
+    request.onsuccess = ()=>resolve(!!request.result);
+    request.onerror = ()=>reject(request.error);
+  });
+  if (existing) return;
+  const { reduceLearning } = await import("../learning/engine.ts");
+  const catalog = (await import("../default-catalog.json")).default.questions as import("../learning/types").LearningQuestion[];
+  const byId = new Map(catalog.map(q=>[q.id,q]));
+  let state = createAccountLearningState(DEMO_ID);
+  let day = 8;
+  const apply = (action:import("../learning/types").LearningAction)=>{
+    state = reduceLearning(state,action,catalog,new Date(Date.now()-day*86400000).toISOString());
+  };
+  apply({type:"start-diagnostic"});
+  for (const [index,questionId] of state.diagnostic!.questionIds.entries()) {
+    apply({type:"answer-diagnostic",questionId,answer:index%3 ? byId.get(questionId)!.correct : "A"});
+  }
+  apply({type:"complete-diagnostic"});
+  for (day of [7,6,6,4,3,3,2,1,1,0]) {
+    const node = state.nodes.find(n=>n.state!=="completed")!;
+    apply({type:"start-node",nodeId:node.id});
+    for (const questionId of node.questionIds) apply({type:"answer",nodeId:node.id,questionId,answer:byId.get(questionId)!.correct});
+  }
+  await new Promise<void>((resolve,reject)=>{
+    const tx=db.transaction("state","readwrite");
+    const store=tx.objectStore("state");
+    const check=store.get("current");
+    check.onsuccess=()=>{ if(!check.result) store.put(state,"current"); };
+    tx.oncomplete=()=>resolve();
+    tx.onabort=()=>reject(tx.error);
+  });
 }

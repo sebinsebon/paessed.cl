@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Paessed - Dashboard - Inicio",
-  description: "Paessed - Dashboard - Inicio",
+  title: "Paessed - Inicio",
+  description: "Paessed - Inicio",
 };
 
 import { DashboardHome } from "@/components/dashboard-home";

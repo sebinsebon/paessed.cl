@@ -48,7 +48,7 @@
   min-width: 0;
   padding: 36px 32px;
   border: 1px solid var(--border);
-  border-radius: 24px;
+  border-radius: 10px;
   background: var(--surface);
   box-shadow: var(--shadow-1);
 }
@@ -74,7 +74,7 @@
   width: 100%;
   min-height: 48px;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -102,7 +102,7 @@
   min-height: 48px;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 7px;
   background: var(--canvas);
   color: var(--text);
   font-size: 16px;
@@ -117,7 +117,7 @@
 .links button:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
 .links button:disabled { opacity: .5; cursor: not-allowed; }
 
-.notice { display: grid; gap: 16px; padding: 16px; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 12px; background: var(--canvas); }
+.notice { display: grid; gap: 16px; padding: 16px; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 7px; background: var(--canvas); }
 .notice p, .error, .message { margin: 0; font-size: 13px; line-height: 1.6; }
 .notice p { color: var(--muted); }
 .error, .message { margin-top: 20px; overflow-wrap: anywhere; }

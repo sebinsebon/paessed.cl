@@ -1,24 +1,4 @@
-.cover {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  box-shadow: var(--shadow-1);
-}
-
-:global(html.dark) .cover { background: linear-gradient(105deg, var(--surface) 0%, var(--surface) 55%, #0d1423 100%); }
-
-.coverContent {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  min-height: 166px;
-  padding: 10px 52px 10px 32px;
-}
-
+.coverContent { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 14px; }
 .profileIdentity {
   display: flex;
   align-items: center;
@@ -222,7 +202,7 @@
 }
 
 @media (max-width: 639px) {
-  .coverContent { min-height: 134px; gap: 10px; padding: 10px 13px 10px 16px; }
+
   .profileIdentity { gap: 10px; }
   .profileIdentity > :first-child { width: 48px; height: 48px; font-size: 18px; border-radius: 14px; }
   .streakAnchor { width: 88px; height: 110px; }
@@ -453,7 +433,7 @@
 @keyframes unlock-orbit { from { transform:rotate(0deg) scale(.6); } to { transform:rotate(70deg) scale(1.1); } }
 /* Scale the whole artwork (aura, ash, ring and flame) together on narrow banners. */
 @media (max-width:639px) {
-  .coverContent { gap:8px; padding-inline:12px; }
+
   .profileIdentity { gap:8px; }
   .streakAnchor[data-streak-placement="banner"] { width:100px; height:106px; }
   .streakVisual[data-placement="banner"] .streak { width:148px; transform:scale(.67); transform-origin:top left; }

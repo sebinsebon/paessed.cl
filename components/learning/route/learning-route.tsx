@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { useCallback, useState, useRef, useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -30,6 +30,9 @@ import type {
   LearningProfile,
   LearningState,
 } from "@/lib/learning/types";
+import { Pack, prize, rewardKey } from "../pack";
+import { ChevronLeft, ChevronRight, History, Lock } from "lucide-react";
+import { Chest } from "../reward";
 import styles from "./route.module.css";
 
 export interface LearningRouteDashboardProps {
@@ -145,6 +148,7 @@ export function LearningRouteDashboard({
   const [completedDialogNode, setCompletedDialogNode] = useState<LearningNode | null>(null);
   const [futureDialogNode, setFutureDialogNode] = useState<LearningNode | null>(null);
   const [milestoneDialogOpen, setMilestoneDialogOpen] = useState(false);
+  const closePack = useCallback(()=>setMilestoneDialogOpen(false), []);
   const [mapaM1Open, setMapaM1Open] = useState(false);
   const [editingGoal, setEditingGoal] = useState(false);
   const [selectedGoal, setSelectedGoal] = useState<DailyGoal>(state.pendingGoal?.goal ?? state.goal);
@@ -159,7 +163,16 @@ export function LearningRouteDashboard({
   // Cálculo del bloque de 7 nodos
   const currentPosition = current ? current.position : Math.max(0, state.nodes.length - 1);
   const currentBlockIndex = Math.floor(currentPosition / 7);
-  const viewBlockIndex = currentBlockIndex;
+  const [viewBlockIndex,setBlock] = useState(currentBlockIndex);
+  useEffect(()=>setBlock(currentBlockIndex),[currentBlockIndex]);
+  const blocks = Math.ceil(state.nodes.length / 7);
+  const storage = rewardKey(state,viewBlockIndex+1);
+  const demo = state.learnerId==="10000000-0000-4000-8000-000000000002";
+  const claimed = prize(storage);
+  const navigate = (index:number)=>{
+    setBlock(index);
+    window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  };
 
   const blockStart = viewBlockIndex * 7;
   const blockEnd = blockStart + 7;
@@ -168,7 +181,7 @@ export function LearningRouteDashboard({
   // Progreso dentro del bloque actual
   const completedInBlock = blockNodes.filter((n) => n.state === "completed").length;
   const totalInBlock = blockNodes.length;
-  const progressPercent = totalInBlock > 0 ? (completedInBlock / totalInBlock) * 100 : 0;
+  const progressPercent = completedInBlock / 7 * 100;
   const pathRef = useRef<HTMLElement>(null);
   const [geometry, setGeometry] = useState<{ width: number; height: number; points: Point[]; milestone: Point | null }>({ width: 1, height: 1, points: [], milestone: null });
   useLayoutEffect(() => {
@@ -219,7 +232,6 @@ export function LearningRouteDashboard({
   const activeDialogRef = useAccessibleDialog(!!activeDialogNode, () => setActiveDialogNode(null));
   const completedDialogRef = useAccessibleDialog(!!completedDialogNode, () => setCompletedDialogNode(null));
   const futureDialogRef = useAccessibleDialog(!!futureDialogNode, () => setFutureDialogNode(null));
-  const milestoneDialogRef = useAccessibleDialog(milestoneDialogOpen, () => setMilestoneDialogOpen(false));
   const goalDialogRef = useAccessibleDialog(editingGoal, () => setEditingGoal(false));
   const drawerRef = useAccessibleDialog(mapaM1Open, () => setMapaM1Open(false));
 
@@ -229,22 +241,19 @@ export function LearningRouteDashboard({
           CABECERA LIMPIA Y SOBRIA (PAESSED REAL)
           ========================================================================== */}
       <header className={styles.headerClean}>
-        <div><h1 className={`${styles.title} paessed-section-title-entry`}>Aprender</h1><p className={styles.muted}>Tu ruta de práctica en Matemática M1.</p></div>
+        <div><h1 className={`${styles.title} paessed-section-title-entry`}>Aprender</h1></div>
         <button type="button" className={styles.mapButton} onClick={() => setMapaM1Open(true)} aria-label="Mapa M1"><Compass size={18} />Mapa M1<ArrowRight size={16} /></button>
       </header>
       <div className={styles.routeLayout}>
       <div className={styles.routeColumn}>
-        <div className={styles.blockHeading}>
-          <div><h2>Tramo {viewBlockIndex + 1}</h2><span>{completedInBlock} de {totalInBlock} sesiones completadas</span></div>
-          <div className={styles.progressTrack} role="progressbar" aria-label="Progreso del tramo" aria-valuenow={completedInBlock} aria-valuemin={0} aria-valuemax={totalInBlock}><div className={styles.progressFill} style={{ width: `${progressPercent}%` }} /></div>
+        <div className="leg-title">
+          <h2>Tramo {viewBlockIndex+1}</h2>
+          {viewBlockIndex>currentBlockIndex && <Lock size={16}/>}
+          <span>{completedInBlock} de 7 sesiones</span>
+          <div role="progressbar" aria-label="Progreso del tramo" aria-valuenow={completedInBlock} aria-valuemax={7}>
+            {Array.from({length:7},(_,i)=><i key={i} data-state={i<completedInBlock?"done":blockNodes[i]?.id===current?.id?"active":"waiting"}/>)}
+          </div>
         </div>
-      {/* Aviso de meta diferida si existe */}
-      {state.pendingGoal && (
-        <div className={styles.notice} role="status">
-          Desde el {new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${state.pendingGoal.effectiveDate}T12:00:00Z`))}: {state.pendingGoal.goal} {state.pendingGoal.goal === 1 ? "sesión al día" : "sesiones al día"}.
-        </div>
-      )}
-
       {/* Aviso de diagnóstico pendiente si no se ha completado */}
       {!diagnosticDone && (
         <div className={styles.notice} role="status">
@@ -262,36 +271,6 @@ export function LearningRouteDashboard({
         </div>
       )}
 
-      {/* Historial anterior accesible de pasos completados */}
-      {completed.length > 0 && (
-        <details className={styles.historyCollapsible}>
-          <summary className={styles.historySummary}>
-            <CircleCheck size={16} className="text-[var(--success)]" />
-            <span>Ver {completed.length} {completed.length === 1 ? "paso completado" : "pasos completados"}</span>
-            <ChevronDown size={15} className="ml-auto" />
-          </summary>
-          <ul className={styles.historyList}>
-            {completed.map((node) => (
-              <li key={node.id} className={styles.historyItem}>
-                <div className="flex items-center gap-2">
-                  <CircleCheck size={15} className="text-[var(--success)] shrink-0" />
-                  <span className="font-semibold">
-                    Paso {node.position + 1}: {getM1Unit(node.unitId)?.name ?? node.unitId}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3 shrink-0 text-xs">
-                  <span className="text-[var(--muted)]">{node.originalCorrect ?? "—"}/5 originales</span>
-                  <span className="font-bold text-[var(--text)]">+{node.xp ?? 0} XP</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-
-      {/* ==========================================================================
-          RUTA SERPENTEANTE PROTAGONISTA (7 POSICIONES REALES + HITO)
-          ========================================================================== */}
       <section ref={pathRef} className={styles.pathContainer} aria-label="Ruta de aprendizaje M1">
         {/* Curvas SVG dinámicas entre nodos consecutivos */}
         <svg
@@ -309,7 +288,7 @@ export function LearningRouteDashboard({
             const isActive = nextNode.id === current?.id;
 
             return (
-              <path
+              <g key={`line-${node.id}`}><path
                 key={`conn-${node.id}-${nextNode.id}`}
                 d={curveBetween(p1, p2)}
                 fill="none"
@@ -318,13 +297,15 @@ export function LearningRouteDashboard({
                 strokeLinecap="round"
                 strokeDasharray={isCompleted || isActive ? undefined : "6 6"}
               />
+              {(isCompleted || isActive) && <path className="running-light" d={curveBetween(p1,p2)} fill="none" stroke={isActive?"#ffb969":"#a2ffcc"} strokeWidth="4" strokeLinecap="round" strokeDasharray="10 55" style={{animationDelay:`-${i*.3}s`}}/>}
+              </g>
             );
           })}
 
           {/* Segmento hacia el hito decorativo */}
           {geometry.points.length > 0 && geometry.milestone && (
             <path
-              d={curveBetween(geometry.points[geometry.points.length - 1], geometry.milestone)}
+              d={curveBetween(geometry.points[geometry.points.length - 1], {...geometry.milestone,x:geometry.points[geometry.points.length - 1].x})}
               fill="none"
               stroke={completedInBlock === 7 ? "var(--success)" : "var(--border-strong)"}
               strokeWidth={completedInBlock === 7 ? 7 : 5}
@@ -370,23 +351,12 @@ export function LearningRouteDashboard({
                     ${node.type === "M" ? "Mantenimiento" : "Refuerzo"}.
                   `}
                 >
-                  {isCompleted ? (
-                    <Check size={36} strokeWidth={3.2} />
-                  ) : isCurrent ? (
-                    node.startedAt ? (
-                      <Play size={34} fill="currentColor" />
-                    ) : (
-                      <Flag size={32} strokeWidth={2.4} />
-                    )
-                  ) : (
-                    <BookOpen size={26} strokeWidth={2.2} />
-                  )}
-
+                  {isCompleted ? <Check size={28}/> : <strong className="text-xl">{node.position+1}</strong>}
                 </button>
-                <div className={styles.nodeCopy}>
-                  <span>{isCompleted ? "Completada" : isCurrent ? (node.startedAt ? "En curso" : "Siguiente sesión") : `Sesión ${node.position + 1}`}</span>
+                <div className="route-copy" data-axis={node.axisId}>
                   <h3>{unit?.name ?? node.unitId}</h3>
-                  <p>{node.type === "M" ? "Repaso" : "Refuerzo"} · {isCompleted ? `${node.originalCorrect ?? 0}/5 correctas` : "5 preguntas"}</p>
+                  <div><span>{axisName(node.axisId)}</span><span>{node.type==="M"?"Repaso":"Refuerzo"}</span>
+                  <small><Zap size={13}/>{isCompleted?`+${node.xp ?? 0} XP`:"Hasta 25 XP"}</small></div>
                 </div>
               </div>
             </div>
@@ -395,23 +365,12 @@ export function LearningRouteDashboard({
 
         {/* Hito decorativo de fin de bloque (separado de las 7 sesiones) */}
         <div className={`${styles.pathStepRow} ${styles.posMilestone}`}>
-          <div
-            className={styles.milestoneMarker}
-            data-learning-milestone
-            role="button"
-            tabIndex={0}
-            onClick={() => setMilestoneDialogOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setMilestoneDialogOpen(true);
-              }
-            }}
-            aria-label={`Información del hito: Cierre de Bloque ${viewBlockIndex + 1}`}
-          >
-            <Trophy size={15} className="text-[var(--primary)]" />
-            <span>Final del tramo {viewBlockIndex + 1}</span>
-          </div>
+          <button className="end-chest" data-learning-milestone disabled={completedInBlock!==7}
+            style={{marginLeft:Math.max(0,(geometry.points.at(-1)?.x ?? 36)-36)}}
+            onClick={()=>setMilestoneDialogOpen(true)}>
+            <Chest earned={completedInBlock===7}/>
+            <span>{completedInBlock!==7?"Completa el tramo para abrir":claimed?`Premio recibido  +${claimed} XP`:"Abrir cofre"}</span>
+          </button>
         </div>
 
         {/* Si no hay nodos disponibles */}
@@ -426,23 +385,38 @@ export function LearningRouteDashboard({
         )}
       </section>
 
+      {totalInBlock<7 && <p className="text-sm text-[var(--muted)]">Las siguientes sesiones se eligen según tus respuestas.</p>}
+      <nav className="leg-nav" aria-label="Tramos de aprendizaje">
+        <button disabled={viewBlockIndex===0} onClick={()=>navigate(viewBlockIndex-1)}><ChevronLeft size={17}/>Anterior</button>
+        <span>Tramo {viewBlockIndex+1}</span>
+        <button disabled={viewBlockIndex>=blocks-1} onClick={()=>navigate(viewBlockIndex+1)}>Siguiente<ChevronRight size={17}/></button>
+      </nav>
       </div>
       <aside className={styles.routeAside} aria-label="Resumen de aprendizaje">
         {current && <section className={styles.nextCard}>
-          <div className={styles.nextIcon}><BookOpen size={25} /></div>
-          <p className={styles.sectionLabel}>{current.startedAt ? "Continúa tu sesión" : "Tu próxima sesión"}</p>
+
+          <div className="next-axis" data-axis={current.axisId}>{axisName(current.axisId)}</div>
           <h2>{getM1Unit(current.unitId)?.name ?? current.unitId}</h2>
-          <p className={styles.muted}>{axisName(current.axisId)} · 5 preguntas</p>
+          <p className={styles.muted}>{current.type==="M"?"Repaso":"Refuerzo"} de 5 preguntas</p>
           <button className={styles.btnPrimary} onClick={() => setActiveDialogNode(current)}>{current.startedAt ? "Continuar" : "Empezar sesión"}<Play size={16} fill="currentColor" /></button>
-          <p className={styles.asideNote}>Revisa tus errores al terminar.</p>
         </section>}
         <section className={styles.goalCard}>
           <div className={styles.goalHeading}><h2>Hoy</h2><button onClick={() => setEditingGoal(true)} aria-label={`Meta diaria: ${stats.today} de ${stats.goal} nodos completados. Cambiar meta.`}>Cambiar meta</button></div>
           <p className={styles.goalCount}><strong>{stats.today}</strong> / {stats.goal} sesiones</p>
           <div className={styles.goalDots} aria-hidden="true">{Array.from({length:stats.goal},(_,i)=><span key={i} data-done={i < stats.today}>{i < stats.today ? <Check size={18} /> : i+1}</span>)}</div>
           {stats.today >= stats.goal && <p className={styles.asideNote}>Meta diaria completada.</p>}
-          <div className={styles.statsRow}><span><Flame size={18}/><strong>{stats.streak}</strong> {stats.streak === 1 ? "día de racha" : "días de racha"}</span><span><Zap size={17}/><strong>{stats.xp}</strong> XP</span></div>
         </section>
+        <details className="session-history">
+          <summary><History size={18}/>Historial <span>{completed.length} sesiones</span></summary>
+          {!completed.length && <p>Aún no hay sesiones completas.</p>}
+          {completed.slice().reverse().map(node=><button key={node.id} onClick={()=>setCompletedDialogNode(node)}>
+            <strong>{getM1Unit(node.unitId)?.name}</strong>
+            <span>{new Date(node.completedAt!).toLocaleDateString("es-CL",{day:"numeric",month:"short",year:"numeric",timeZone:"America/Santiago"})}</span>
+            <span>+{node.xp} XP</span>
+          </button>)}
+        </details>
+        {completed.length>=7 && !prize(rewardKey(state,Math.floor(completed.length/7))) && viewBlockIndex===currentBlockIndex &&
+          <button className="claim-link" onClick={()=>{setBlock(Math.floor(completed.length/7)-1);setMilestoneDialogOpen(true)}}>Abrir cofre del tramo {Math.floor(completed.length/7)}</button>}
       </aside>
       </div>
 
@@ -676,58 +650,8 @@ export function LearningRouteDashboard({
       {/* ==========================================================================
           MODAL: HITO DECORATIVO DE FIN DE BLOQUE
           ========================================================================== */}
-      {milestoneDialogOpen && (
-        <div
-          className={styles.dialogOverlay}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setMilestoneDialogOpen(false);
-          }}
-        >
-          <div
-            ref={milestoneDialogRef}
-            className={styles.dialogCard}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="milestone-title"
-            tabIndex={-1}
-          >
-            <button
-              type="button"
-              className={styles.dialogCloseBtn}
-              onClick={() => setMilestoneDialogOpen(false)}
-              aria-label="Cerrar información de hito"
-            >
-              ✕
-            </button>
+      {milestoneDialogOpen && completedInBlock===7 && <Pack block={viewBlockIndex+1} storage={storage} demo={demo} close={closePack}/>}
 
-            <div className="flex items-center gap-3">
-              <Trophy size={28} className="text-[var(--primary)]" />
-              <div>
-                <h2 id="milestone-title" className={styles.dialogTitle}>
-                  Final del tramo {viewBlockIndex + 1}
-                </h2>
-                <p className={styles.dialogSub}>4 sesiones de repaso y 3 de refuerzo</p>
-              </div>
-            </div>
-
-            <p className="text-sm text-[var(--muted)] leading-relaxed">
-              Cada tramo tiene <strong>7 sesiones de 5 preguntas</strong>. Combina repaso de M1 con práctica de los temas que necesitas reforzar.
-            </p>
-
-            <button
-              type="button"
-              className={styles.btnSecondary}
-              onClick={() => setMilestoneDialogOpen(false)}
-            >
-              Continuar practicando
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ==========================================================================
-          MODAL: CAMBIAR META DIARIA
-          ========================================================================== */}
       {editingGoal && (
         <div
           className={styles.dialogOverlay}

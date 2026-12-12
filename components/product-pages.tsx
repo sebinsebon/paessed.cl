@@ -2,6 +2,8 @@
 
 import { PageHeadingTransition } from "@/components/app-page-transition";
 
+import { ChevronDown as FilterChevron, CalendarDays, Files } from "lucide-react";
+import { Modal } from "./modal";
 import { PlaygroundSkeleton } from "./page-skeletons";
 import { PendingLabel, QuestionLoading } from "./loading-state";
 import { AppShell } from "@/components/app-shell";
@@ -444,7 +446,7 @@ export function PlaygroundExperience() {
   const checkingRef = useRef(false);
 
   useEffect(() => {
-    void readPlaygroundSession("playground").then(session => { setResumable(session); setSessionReady(true); })
+    void readPlaygroundSession("playground").then(session => { setResumable(session?.completedAt ? null : session); setSessionReady(true); })
       .catch(error => { setSaveError(error.message); setSessionReady(true); });
   }, []);
   useEffect(() => {
@@ -463,6 +465,10 @@ export function PlaygroundExperience() {
     ...importedSources,
   ];
   const questions = filterPlaygroundQuestions({ year, unitIds: selectedUnitIds, questionIds: chosenQuestionIds, savedOnly }, savedQuestionIds, questionBank);
+  const selectedIds = new Set(chosenQuestionIds);
+  const selectedBank = questionBank.filter(q=>selectedIds.has(q.id));
+  const selectedSource = selectedBank.length === questionBank.length ? "all" :
+    sources.find(source=>selectedBank.length && questionBank.every(q=>(q.sourceId===source.id)===selectedIds.has(q.id)))?.id ?? "custom";
   const topicCounts = playgroundUnitCounts(year, savedOnly, savedQuestionIds, questionBank, chosenQuestionIds);
   // Keep active practice questions stable if a filter or bookmark changes.
   const sessionQuestions = isPracticing
@@ -779,7 +785,7 @@ export function PlaygroundExperience() {
   };
 
   return (
-    <AppShell title="Playground" eyebrow="Banco de preguntas" wide immersive={isPracticing} immersiveSidebarOpen={isPracticing && sidebarVisible} onImmersiveSidebarToggle={() => setSidebarVisible((previous) => !previous)}>
+    <AppShell title="Práctica libre" eyebrow="Banco de preguntas" wide immersive={isPracticing} immersiveSidebarOpen={isPracticing && sidebarVisible} onImmersiveSidebarToggle={() => setSidebarVisible((previous) => !previous)}>
       <AnimatePresence initial={false} mode="popLayout">
       {!isPracticing && (
       <motion.div
@@ -792,25 +798,47 @@ export function PlaygroundExperience() {
       >
         {!sourceLoading && sessionReady && <>
         {sourceError && <p role="alert" className="mb-4 text-sm text-amber-600">{sourceError}</p>}
-        {resumable && <section className="surface mb-5 rounded-2xl p-4"><h2 className="font-bold">Tu última sesión</h2><p className="mt-2 text-sm text-[var(--muted)]">{Object.keys(resumable.answers).length} respuestas guardadas.</p><button className="soft-button mt-3 rounded-xl px-4 py-3 font-bold" onClick={resumePractice}>Continuar práctica</button>{resumable.questionIds?.some(id => !questionBank.some(q => q.id === id)) && <p className="mt-2 text-sm">Requiere importar el archivo para recuperar todas las preguntas.</p>}</section>}
+
         </>}
         <header className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <PageHeadingTransition><h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Playground</h1></PageHeadingTransition>
-            <p className="mt-1.5 max-w-[640px] text-[13px] leading-[1.6] text-[var(--muted)] sm:text-sm">
-              Prepara tu práctica de Matemática M1. Elige qué quieres reforzar y comienza.
-            </p>
+            <PageHeadingTransition><h1 className="text-[34px] font-extrabold leading-tight tracking-[-.04em] sm:text-[42px]">Práctica libre</h1></PageHeadingTransition>
           </div>
         </header>
         {sourceLoading || !sessionReady ? <PlaygroundSkeleton /> : <>
 
         
         <div>
-        <section aria-label="Banco de preguntas disponible" className="mb-4 flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-4">
-          <span className="text-[14px] font-bold text-[var(--text)]">
-            <strong className="font-extrabold tabular-nums">{questions.length}</strong> {questions.length === 1 ? "pregunta" : "preguntas"} en total
-          </span>
-          <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[10px] font-bold text-[var(--muted)]">M1 · Demostración y ensayos importados</span>
+        <div className="practice-layout">
+          <PlaygroundTopicPicker selected={selectedUnitIds}
+            onChange={next=>{setSelectedUnitIds(next);setSelectedStartQuestion("random")}} questionCounts={topicCounts}/>
+          <aside className="practice-form" aria-label="Configurar práctica">
+            <div className="min-w-0">
+              <label htmlFor="playground-start-year" className="mb-2 block text-[12px] font-bold text-[var(--text)]">Año</label>
+              <div className="filter-field"><CalendarDays size={17}/><select
+                id="playground-start-year"
+                value={year}
+                onChange={(event) => { setYear(event.target.value); setSelectedStartQuestion("random"); }}
+                className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] font-semibold text-[var(--text)] outline-offset-2 focus:border-[var(--primary)]"
+              >
+                <option value="all">Todos los años</option>
+                {[...new Set(questionBank.map((question) => question.year).filter((value): value is number => value !== null))].sort((a, b) => b - a).map((value) => <option key={value} value={value}>{value}</option>)}
+              </select><FilterChevron size={16}/></div>
+            </div>
+
+            <div>
+              <label htmlFor="practice-source" className="mb-2 block text-sm font-bold">Ensayo</label>
+              <div className="filter-field"><Files size={17}/><select id="practice-source" value={selectedSource} onChange={event=>{
+                const id=event.target.value;
+                setChosenQuestionIds(questionBank.filter(q=>id==="all"||q.sourceId===id).map(q=>q.id));
+                setSelectedStartQuestion("random");
+                setYear("all");
+              }}>
+                <option value="all">Todos los ensayos</option>
+                {selectedSource==="custom" && <option disabled value="custom">Selección personalizada</option>}
+                {sources.map(source=><option key={source.id} value={source.id}>{source.name}</option>)}
+              </select><FilterChevron size={16}/></div>
+            </div>
           <button
             type="button"
             aria-pressed={savedOnly}
@@ -821,110 +849,44 @@ export function PlaygroundExperience() {
             <Bookmark size={14} fill={savedOnly ? "currentColor" : "none"} aria-hidden="true" />
             Solo guardadas ({savedQuestionIds.length})
           </button>
-        </section>
-
-        <section className="surface overflow-hidden rounded-[20px]" aria-labelledby="playground-setup-title">
-          <div className="border-b border-[var(--border)] px-5 py-5 sm:px-7">
-            <p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-[var(--primary)]">Configura tu sesión</p>
-            <h2 id="playground-setup-title" className="mt-1.5 text-[22px] font-extrabold tracking-[-.035em] sm:text-[25px]">Practica a tu manera</h2>
-            <p className="mt-1 text-[13px] leading-6 text-[var(--muted)]">
-              Las preguntas se mezclan automáticamente. Puedes limitar los temas, practicar solo las guardadas o elegir por dónde comenzar.
-            </p>
-          </div>
-
-          <motion.div layoutId="playground-config" transition={{ type: "spring", stiffness: 280, damping: 35 }} className="grid gap-4 px-5 py-5 sm:grid-cols-2 sm:px-7 lg:py-7">
-            <div className="min-w-0">
-              <label htmlFor="playground-start-year" className="mb-2 block text-[12px] font-bold text-[var(--text)]">Año</label>
-              <select
-                id="playground-start-year"
-                value={year}
-                onChange={(event) => { setYear(event.target.value); setSelectedStartQuestion("random"); }}
-                className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] font-semibold text-[var(--text)] outline-offset-2 focus:border-[var(--primary)]"
-              >
-                <option value="all">Todos los años</option>
-                {[...new Set(questionBank.map((question) => question.year).filter((value): value is number => value !== null))].sort((a, b) => b - a).map((value) => <option key={value} value={value}>{value}</option>)}
-              </select>
-            </div>
-
-            <div className="min-w-0">
-              <label htmlFor="playground-start-question" className="mb-2 block text-[12px] font-bold text-[var(--text)]">Primera pregunta</label>
-              <select
-                id="playground-start-question"
-                value={selectedStartQuestion}
-                onChange={(event) => setSelectedStartQuestion(event.target.value)}
-                disabled={!questions.length}
-                className="h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-[13px] font-semibold text-[var(--text)] outline-offset-2 focus:border-[var(--primary)] disabled:opacity-50"
-              >
-                <option value="random">Aleatoria</option>
-                {questions.map((question) => (
-                  <option key={question.id} value={question.id}>N.º {question.number} · {question.year ?? "Sin año"} · {question.collection}</option>
-                ))}
-              </select>
-            </div>
-          </motion.div>
-
-          <div className="border-t border-[var(--border)] px-5 py-5 sm:px-7">
-            <PlaygroundTopicPicker
-              selected={selectedUnitIds}
-              onChange={(next) => { setSelectedUnitIds(next); setSelectedStartQuestion("random"); }}
-              questionCounts={topicCounts}
-            />
-          </div>
           <div className="border-t border-[var(--border)] px-5 py-4 sm:px-7">
             <button type="button" aria-expanded={advancedOpen} aria-controls="playground-advanced-setup"
               onClick={() => setAdvancedOpen((value)=>!value)}
               className="flex w-full items-center justify-between gap-2 rounded-xl py-2 text-left text-[12px] font-extrabold text-[var(--text)]">
-              <span className="inline-flex items-center gap-2"><SlidersHorizontal size={17} className="text-[var(--primary)]"/> Ajustes avanzados <span className="text-[10px] font-semibold text-[var(--muted)]">· Ensayos y preguntas exactas</span></span>
-              <motion.span animate={{rotate:advancedOpen?180:0}} transition={{duration:.18}}><ChevronRight size={16}/></motion.span>
+              <span className="inline-flex items-center gap-2"> Ajustes avanzados <span className="text-[10px] font-semibold text-[var(--muted)]"></span></span>
+              <motion.span animate={{rotate:advancedOpen?90:0}} transition={{duration:.18}}><ChevronRight size={16}/></motion.span>
             </button>
-            <AnimatePresence initial={false}>
-              {advancedOpen && (
-                <motion.div id="playground-advanced-setup" initial={{opacity:0,height:0}} animate={{opacity:1,height:"auto"}}
-                  exit={{opacity:0,height:0}} transition={{duration:.22}} className="overflow-hidden">
-                  <div className="mt-3 border-t border-[var(--border)] pt-4">
-                    <PlaygroundAdvancedPicker questions={questionBank} sources={sources}
-                      selected={chosenQuestionIds} onChange={(next)=>{setChosenQuestionIds(next);setSelectedStartQuestion("random");}} />
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {advancedOpen && <Modal labelledBy="advanced-title" onDismiss={()=>setAdvancedOpen(false)}>
+              <div id="playground-advanced-setup">
+                <div className="study-heading"><h2 tabIndex={-1} id="advanced-title">Ensayos y preguntas</h2>
+                  <button onClick={()=>setAdvancedOpen(false)}>Listo</button>
+                </div>
+                <PlaygroundAdvancedPicker questions={questionBank} sources={sources}
+                  selected={chosenQuestionIds} onChange={(next)=>{setChosenQuestionIds(next);setSelectedStartQuestion("random");}} />
+              </div>
+            </Modal>}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--surface-2)] px-5 py-4 sm:px-7">
             <p className="text-[12px] leading-5 text-[var(--muted)]">
               {questions.length === 0
-                ? "No hay preguntas disponibles con esta combinación de ensayos, preguntas, año y subejes."
-                : questions.length + (questions.length === 1 ? " pregunta disponible" : " preguntas disponibles") + " · Una pregunta por pantalla"}
+                ? "Prueba con otros filtros."
+                : questions.length + (questions.length === 1 ? " pregunta disponible" : " preguntas disponibles")}
             </p>
+        {resumable && <section className="resume-box"><h2 className="font-bold">Sesión en curso</h2><p className="mt-2 text-sm text-[var(--muted)]">{Object.keys(resumable.answers).length} {Object.keys(resumable.answers).length===1?"respuesta guardada":"respuestas guardadas"}.</p><button className="soft-button mt-3 rounded-xl px-4 py-3 font-bold" onClick={resumePractice}>Continuar sesión</button>{resumable.questionIds?.some(id => !questionBank.some(q => q.id === id)) && <p className="mt-2 text-sm">Requiere importar el archivo para recuperar todas las preguntas.</p>}</section>}
             <button
               type="button"
               onClick={startPractice}
               disabled={!questions.length}
               className="tactile-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-6 text-[13px] font-extrabold disabled:cursor-not-allowed disabled:opacity-45"
             >
-              Comenzar práctica <ArrowRight size={17} />
+              {resumable ? "Nueva práctica" : "Comenzar práctica"}
             </button>
           </div>
-        </section>
-        <section className="mt-7" aria-labelledby="playground-recent-title">
-          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <h2 id="playground-recent-title" className="text-[18px] font-extrabold tracking-[-.025em] sm:text-[20px]">Últimas 5 preguntas</h2>
-              <p className="mt-1 text-[12px] leading-5 text-[var(--muted)]">Retoma las preguntas que abriste recientemente.</p>
-            </div>
-            {recentQuestionIds.length > 0 && (
-              <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-bold text-[var(--muted)]">
-                {recentQuestionIds.length} {recentQuestionIds.length === 1 ? "reciente" : "recientes"}
-              </span>
-            )}
-          </div>
-          <div className="surface overflow-hidden rounded-2xl">
-            {recentQuestionIds.length === 0 ? (
-              <div className="px-5 py-7 text-center sm:py-9">
-                <p className="text-[13px] font-bold text-[var(--text)]">Aún no hay preguntas en tu historial</p>
-                <p className="mt-1 text-[12px] text-[var(--muted)]">Cuando empieces a practicar, las últimas preguntas aparecerán aquí.</p>
-              </div>
-            ) : (
+          </aside>
+        </div>
+        {recentQuestionIds.length > 0 && <section className="mt-7" aria-labelledby="playground-recent-title">
+          <h2 id="playground-recent-title" className="mb-3 text-[19px] font-bold">Preguntas recientes</h2>
               <div className="divide-y divide-[var(--border)]">
                 {recentQuestionIds.map((id) => {
                   const question = questionBank.find((item) => item.id === id);
@@ -950,20 +912,14 @@ export function PlaygroundExperience() {
                   );
                 })}
               </div>
-            )}
-          </div>
-        </section>
-
-        <p className="mt-4 text-xs leading-5 text-[var(--muted)]">
-          El banco combina cuatro preguntas de ejemplo con tus ensayos importados de este navegador. Los ejemplos no son pruebas oficiales DEMRE; los años de demostración son referenciales. Los ensayos importados sin clasificación solo coinciden con «Todos los subejes».
-        </p>
+        </section>}
         </div>
         </>}
       </motion.div>
       )}
       </AnimatePresence>
       {isPracticing && (
-        <div key="playground-practice" aria-label="Modo práctica de Playground">
+        <div key="playground-practice" aria-label="Práctica libre">
           {current ? <ExternalQuestionWorkspace key={current.id}
             question={!current.stemBlocks && questionAssets.length ? { ...current, stemBlocks: [{ type: "text", text: current.stem }, ...questionAssets.map(asset => ({ type: "image", asset_id: asset.path, alt: `Ilustración de la pregunta ${current.number}` }))] } : current}
             assetUrls={new Map([...resourceUrls.byPath, ...resourceUrls.byId])}
@@ -974,7 +930,7 @@ export function PlaygroundExperience() {
               else if (sourceRecord) setImportedRecords(previous => ({ ...previous, [current.sourceId]: { ...sourceRecord } }));
             }}
             context="playground" sessionKey={`playground:${evidenceSession.current}`} number={position + 1} total={visibleOrder.length}
-            subtitle={`${current.collection} · ${position + 1} de ${visibleOrder.length}`}
+            subtitle={current.collection}
             selected={selectedAnswer ?? ""} onSelect={answer => setAnswers(previous => ({ ...previous, [current.id]: answer }))}
             locked={isRevealed || checking} checkedAnswer={isRevealed && current.correct !== null ? selectedAnswer : undefined} revealSolution={isRevealed && current.correct !== null}
             onReady={setSheetReady} busy={checking} onClose={() => { if (checkingRef.current) return; setPendingAction(null); setSettingsOpen(false); setIsPracticing(false); }}
@@ -1047,20 +1003,6 @@ export function PlaygroundExperience() {
                             <input type="checkbox" checked={draftSavedOnly} onChange={(event) => { setDraftSavedOnly(event.target.checked); setDraftQuestion("random"); }} />
                             Solo preguntas guardadas
                           </label>
-                          <div>
-                            <label htmlFor="playground-practice-question" className="mb-1 block text-[11px] font-bold">Primera pregunta</label>
-                            <select
-                              id="playground-practice-question"
-                              value={draftQuestion}
-                              onChange={(event) => setDraftQuestion(event.target.value)}
-                              className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] text-[var(--text)]"
-                            >
-                              <option value="random">Aleatoria</option>
-                              {draftQuestions.map((question) => (
-                                <option key={question.id} value={question.id}>N.º {question.number} · {question.year ?? "Sin año"} · {question.collection}</option>
-                              ))}
-                            </select>
-                          </div>
                         </div>
                         <div className="mt-3 flex items-center justify-between gap-2">
                           <span className="text-[11px] font-medium text-[var(--muted)]">{draftQuestions.length} disponibles</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Brand } from "@/components/culpeo";
 import Link from "next/link";
 import Script from "next/script";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -164,7 +165,7 @@ export function AuthForm({ mode, accountsAvailable = true, accountId }: Pick<Aut
   return <div className={styles.page}>
     <header className={styles.header}>
       <Link href="/" className={styles.backLink}><ArrowLeft size={18} aria-hidden="true" /><span>Volver</span></Link>
-      <Link href="/" className={styles.brand} aria-label="Paessed, inicio"><img className={styles.logoLight} src="/paessed-logo.svg" alt="PAESSED" width="154" height="28" /><img className={styles.logoDark} src="/paessed-logo-dark.svg" alt="PAESSED" width="154" height="28" /></Link>
+      <Link href="/" className={styles.brand} aria-label="Paessed, inicio"><Brand /></Link>
       <ThemeToggle />
     </header>
     <main className={styles.layout}>

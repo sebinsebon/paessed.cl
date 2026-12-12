@@ -20,9 +20,9 @@ function deleteExplanation(target: DeleteTarget): string {
   if (target.id === "exams") return "Se eliminarán todos los ensayos importados y su avance local. Los Gold de Default no se borrarán.";
   if (target.id === "sessions") return "Se borrarán respuestas, intentos y resultados locales. Se conservarán dibujos y preguntas marcadas.";
   if (target.id === "drawings") return "Se borrarán los trazos guardados en los ensayos, conservando las respuestas y las marcas.";
-  if (target.id === "marked") return "Se quitarán las marcas de ensayos y las preguntas guardadas del Playground.";
+  if (target.id === "marked") return "Se quitarán las marcas de ensayos y las preguntas guardadas de Práctica libre.";
   if (target.id === "diagnostic") return "Se eliminará el resultado del diagnóstico almacenado en este navegador.";
-  if (target.id === "playground") return "Se vaciará el historial de preguntas recientes del Playground.";
+  if (target.id === "playground") return "Se vaciará el historial de preguntas recientes de Práctica libre.";
   if (target.id === "preferences") return "Se eliminarán los ajustes y datos de perfil locales de PAESSED.";
   if (target.id === "learning") return "Se borrarán el diagnóstico, la ruta, el historial y las sesiones Default de este navegador. Los paquetes Gold se conservarán.";
   return "No se eliminarán claves desconocidas.";

@@ -57,6 +57,7 @@ export function QuestionWorkspace({
   mobile,
   modeLabel = "Aprender",
 }: QuestionWorkspaceProps) {
+  const random = modeLabel === "Práctica libre";
   const scrollRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   useEffect(() => {
@@ -97,8 +98,8 @@ export function QuestionWorkspace({
       >
         {mobile && <div className={styles.mobileHeader}>
           <button type="button" className={styles.iconButton} aria-label="Guardar y cerrar sesión" disabled={closeDisabled} onClick={onClose}><X size={22} /></button>
-          <div className={styles.segments} role="group" aria-label={subtitle}>{segments.map(step => <span key={step.number} className={styles.segment} data-answered={step.answered} aria-current={step.current ? "step" : undefined} aria-label={`Pregunta ${step.number}: ${step.current ? "actual" : step.answered ? "respondida" : "pendiente"}`} />)}</div>
-          <span className={styles.position} aria-label={subtitle}>{mobile.steps.find(step => step.current)?.number ?? mobile.steps.length}/{mobile.steps.length}</span>
+          {!random && <div className={styles.segments} role="group" aria-label={subtitle}>{segments.map(step => <span key={step.number} className={styles.segment} data-answered={step.answered} aria-current={step.current ? "step" : undefined} aria-label={`Pregunta ${step.number}: ${step.current ? "actual" : step.answered ? "respondida" : "pendiente"}`} />)}</div>}
+          {random ? <span>Práctica libre</span> : <span className={styles.position} aria-label={subtitle}>{mobile.steps.find(step => step.current)?.number ?? mobile.steps.length}/{mobile.steps.length}</span>}
           {mobile.menu}
         </div>}
         <div className={`${mobile ? styles.desktopHeader : ""} mx-auto flex min-h-[68px] w-full max-w-[1740px] flex-wrap items-center gap-2 px-4 py-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] lg:px-7`}>
@@ -116,9 +117,9 @@ export function QuestionWorkspace({
               <span className="sm:hidden">Volver</span>
             </button>
 
-            <span className="shrink-0 rounded-md bg-[var(--pg-soft)] px-2 py-1 text-[10px] font-bold leading-4">
+            {!random && <span className="shrink-0 rounded-md bg-[var(--pg-soft)] px-2 py-1 text-[10px] font-bold leading-4">
               N.º {number}
-            </span>
+            </span>}
 
             <QuestionTopicTags axis={axis} topic={topic} />
           </div>
@@ -127,16 +128,16 @@ export function QuestionWorkspace({
           <div className="order-3 min-w-0 w-full text-center lg:order-none lg:w-auto">
             <div className="flex min-w-0 flex-wrap items-center justify-center gap-1.5 text-[12px] font-extrabold tracking-tight sm:text-[13px]">
               <span className="whitespace-nowrap">
-                Matemática M1 <span className="text-[var(--primary)]">{modeLabel}</span>
+                {modeLabel}
               </span>
             </div>
-            <p className="mt-0.5 truncate text-center text-[9px] font-medium leading-tight text-[var(--pg-muted)]">
+            <p className="mt-0.5 truncate text-center text-[11px] font-medium leading-tight text-[var(--pg-muted)]">
               {subtitle}
             </p>
           </div>
 
           {/* Columna Derecha: Slot de Herramientas (Lápiz, IA, etc.) */}
-          <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 lg:ml-0 lg:justify-self-end">
+          <div className="viewer-tools ml-auto flex max-w-full flex-wrap items-center justify-end gap-1 lg:ml-0 lg:justify-self-end">
             {tools}
           </div>
         </div>
@@ -145,7 +146,7 @@ export function QuestionWorkspace({
         {panels}
 
         {/* Barra de progreso de 3px con color naranja */}
-        <div
+        {!random && <div
           role="progressbar"
           aria-label="Avance de la sesión"
           aria-valuemin={0}
@@ -157,7 +158,7 @@ export function QuestionWorkspace({
             className="h-full bg-[var(--primary)] transition-[width] duration-200 motion-reduce:transition-none"
             style={{ width: `${progressPercent}%` }}
           />
-        </div>
+        </div>}
       </header>
 
       {/* ==========================================================================
