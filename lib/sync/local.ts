@@ -22,7 +22,18 @@ export function setSyncOwner(value: string | null) {
 }
 export function devSandboxActive() { return typeof window !== "undefined" && (window as Window & { __PAESSED_DEV_SANDBOX__?: boolean }).__PAESSED_DEV_SANDBOX__ === true; }
 export function databaseName(value: string | null = owner) { return `${devSandboxActive() ? "paessed-dev:" : ""}${value ? `paessed-account-${value}-v3` : "paessed-learning"}`; }
-export function initialMeta(): SyncMeta { return { deviceId: crypto.randomUUID(), sequence: 0, revision: 0, generation: 0, catalogRevision: CATALOG_REVISION, cursor: 0 }; }
+function createDeviceId() {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  if (typeof crypto.getRandomValues === "function") {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+  }
+  return `device-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+export function initialMeta(): SyncMeta { return { deviceId: createDeviceId(), sequence: 0, revision: 0, generation: 0, catalogRevision: CATALOG_REVISION, cursor: 0 }; }
 export function scopedStorageKey(key: string) { return `${devSandboxActive() ? "paessed-dev:" : ""}${owner ? `paessed-account:${owner}:${key}` : key}`; }
 export function createAccountLearningState(value: string): LearningState {
   let seed = 2166136261;
