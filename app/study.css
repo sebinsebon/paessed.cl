@@ -264,31 +264,11 @@ dialog:has(#advanced-title) {width:min(720px,94vw)}
 .week-bar i {width:100%;background:var(--primary)}
 .study-goal {margin-top:12px}
 .study-hero {min-height:245px}
-@media (max-width:610px) {
-  .paessed-home .study-hero:has(> .study-scene) {
-    min-height:198px;
-    padding-block:clamp(23px,5vw,30px);
-  }
-  .paessed-home .study-scene + .study-copy h1 {
-    margin-top:0;
-    font-size:clamp(24px,6.3vw,28px);
-  }
-  .paessed-home .study-scene + .study-copy p {
-    max-width:min(55%,24ch);
-    text-wrap:balance;
-  }
-  .paessed-home .study-scene {
-    width:48%;
-    right:12px;
-    top:calc(50% + clamp(0px,78px - 13vw,20px));
-    bottom:auto;
-    transform:translateY(-50%);
-    mask-image:linear-gradient(90deg,transparent,#000 26%,#000 95%,transparent);
-  }
-}
+.paessed-home .study-cta svg {display:none}
 .home-stage {order:2;width:45%;margin-left:auto;display:grid;gap:10px;font-size:16px;font-weight:700}
 .home-stage div+div {display:flex;align-items:center;justify-content:space-between;gap:3px}
-.home-stage span {display:grid;place-items:center;aspect-ratio:1;width:10%;border-radius:50%;background:var(--surface-3);color:var(--muted);font-size:14px}
+.home-stage-heading span::before {content:" · "}
+.home-stage div+div span {display:grid;place-items:center;aspect-ratio:1;width:10%;border-radius:50%;background:var(--surface-3);color:var(--muted);font-size:14px}
 .home-stage [data-current=true]{background:var(--primary);color:#211810;box-shadow:0 3px var(--primary-pressed)}
 .home-stage [data-done=true]{background:var(--secondary-soft);color:var(--secondary)}
 .home-stage small,.session-caption {font-size:13px;color:var(--muted)}
@@ -319,8 +299,48 @@ dialog:has(#advanced-title) {width:min(720px,94vw)}
 .viewer-tools {gap:3px}
 .viewer-tools [data-testid=pen-toolbox]{border-right:1px solid var(--pg-border);padding-right:6px;margin-right:4px}
 @media(max-width:790px){
-.study-hero:has(.home-stage){flex-direction:column;align-items:start;gap:22px}
-.home-stage,.home-stage+.study-copy{width:100%}
+/* On phones the session, progress and action share a single reading order. */
+.paessed-home .study-hero {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  column-gap:8px;
+  min-height:0;
+  padding:20px 18px 22px;
+}
+.paessed-home .study-copy {display:contents}
+.paessed-home .study-copy > * {grid-column:1/-1}
+.paessed-home .study-copy h1 {margin:0;font-size:clamp(21px,6.2vw,26px);text-wrap:balance}
+.paessed-home .study-copy p {max-width:none;margin-top:7px;font-size:14px;line-height:1.5;text-wrap:balance}
+.paessed-home .study-copy .study-cta {order:3;gap:9px;margin-top:18px;width:100%}
+.paessed-home .study-cta svg {display:block}
+.paessed-home .study-scene + .study-copy h1 {grid-area:1/1}
+.paessed-home .study-scene {
+  grid-area:1/2;
+  position:static;
+  width:clamp(64px,20vw,94px);
+  transform:none;
+  mask-image:none;
+  opacity:1;
+}
+.paessed-home .study-scene g {display:none}
+.paessed-home .study-scene > path:first-of-type {opacity:.18}
+.paessed-home .study-scene > path[stroke] {stroke-width:9}
+.paessed-home .study-scene > circle {r:11;stroke-width:6}
+.session-caption {font-size:13px;color:var(--primary-accent);margin-bottom:7px}
+.home-stage {
+  grid-column:1/-1;
+  border-top:1px solid var(--line);
+  padding-top:13px;
+  margin:16px 0 0;
+  gap:9px;
+  width:100%;
+}
+.home-stage-heading {display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.home-stage-heading span {color:var(--muted);font-size:12px;font-weight:600}
+.home-stage-heading span::before {content:none}
+.home-stage small {display:none}
+.home-stage .chest {width:13%;max-width:44px;height:auto}
+.home-stage div+div span {font-size:12px;max-width:36px}
 .study-shortcuts a{padding:0 10px;gap:8px;font-size:13px}
 .journey nav{margin-left:0}
 .study-top .study-width{gap:1px}

@@ -223,7 +223,10 @@ export function Dashboard({ diagnostic, state, profile, examSessions, learningLo
           {notice}
           <section id="tour-mission" className="study-hero" aria-busy={learningLoading}>
             {ready && next ? <Link className="home-stage" href="/app/aprender">
-              <div>Tramo {Math.floor(next.position/7)+1} · {completedCount%7} de 7 sesiones</div>
+              <div className="home-stage-heading">
+                Tramo {Math.floor(next.position/7)+1}
+                <span>{completedCount%7} de 7 sesiones</span>
+              </div>
               <div>{Array.from({length:7},(_,i)=><span key={i} data-current={i===completedCount%7} data-done={i<completedCount%7}>{i<completedCount%7?<Check size={16}/>:Math.floor(next.position/7)*7+i+1}</span>)}<Chest earned={false}/></div>
               <small>{completedCount} sesiones completadas</small>
             </Link> : <StudyScene />}
@@ -232,7 +235,7 @@ export function Dashboard({ diagnostic, state, profile, examSessions, learningLo
               <h1>{learningLoading || learningError ? "Matemática M1" : title}</h1>
               <p>{learningLoading ? "Cargando tu avance…" : learningError || description}</p>
               {!learningLoading && !learningError && <Link className="tactile-primary study-cta" aria-label={cta} href={ready ? "/app/aprender" : diagnostic?.href ?? "/diagnostico"}>
-                {ready ? cta : <span>{saving ? "Guardar" : answered ? "Retomar" : "Empezar"}<span className="hidden sm:inline"> diagnóstico</span></span>}
+                {cta}<ArrowRight size={17} aria-hidden="true" />
               </Link>}
             </div>
           </section>

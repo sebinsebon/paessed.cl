@@ -24,21 +24,43 @@ async function openExam(page) {
   await page.locator('[data-ink-ready=true][data-ink-drawing=false]').waitFor();
 }
 
-test("the diagnosis graph fits inside the home banner and clears its action", async t => {
+test("mobile home groups the diagnosis or route above one full-width action", async t => {
   const page = await phone(t);
   await page.goto("/app/inicio");
   const banner = page.locator("#tour-mission[aria-busy=false]");
   await banner.locator(".study-cta").waitFor();
   await page.evaluate(() => document.fonts.ready);
-  for (const width of [320, 375, 390, 430, 555, 610]) {
-    await page.setViewportSize({ width, height: 963 });
+  const widths = [320, 350, 375, 390, 430, 555, 610, 768];
+  const measure = async width => {
+    await page.setViewportSize({ width, height: 958 });
     const card = await banner.boundingBox();
-    const graph = await banner.locator(".study-scene").boundingBox();
     const action = await banner.locator(".study-cta").boundingBox();
-    assert.ok(graph.x >= action.x + action.width && graph.x + graph.width <= card.x + card.width, String(width));
-    assert.ok(graph.y >= card.y && graph.y + graph.height <= card.y + card.height, String(width));
-    assert.ok(card.height < 230, String(width));
+    const copy = await banner.locator("p").boundingBox();
+    assert.equal(await banner.evaluate(el => el.scrollWidth - el.clientWidth), 0);
+    assert.ok(action.width >= card.width - 40 && action.y + action.height <= card.y + card.height, String(width));
+    assert.ok(copy.width >= action.width - 1 && copy.y + copy.height < action.y, String(width));
+    return { card, action, copy };
+  };
+  for (const width of widths) {
+    const {card, copy} = await measure(width);
+    const graph = await banner.locator(".study-scene").boundingBox();
+    const title = await banner.locator("h1").boundingBox();
+    assert.ok(graph.x >= title.x + title.width && graph.x + graph.width <= card.x + card.width, String(width));
+    assert.ok(graph.y >= card.y && graph.y + graph.height < copy.y, String(width));
+    assert.ok(card.height < 210, String(width));
   }
+  await page.getByRole("button", {name:"Modo demo", exact:true}).tap();
+  const stage = banner.locator(".home-stage");
+  await stage.waitFor();
+  for (const width of widths) {
+    const {card, action, copy} = await measure(width);
+    const progress = await stage.boundingBox();
+    assert.ok(progress.y > copy.y + copy.height && progress.y + progress.height < action.y, String(width));
+    assert.equal(await stage.locator("[data-current]").count(), 7);
+    assert.ok(card.height < 330, String(width));
+  }
+  await banner.getByRole("link", {name:"Ver mi ruta"}).tap();
+  await page.getByTestId("learning-route-node").first().waitFor();
 });
 
 test("mobile guides keep the spotlight clear and the controls on screen", async t => {
