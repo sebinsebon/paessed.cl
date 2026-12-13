@@ -44,10 +44,11 @@ test("mobile home groups the diagnosis or route above one full-width action", as
   for (const width of widths) {
     const {card, copy} = await measure(width);
     const graph = await banner.locator(".study-scene").boundingBox();
-    const title = await banner.locator("h1").boundingBox();
-    assert.ok(graph.x >= title.x + title.width && graph.x + graph.width <= card.x + card.width, String(width));
-    assert.ok(graph.y >= card.y && graph.y + graph.height < copy.y, String(width));
-    assert.ok(card.height < 210, String(width));
+    const action = await banner.locator(".study-cta").boundingBox();
+    assert.ok(await banner.locator(".study-scene-labels").isVisible());
+    assert.ok(graph.x >= card.x && graph.x + graph.width <= card.x + card.width, String(width));
+    assert.ok(graph.y > copy.y + copy.height && graph.y + graph.height < action.y, String(width));
+    assert.ok(card.height < 310, String(width));
   }
   await page.getByRole("button", {name:"Modo demo", exact:true}).tap();
   const stage = banner.locator(".home-stage");
