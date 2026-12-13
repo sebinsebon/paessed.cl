@@ -1,11 +1,11 @@
+import Reader from "./paessed-runtime/package-reader.js";
 import type { ImportedExamRecord } from "./local-imports";
 import { canonicalQuestionId } from "./question-identity.ts";
 
 const hashes = new WeakMap<ImportedExamRecord, Promise<string>>();
 const revisions = new WeakMap<ImportedExamRecord, Promise<string>>();
 async function digest(bytes: ArrayBuffer): Promise<string> {
-  const value = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(value), n => n.toString(16).padStart(2, "0")).join("");
+  return Reader.sha256(new Uint8Array(bytes));
 }
 export function personalSourceRevision(record: ImportedExamRecord): Promise<string> {
   let pending = revisions.get(record);
