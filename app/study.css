@@ -179,13 +179,14 @@ html.dark .study-symbol { color: var(--axis); }
 .original-brand img:last-child, html.dark .original-brand img:first-child { display:none; }
 html.dark .original-brand img:last-child { display:block; }
 .welcome {font-size:22px;letter-spacing:-.035em;font-weight:750}
-.study-heading button,.month-nav button { display:grid;place-items:center;color:var(--muted);width:34px;height:34px;border-radius:6px }
+.study-heading > button,.month-nav button { display:grid;place-items:center;color:var(--muted);width:34px;height:34px;border-radius:6px }
 .study-heading button:hover,.month-nav button:hover {background:var(--surface-3);color:var(--text)}
 .study-shortcuts a:hover,.study-goal:hover,.topic-board header>button:last-child:hover {text-decoration:underline;text-underline-offset:5px}
 .month-nav,.month-key,.topic-board header {display:flex;align-items:center;gap:14px}
 .month-nav {justify-content:space-between;margin:16px 0;font-weight:700;text-transform:none}
-.month-grid {display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:13px}
+.month-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;font-size:13px}
 .month-grid button,.month-key i {background:var(--surface-3);border-radius:5px;min-height:36px;font-weight:700}
+.month-grid button {width:100%;min-width:0}
 .month-grid [data-level="1"],.month-key i:nth-child(2) {background:color-mix(in srgb,var(--primary) 24%,var(--surface))}
 .month-grid [data-level="2"],.month-key i:nth-child(3) {background:#bf5917;color:white}
 .month-grid [data-level="3"],.month-key i:nth-child(4) {background:var(--primary);color:#20170f}
@@ -338,3 +339,20 @@ dialog:has(#advanced-title) {width:min(720px,94vw)}
 .walk .tactile-primary{padding:0 16px}
 .walk label{border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:12px;cursor:pointer;line-height:1.5}
 .walk input{accent-color:var(--primary);width:15px;height:15px}
+
+@media (max-width:1023px) {
+  .walk article { max-height:calc(100dvh - 164px); padding:12px 16px; overscroll-behavior:contain; }
+  .walk .guide-steps { margin:8px 0 12px; }
+  .walk h2 { font-size:18px; }
+  .walk p { margin-top:6px; font-size:13px; line-height:1.45; }
+  .walk footer { margin:10px 0; }
+  .walk label { padding-top:8px; }
+  .guide-ring { transition:none; }
+  .walk footer { position:sticky; bottom:-12px; padding:4px 0 8px; background:var(--surface-raised); }
+  .walk article { scroll-padding-bottom:60px; }
+}
+
+@media (pointer:coarse) {
+  input:not([type=checkbox],[type=radio]),select,textarea { font-size:16px; }
+  #playground-advanced-setup .study-heading { position:sticky; top:-24px; padding-block:8px; z-index:2; background:var(--surface); }
+}

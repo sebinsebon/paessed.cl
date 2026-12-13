@@ -9,16 +9,16 @@ test('diagnostic on a phone has only a fixed pencil before selecting, then confi
   await page.getByRole('button', { name: 'Empezar diagnóstico' }).click();
   await expect(page.getByRole('radio').first()).toBeVisible();
   const dock = page.getByTestId('mobile-review-dock');
-  const pencil = page.getByRole('button', { name: 'Desactivar lápiz', exact: true });
+  const pencil = page.getByRole('button', { name: 'Activar lápiz', exact: true });
   await expect(pencil).toBeVisible();
-  await expect(pencil).toHaveAttribute('aria-pressed', 'true');
+  await expect(pencil).toHaveAttribute('aria-pressed', 'false');
   await expect(dock).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Confirmar y continuar' })).toHaveCount(0);
+  await expect(dock.getByRole('button', { name: 'Continuar' })).toHaveCount(0);
   const before = await page.getByTestId('learning-question-scroll').evaluate(el => el.clientHeight);
   const pencilBefore = await pencil.boundingBox();
   await page.getByRole('radio').first().click();
   await expect(dock).toBeVisible();
-  const action = dock.getByRole('button', { name: 'Confirmar y continuar' });
+  const action = dock.getByRole('button', { name: 'Continuar' });
   await expect(action).toBeEnabled();
   await expect(action).toHaveCSS('background-color', 'rgb(16, 185, 129)');
   const pencilAfter = await pencil.boundingBox();
@@ -35,13 +35,13 @@ test('Default exams retain navigation without selecting an answer, but only one 
   await page.goto(bank.exams[0].href);
   await expect(page.getByRole('radio').first()).toBeVisible();
   const dock = page.getByTestId('mobile-review-dock');
-  await expect(page.getByRole('button', { name: 'Desactivar lápiz', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Desactivar lápiz', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Activar lápiz', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Activar lápiz', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(dock).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Abrir menú de la pregunta' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Herramientas de la pregunta' });
-  await expect(dialog.getByText('Navegación del ensayo')).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Ensayo' });
+  await expect(dialog.getByText('Mapa de preguntas')).toBeVisible();
   await dialog.getByRole('button', { name: 'Siguiente', exact: true }).click();
   await expect(page.getByTestId('learning-session')).toContainText('2 de');
   await expect(dock).toHaveCount(0);
@@ -63,8 +63,8 @@ test('Playground uses the same fixed pencil and presents Comprobar only after se
 
   const dock = page.getByTestId('mobile-review-dock');
   await expect(dock).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Desactivar lápiz', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Desactivar lápiz', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Activar lápiz', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Activar lápiz', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('radio').first().click();
   await expect(dock).toBeVisible();
   await expect(dock.getByRole('button', { name: 'Comprobar respuesta' })).toBeEnabled();

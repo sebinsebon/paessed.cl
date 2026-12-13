@@ -76,10 +76,12 @@ async function seed(page, meta = catalog[0], { correction = false, theme = 'ligh
   await page.goto('/app/aprender');
   await expect(page.getByRole('heading', { name: /Prepara tu ruta de M1|Aprender/, exact: true })).toBeVisible();
   await page.evaluate(({ theme, tutorial }) => {
+    localStorage.setItem('paessed:guide:3:setup', '1');
+    localStorage.setItem('paessed:guide:3:aprender', '1');
     localStorage.setItem('paessed-question-paper-theme', theme);
     if (!tutorial) {
-      localStorage.setItem('paessed-question-tour-v1-mobile', '1');
-      localStorage.setItem('paessed-question-tour-v1-desktop', '1');
+      localStorage.setItem('paessed-question-tour-v2-learn-mobile', '1');
+      localStorage.setItem('paessed-question-tour-v2-learn-desktop', '1');
     }
   }, { theme, tutorial });
   await writeState(page, fixtureState(meta, correction));

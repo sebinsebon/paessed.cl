@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { placeMobileGuide } from "@/components/mobile-guide";
 import { CircleHelp, BookOpen } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { scopedStorageKey } from "@/lib/sync/local";
@@ -23,9 +24,9 @@ function getSteps(mobile: boolean, context: Context): Step[] {
     {
       id: "pencil",
       selector: mobile ? '[data-testid="mobile-floating-pencil"]' : '[data-testid="pen-toolbox"]',
-      title: "El lápiz ya está activo",
+      title: mobile ? "Desliza para leer" : "El lápiz ya está activo",
       description: mobile
-        ? "Puedes empezar a escribir cálculos sobre la pregunta. El lápiz queda fijo abajo a la derecha; tócalo para cambiar entre dibujar y desplazarte."
+        ? "Desliza con un dedo para leer. Toca el lápiz de abajo para dibujar y vuelve a tocarlo para dejar de dibujar."
         : "Puedes escribir directamente sobre la pregunta. El lápiz y sus herramientas están en la barra superior; vuelve a pulsarlo para desactivar el dibujo.",
     },
     {
@@ -33,14 +34,14 @@ function getSteps(mobile: boolean, context: Context): Step[] {
       selector: '[data-testid="learning-paper-stem"]',
       title: "Dibuja y borra tus trazos",
       description: mobile
-        ? "Para borrar un trazo, haz doble toque directamente sobre él. Mira cómo desaparece en el ejemplo. También funciona sobre una alternativa; para desplazarte, usa dos dedos."
+        ? "Con el lápiz activo, dibuja con un dedo y desplázate con dos. Toca dos veces un trazo para borrarlo."
         : "Haz doble clic directamente sobre un trazo para borrarlo. Mira el ejemplo animado: dibuja, pulsa dos veces y desaparece. No necesitas activar la goma.",
     },
     {
       id: "answers",
       selector: '[role="radiogroup"] [role="radio"]',
       title: "Así funcionan las alternativas",
-      description: "Toca una alternativa para elegirla. Puedes dibujar encima si empiezas el trazo fuera de ella.",
+      description: "Toca una alternativa para elegirla. Con el lápiz activo, arrastra para dibujar encima sin elegirla.",
     },
     {
       id: "tools",
@@ -60,13 +61,13 @@ function getSteps(mobile: boolean, context: Context): Step[] {
     },
     {
       id:"figure",selector:mobile?'[data-testid="mobile-question-menu"]':'[data-testid="desktop-question-menu"]',
-      title:"Herramientas de la hoja", description:"Pulsa una figura para ampliarla o arrastra para dibujar encima. Desde el menú puedes activar el cronómetro y volver a abrir esta guía."
+      title:"Herramientas de la hoja", description:"Toca una figura para ampliarla. Con el lápiz activo puedes dibujar sobre ella. Desde el menú puedes activar el cronómetro y volver a abrir esta guía."
     },
     {
       id: "actions",
       selector: '[role="radiogroup"]',
       title: "Responde cuando estés listo",
-      description: action + " La tinta queda detrás de los botones de acción y no impide pulsarlos.",
+      description: action,
     },
   ];
 }
@@ -82,6 +83,8 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [focus, setFocus] = useState<FocusRect | null>(null);
+  const [mobileTop, setMobileTop] = useState(12);
+  const initialScroll = useRef(0);
   const checked = useRef<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const steps = getSteps(mobile, context);
@@ -109,12 +112,18 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
 
   const close = () => {
     try { localStorage.setItem(tourKey(mobile,context), "1"); } catch { /* No persistent storage. */ }
+    if (mobile) {
+      const scroll = panelRef.current?.closest('[data-testid="learning-session"]')?.querySelector('[data-testid="learning-question-scroll"]');
+      if (scroll) scroll.scrollTop = initialScroll.current;
+    }
     setOpen(false);
     setIndex(0);
   };
 
   useEffect(() => {
     if (!open) return;
+    const panel = panelRef.current;
+    if (panel) panel.scrollTop = 0;
     const target = Array.from(document.querySelectorAll<HTMLElement>(step.selector))
       .find(element => !!element.getClientRects().length)
       ?? document.querySelector<HTMLElement>('[data-testid="learning-question-scroll"]');
@@ -124,6 +133,19 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
     const measure = () => {
       frame = 0;
       if (!active || !target?.getClientRects().length) { setFocus(null); return; }
+      if (mobile && panel) {
+        if (step.id === "ink") {
+          setMobileTop((window.innerHeight - panel.offsetHeight) / 2);
+          setFocus(null);
+          return;
+        }
+        const scroll = target.closest('[data-testid="learning-question-scroll"]');
+        const { cardTop, ...area } = placeMobileGuide(target, panel, scroll);
+        setMobileTop(cardTop);
+        setFocus(previous => previous && Object.keys(area).every(key =>
+          previous[key as keyof FocusRect] === area[key as keyof FocusRect]) ? previous : area);
+        return;
+      }
       const rect = target.getBoundingClientRect();
       const pad = 7;
       const width = window.innerWidth, height = window.innerHeight;
@@ -140,7 +162,7 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     // The question has its own scroll region; move the target into view only
     // when needed, then follow it while the user moves through the tutorial.
-    if (target?.closest('[data-testid="learning-question-scroll"]')) {
+    if (!mobile && target?.closest('[data-testid="learning-question-scroll"]')) {
       const bounds = target.getBoundingClientRect();
       if (bounds.bottom > window.innerHeight - 80 || bounds.top < 66) {
         target.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
@@ -152,6 +174,7 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
     if (target) {
       observer = new ResizeObserver(schedule);
       observer.observe(target);
+      if (panel && mobile) observer.observe(panel);
     }
     return () => {
       active = false;
@@ -160,10 +183,11 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
       window.removeEventListener("resize", schedule);
       document.removeEventListener("scroll", schedule, true);
     };
-  }, [open, step.selector, index, reducedMotion]);
+  }, [open, mobile, step.id, step.selector, index, reducedMotion]);
 
   useEffect(() => {
     if (!open) return;
+    initialScroll.current = panelRef.current?.closest('[data-testid="learning-session"]')?.querySelector('[data-testid="learning-question-scroll"]')?.scrollTop ?? 0;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const first = panelRef.current?.querySelector<HTMLButtonElement>("button");
     first?.focus({ preventScroll: true });
@@ -181,8 +205,10 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
 
   if (!open) return null;
   const shade = "absolute pointer-events-auto bg-black/55";
-  const cardTop = !!focus && focus.top > windowHeight(mobile) * .56;
-  const panelPlacement = cardTop ? { top: mobile ? 75 : 20 } : { bottom: mobile ? 16 : 24 };
+  const cardTop = !!focus && focus.top > window.innerHeight * .56;
+  const panelPlacement = mobile
+    ? { top: mobileTop, maxHeight: step.id === "ink" ? "calc(100dvh - 24px)" : "calc(100dvh - 164px)" }
+    : cardTop ? { top: 20 } : { bottom: 24 };
 
   return <>
     <div data-testid="question-tour" className="pointer-events-none fixed inset-0 z-[115]" aria-hidden="true">
@@ -201,7 +227,7 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
     </div>
     <motion.div ref={panelRef} role="dialog" aria-modal="true" aria-label="Recorrido del visor de preguntas"
       data-testid="question-tour-panel" data-step={step.id} onKeyDown={onKeys}
-      layout
+      layout={!mobile}
       initial={reducedMotion ? false : { opacity: 0, y: 12, scale: .98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{
@@ -211,7 +237,7 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
         scale: { duration: reducedMotion ? 0 : .25, ease: [.22, 1, .36, 1] },
       }}
       style={panelPlacement}
-      className={`fixed inset-x-3 z-[130] mx-auto max-h-[calc(100dvh-96px)] w-[calc(100%-24px)] ${step.id === "ink" ? mobile ? "max-w-xl" : "max-w-3xl" : "max-w-md"} overflow-y-auto rounded-2xl border border-[var(--pg-border)] bg-[var(--pg-bg)] p-4 text-[var(--pg-fg)] shadow-[0_16px_48px_#0005] transition-[max-width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] sm:p-5`}
+      className={`fixed inset-x-3 z-[130] mx-auto max-h-[calc(100dvh-96px)] w-[calc(100%-24px)] ${step.id === "ink" ? mobile ? "max-w-xl" : "max-w-3xl" : "max-w-md"} overscroll-contain overflow-y-auto rounded-2xl border border-[var(--pg-border)] bg-[var(--pg-bg)] p-4 text-[var(--pg-fg)] shadow-[0_16px_48px_#0005] transition-[max-width] duration-300 ease-[cubic-bezier(.22,1,.36,1)] sm:p-5`}
     >
       <AnimatePresence initial={false} mode="wait">
         <motion.div key={step.id} data-testid="question-tour-step-content"
@@ -220,7 +246,7 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
           exit={reducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8, scale: .99 }}
           transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 530, damping: 37, mass: .7 }}>
       <div className="flex items-start gap-3">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--pg-selected)] text-[var(--primary)]"><BookOpen size={19} /></div>
+        <div className={`${mobile ? "hidden" : "grid"} h-10 w-10 shrink-0 place-items-center rounded-xl bg-[var(--pg-selected)] text-[var(--primary)]`}><BookOpen size={19} /></div>
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-extrabold uppercase tracking-widest text-[var(--pg-muted)]">Primer recorrido · {index + 1}/{steps.length}</div>
           <h2 className="mt-1 text-base font-extrabold">{step.title}</h2>
@@ -233,7 +259,7 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
       <div className="mt-4 flex gap-1.5" aria-hidden="true">
         {steps.map((item, i) => <span key={item.id} className="h-1 flex-1 rounded-full transition-colors duration-300" style={{ background: i <= index ? "var(--primary)" : "var(--pg-border)" }} />)}
       </div>
-      <div className="mt-4 flex items-center justify-between gap-2">
+      <div className="sticky bottom-0 mt-4 flex items-center justify-between gap-2 bg-[var(--pg-bg)]">
         <button type="button" onClick={close} className="min-h-10 rounded-lg px-2 text-xs font-bold text-[var(--pg-muted)]">Omitir</button>
         <div className="flex items-center gap-2">
           {index > 0 && <button type="button" onClick={() => setIndex(i => i - 1)}
@@ -248,9 +274,4 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
       </div>
     </motion.div>
   </>;
-}
-
-// Read only while rendering a mounted, client-side walkthrough.
-function windowHeight(mobile: boolean) {
-  return typeof window === "undefined" ? (mobile ? 800 : 900) : window.innerHeight;
 }

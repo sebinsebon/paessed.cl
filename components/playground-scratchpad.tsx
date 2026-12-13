@@ -169,6 +169,10 @@ export function PlaygroundScratchpad({
   const onPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     if (!enabled) return;
     blockedInkClick.current = null;
+    if (pendingInkSelection.current && !(event.target as Element).closest('[role="radio"]')) {
+      clearTimeout(pendingInkSelection.current.timeout);
+      pendingInkSelection.current = null;
+    }
     if (singlePointer) {
       contacts.current.add(event.pointerId);
       if (event.pointerType === "touch") {
@@ -216,7 +220,7 @@ export function PlaygroundScratchpad({
           previous.button === button && previous.target === inkStroke &&
           performance.now() - previous.time < 340 &&
           Math.hypot(previous.x - event.clientX, previous.y - event.clientY) < 24;
-        if (doubleInkTap && previous) {
+        if (previous) {
           clearTimeout(previous.timeout);
           pendingInkSelection.current = null;
         }
@@ -429,6 +433,9 @@ export function PlaygroundScratchpad({
   };
   useEffect(() => {
     if (!enabled && singlePointer) {
+      if (pendingInkSelection.current) clearTimeout(pendingInkSelection.current.timeout);
+      pendingInkSelection.current = null;
+      blockedInkClick.current = null;
       activePointer.current = null; contacts.current.clear(); touchPositions.current.clear(); touchGesture.current = false;
       touchPanY.current = null; liveStrokeRef.current = null; lastTap.current = null; clearOptionTap(); schedulePaint();
     }

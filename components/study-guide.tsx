@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Check, ChevronLeft, Compass, X } from "lucide-react";
+import { placeMobileGuide } from "./mobile-guide";
 import { useSyncIdentity } from "./use-sync-identity";
 
 type Point = [selector:string,title:string,detail:string];
@@ -123,7 +124,15 @@ function Walk({points,name,step,go,close}:{points:Point[];name:string;step:numbe
     const target=visible(selector);
     const box=card.current!, frame=ring.current!;
     if(!target){if(step+1<points.length)go(step+1);else close();return}
+    box.scrollTop=0;
     const layout=()=>{
+      if (window.matchMedia("(max-width:1023px)").matches) {
+        const scroll = target.closest(".study-mobile") ? null : document.scrollingElement;
+        const focus = placeMobileGuide(target, box, scroll);
+        Object.assign(box.style,{left:(innerWidth-box.offsetWidth)/2+"px",top:focus.cardTop+"px"});
+        Object.assign(frame.style,{left:focus.left+"px",top:focus.top+"px",width:focus.right-focus.left+"px",height:focus.bottom-focus.top+"px"});
+        return;
+      }
       const r=target.getBoundingClientRect(),w=box.offsetWidth,h=box.offsetHeight;
       const gap=21;
       let x=Math.max(14,Math.min(innerWidth-w-14,r.left+(r.width-w)/2)),y=r.bottom+gap;
@@ -134,7 +143,7 @@ function Walk({points,name,step,go,close}:{points:Point[];name:string;step:numbe
       Object.assign(frame.style,{left:r.left-6+"px",top:r.top-6+"px",width:r.width+12+"px",height:r.height+12+"px"});
     };
     const rect=target.getBoundingClientRect();
-    if(rect.top<10||rect.bottom>innerHeight-15)target.scrollIntoView({block:"center",behavior:"instant"});
+    if(innerWidth>=1024 && (rect.top<10||rect.bottom>innerHeight-15))target.scrollIntoView({block:"center",behavior:"instant"});
     box.focus({preventScroll:true});
     layout();
     const resize=new ResizeObserver(layout);resize.observe(box);resize.observe(target);

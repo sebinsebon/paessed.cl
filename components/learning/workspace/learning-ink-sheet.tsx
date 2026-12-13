@@ -1,5 +1,7 @@
 "use client";
 
+import { PHONE_LAYOUT } from "./phone-layout";
+
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import { PlaygroundScratchpad, type InkPointerHandlers, type PlaygroundInkStroke } from "@/components/playground-scratchpad";
 
@@ -35,7 +37,7 @@ export function LearningInkSheet({ storageKey, enabled, mode, color, children, o
     if (validStrokes(value)) { setStrokes(value); setSheet(null); }
     else if (value && typeof value === "object" && "version" in value && value.version === 2) {
       const saved = value as Sheet;
-      if (validStrokes(saved.strokes) && Number.isFinite(saved.width) && saved.width > 0 && Number.isFinite(saved.height) && saved.height > 0) {
+      if (validStrokes(saved.strokes) && saved.strokes.length && Number.isFinite(saved.width) && saved.width > 0 && Number.isFinite(saved.height) && saved.height > 0) {
         setSheet(saved); setStrokes(saved.strokes); callbacks.current.onLockChange?.(true);
       }
     }
@@ -48,7 +50,7 @@ export function LearningInkSheet({ storageKey, enabled, mode, color, children, o
     if (!root || !scroll || !parent) return;
     const measure = () => {
       const top = root.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop;
-      const height = Math.max(180, scroll.clientHeight - top - parseFloat(getComputedStyle(scroll).paddingBottom));
+      const height = Math.max(0, Math.floor(scroll.clientHeight - top - parseFloat(getComputedStyle(scroll).paddingBottom)));
       const width = parent.clientWidth;
       setPaperSpace(previous => previous.width === width && previous.height === height ? previous : { width, height });
     };
@@ -85,7 +87,7 @@ export function LearningInkSheet({ storageKey, enabled, mode, color, children, o
     const root = sheetRef.current;
     if (!root) return null;
     return { version: 2, width: root.offsetWidth, height: root.offsetHeight,
-      layout: window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop",
+      layout: window.matchMedia(PHONE_LAYOUT).matches ? "mobile" : "desktop",
       optionLayout: root.querySelector<HTMLElement>('[role="radiogroup"]')?.dataset.layout, strokes };
   };
   const save = (next: PlaygroundInkStroke[]) => {
@@ -93,8 +95,8 @@ export function LearningInkSheet({ storageKey, enabled, mode, color, children, o
     setStrokes(next);
     if (!base) return;
     const value = { ...base, strokes: next };
-    setSheet(value);
-    callbacks.current.onLockChange?.(true);
+    setSheet(next.length ? value : null);
+    callbacks.current.onLockChange?.(next.length > 0);
     memory.set(storageKey, value);
     try { callbacks.current.onStrokesChange?.(next); localStorage.setItem(storageKey, JSON.stringify(value)); callbacks.current.onError?.(""); }
     catch { callbacks.current.onError?.("Los trazos siguen en memoria, pero no pudieron guardarse. No cierres esta pestaña si quieres conservarlos."); }
@@ -132,11 +134,9 @@ export function LearningInkSheet({ storageKey, enabled, mode, color, children, o
           onLostPointerCapture={optionTapToSelect ? event => inputHandlers.current?.cancel(event) : undefined}
           style={{ position: "relative", display: "flow-root", minHeight: paperSpace.height,
             ...(optionTapToSelect && enabled ? { cursor: mode === "eraser" ? 'url("/cursors/eraser.svg") 7 26, crosshair' : "crosshair" } : {}),
-            ...(sheet ? { width: sheet.width, minHeight: sheet.height, transform: `scale(${zoom})`, transformOrigin: "top left" } : {}) }}>
+            ...(sheet ? { width: sheet.width, minHeight: sheet.height, zoom } : {}) }}>
           {children}
-          <PlaygroundScratchpad enabled={enabled && ready} mode={mode} color={color} strokes={strokes} onChange={save} singlePointer doubleTapErase optionTapToSelect={optionTapToSelect} inputHandlersRef={inputHandlers} onInteractionStart={() => {
-            if (!sheet) { const value = dimensions(); if (value) { setSheet(value); callbacks.current.onLockChange?.(true); } }
-          }} />
+          <PlaygroundScratchpad enabled={enabled && ready} mode={mode} color={color} strokes={strokes} onChange={save} singlePointer doubleTapErase optionTapToSelect={optionTapToSelect} inputHandlersRef={inputHandlers} />
         </div>
       </div>
     </div>

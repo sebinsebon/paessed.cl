@@ -1,0 +1,160 @@
+// Run against npm run local. All answers and ink stay in isolated browser contexts.
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { chromium, webkit } = require("playwright");
+const baseURL = process.env.PAESSED_LOCAL_URL || "http://127.0.0.1:3210";
+
+async function phone(t, engine = chromium) {
+  const browser = await engine.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({
+    baseURL, viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+  });
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.addInitScript(() => localStorage.setItem("paessed:guide:3:skip", "1"));
+  t.after(() => assert.deepEqual(errors, []));
+  return page;
+}
+
+async function openExam(page) {
+  await page.goto("/app/ensayos");
+  await page.getByRole("link", { name: /^Practicar:/ }).first().tap();
+  await page.locator('[data-ink-ready=true][data-ink-drawing=false]').waitFor();
+}
+
+test("mobile guides keep the spotlight clear and the controls on screen", async t => {
+  const page = await phone(t);
+  for (const route of ["inicio", "aprender", "playground", "ensayos", "perfil"]) {
+    await page.goto("/app/" + route);
+    await page.locator(".study-top").getByRole("button", { name: "Guía rápida" }).tap();
+    const guide = page.locator(".walk");
+    await guide.waitFor();
+    for (let step = 0; step < 15; step++) {
+      const ring = await guide.locator(".guide-ring").boundingBox();
+      const card = await guide.locator("article").boundingBox();
+      assert.ok(ring.height > 0 && (ring.y + ring.height <= card.y || card.y + card.height <= ring.y), route + " step " + step);
+      assert.ok(card.y >= 0 && card.y + card.height <= 568);
+      const next = guide.locator(".tactile-primary");
+      const last = (await next.innerText()).includes("Entendido");
+      await next.tap();
+      if (last) break;
+    }
+    await guide.waitFor({ state: "hidden" });
+  }
+});
+
+for (const engine of [chromium, webkit]) test(engine.name() + " phone viewer keeps the last answer clear before and after selection", async t => {
+  const page = await phone(t, engine);
+  await openExam(page);
+  const pen = page.getByTestId("mobile-floating-pencil");
+  const option = page.getByRole("radio").last();
+  for (const [width, height] of [[320,568], [375,667], [390,844], [430,932], [844,390]]) {
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(w => innerWidth === w, width);
+    assert.equal(await pen.getAttribute("aria-pressed"), "false");
+    for (const chosen of [true,false]) {
+      await option.evaluate(el => el.scrollIntoView({ block: "end", behavior: "instant" }));
+      const r = await option.boundingBox();
+      const footer = await page.getByTestId("learning-session-actions").boundingBox();
+      assert.ok(r.y + r.height <= footer.y + 1 && footer.y + footer.height <= height + 1);
+      assert.ok(await option.evaluate(el => {
+        const rect = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(rect.right - 6, rect.bottom - 6));
+      }));
+      await option.tap();
+      await page.locator('[role=radio]:last-child[aria-checked=' + chosen + ']').waitFor();
+      await page.getByTestId("mobile-review-dock").waitFor({ state: chosen ? "visible" : "hidden" });
+    }
+  }
+});
+
+test("importing a real package fits the phone and its questions open in reading mode", async t => {
+  const page = await phone(t);
+  await page.goto("/app/ensayos/importar");
+  await page.locator("input[type=file]").setInputFiles(require("node:path").join(__dirname, "fixtures/tesla-renderer.paessed"));
+  await page.getByRole("button", {name:"Importar ensayo", exact:true}).tap();
+  await page.getByRole("button", {name:"Importado", exact:true}).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await page.getByRole("link", {name:"Ver en Mis ensayos"}).tap();
+  await page.getByRole("link", {name:/^Practicar:/}).first().tap();
+  await page.locator('[data-ink-ready=true][data-ink-drawing=false]').waitFor();
+  await page.getByRole("radio").last().tap();
+  await page.getByTestId("mobile-review-dock").getByRole("button", {name:"Siguiente"}).tap();
+});
+
+test("the question tour shows the reading gesture, fits and restores the question", async t => {
+  const page = await phone(t);
+  await openExam(page);
+  await page.getByTestId("mobile-question-menu").tap();
+  await page.getByRole("button", {name:"Recorrido de ayuda"}).tap();
+  const panel = page.getByTestId("question-tour-panel");
+  await panel.waitFor();
+  assert.match(await panel.innerText(), /Desliza con un dedo/);
+  for (let i = 0; i < 8; i++) {
+    const next = panel.getByRole("button", {name:/Siguiente|Entendido/});
+    await page.waitForFunction(() => {
+      const panel = document.querySelector('[data-testid=question-tour-panel]');
+      const r = panel.getBoundingClientRect();
+      const outline = document.querySelector('[data-testid=question-tour] [style*="outline"]')?.getBoundingClientRect();
+      return r.bottom <= innerHeight && panel.scrollHeight === panel.clientHeight &&
+        (!outline || r.bottom <= outline.top || r.top >= outline.bottom);
+    });
+    await next.tap();
+  }
+  await panel.waitFor({state:"hidden"});
+  assert.equal(await page.getByTestId("learning-question-scroll").evaluate(el => el.scrollTop), 0);
+  await page.getByTestId("learning-paper-stem").locator("img").first().tap();
+  await page.getByRole("button", {name:"Ampliar figura más"}).tap();
+  await page.getByRole("button", {name:"Cerrar ampliar figura"}).tap();
+});
+
+test("one finger scrolls in reading mode, ink and two-finger pan do not answer", async t => {
+  const page = await phone(t);
+  await openExam(page);
+  const client = await page.context().newCDPSession(page);
+  await client.send("Emulation.setTouchEmulationEnabled", {enabled:true, maxTouchPoints:2});
+  const scroll = page.getByTestId("learning-question-scroll");
+  const pen = page.getByTestId("mobile-floating-pencil");
+  const drag = async (points, dx, dy) => {
+    const send = (type, touchPoints) => client.send("Input.dispatchTouchEvent", { type, touchPoints });
+    if (points.length > 1) await send("touchStart", points.slice(0,1));
+    await send("touchStart", points);
+    for (let i = 1; i <= 10; i++) {
+      await send("touchMove", points.map(({ x, y, id }) => ({ x: x + dx*i/10, y: y + dy*i/10, id })));
+    }
+    // Rest the finger before release so the next tap isn't consumed by inertia.
+    await page.waitForTimeout(180);
+    await send("touchEnd", []);
+  };
+  const ink = () => page.evaluate(() => {
+    const key = Object.keys(localStorage).find(key => key.includes("paessed-learning-ink:"));
+    return key ? JSON.parse(localStorage[key]).strokes?.length ?? 0 : 0;
+  });
+  await drag([{x:110,y:360,id:1}], 0, -180);
+  assert.ok(await scroll.evaluate(el => el.scrollTop > 0));
+  assert.equal(await page.evaluate(() => window.getSelection().toString()), "");
+  assert.equal(await ink(), 0);
+  await pen.tap();
+  await page.locator('[data-ink-drawing=true]').waitFor();
+  await scroll.evaluate(el => el.scrollTop = 0);
+  await drag([{x:80,y:350,id:1},{x:175,y:350,id:2}], 0, -130);
+  assert.ok(await scroll.evaluate(el => el.scrollTop > 80));
+  assert.equal(await ink(), 0);
+  const option = page.getByRole("radio").last();
+  await option.evaluate(el => el.scrollIntoView({block:"end"}));
+  const r = await option.boundingBox();
+  const x = Math.round(r.x + 20), y = Math.round(r.y + r.height / 2);
+  await drag([{x,y,id:1}], 80, 0);
+  assert.equal(await ink(), 1);
+  await page.touchscreen.tap(x+40,y);
+  await page.touchscreen.tap(x+40,y);
+  assert.equal(await ink(), 0);
+  assert.equal(await page.locator('[role=radio][aria-checked=true]').count(), 0);
+  await pen.tap();
+  await option.tap();
+  await page.getByTestId("mobile-review-dock").getByRole("button", {name:"Siguiente"}).tap();
+  await page.getByText("2/65", {exact:true}).waitFor();
+  assert.equal(await pen.getAttribute("aria-pressed"), "false");
+});

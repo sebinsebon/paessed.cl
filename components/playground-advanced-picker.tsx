@@ -92,7 +92,7 @@ export function PlaygroundAdvancedPicker({ questions, sources, selected, onChang
                   onClick={()=>setExpanded((items)=>items.includes(source.id)?items.filter((id)=>id!==source.id):[...items,source.id])}
                   className="flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1 text-left">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12px] font-extrabold text-[var(--text)]">{source.name}</span>
+                    <span className="block break-words sm:truncate text-[12px] font-extrabold text-[var(--text)]">{source.name}</span>
                     <span className="block text-[10px] leading-4 text-[var(--muted)]">{source.imported?"Importado · ":"Catálogo · "}{chosen} de {sourceQuestions.length} preguntas</span>
                   </span>
                   <motion.span animate={{rotate:open?180:0}} transition={{duration:reduced?0:.18}} className="text-[var(--muted)]"><ChevronDown size={16}/></motion.span>
@@ -106,7 +106,7 @@ export function PlaygroundAdvancedPicker({ questions, sources, selected, onChang
                     className="overflow-hidden">
                     <div className="border-t border-[var(--border)] bg-[var(--surface-2)] p-3">
                       <p className="mb-3 text-[10px] leading-4 text-[var(--muted)]">Marca las preguntas por número. Pasa el cursor o selecciona un número para ver su enunciado.</p>
-                      <div className="grid max-h-[210px] grid-cols-7 gap-1.5 overflow-y-auto p-0.5 sm:grid-cols-10">
+                      <div className="grid max-h-[210px] grid-cols-[repeat(auto-fit,minmax(38px,1fr))] gap-1.5 overflow-y-auto p-0.5 sm:grid-cols-10">
                         {shown.map((q) => {
                           const active=selectedSet.has(q.id);
                           return (
@@ -117,7 +117,7 @@ export function PlaygroundAdvancedPicker({ questions, sources, selected, onChang
                               title={q.stem.slice(0,190)}
                               whileTap={reduced?undefined:{scale:.9}}
                               transition={{duration:reduced?0:.13}}
-                              className={`aspect-square min-w-0 rounded-[7px] border text-[10px] font-extrabold tabular-nums transition-[background-color,border-color,color] focus-visible:outline-2 focus-visible:outline-[var(--primary)] ${active?"border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]":"border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--primary)]"}`}>
+                              className={`aspect-square min-w-0 rounded-[7px] border text-xs sm:text-[10px] font-extrabold tabular-nums transition-[background-color,border-color,color] focus-visible:outline-2 focus-visible:outline-[var(--primary)] ${active?"border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]":"border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--primary)]"}`}>
                               {q.number}
                             </motion.button>
                           );

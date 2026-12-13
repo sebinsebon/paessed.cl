@@ -230,9 +230,9 @@ export function LocalStorageDashboard() {
           <div className="space-y-2">
             {report.exams.map((exam) => (
               <motion.div layout key={exam.id} data-testid={"storage-exam-" + exam.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3.5">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12px] font-extrabold" title={exam.title}>{exam.title}</p>
-                  <p className="mt-1 truncate text-[10px] text-[var(--muted)]" title={exam.fileName}>{exam.fileName} · {exam.questionCount} preguntas</p>
+                <div className="min-w-0 basis-full [overflow-wrap:anywhere] sm:flex-1">
+                  <p className="sm:truncate text-[12px] font-extrabold" title={exam.title}>{exam.title}</p>
+                  <p className="mt-1 sm:truncate text-[10px] text-[var(--muted)]" title={exam.fileName}>{exam.fileName} · {exam.questionCount} preguntas</p>
                   <p className="mt-1 text-[11px] font-semibold text-[var(--muted)]">
                     Uso estimado: <span className="font-extrabold text-[var(--text)]">{formatStorageBytes(exam.estimatedBytes)}</span>
                     {exam.archiveBytes > 0 && " · Archivo: " + formatStorageBytes(exam.archiveBytes)}

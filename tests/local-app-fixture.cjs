@@ -11,8 +11,9 @@ async function enableLocalApp(page, baseURL, { showQuestionTour = false, account
     Object.defineProperty(window, "__PAESSED_DEV_SANDBOX__", { get: () => undefined, set: () => {} });
     if (!showQuestionTour) {
       for (const prefix of ["", ...accountIds.map(id => `paessed-account:${id}:`)]) {
-        localStorage.setItem(`${prefix}paessed-question-tour-v1-mobile`, "1");
-        localStorage.setItem(`${prefix}paessed-question-tour-v1-desktop`, "1");
+        for (const context of ["learn","exam","diagnostic","playground"]) {
+          for (const device of ["mobile","desktop"]) localStorage.setItem(`${prefix}paessed-question-tour-v2-${context}-${device}`, "1");
+        }
       }
     }
   }, { showQuestionTour, accountIds });

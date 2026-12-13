@@ -8,6 +8,7 @@
     "test:inicio-ui": "playwright test --config tests/inicio-cuentas.config.cjs",
     "dev": "next dev",
     "local": "node scripts/local.mjs",
+    "test:mobile": "node --test tests/mobile-study.test.cjs",
     "test:local": "node --test tests/local-study.test.cjs",
     "build": "next build",
     "test:curriculum": "node --experimental-strip-types --test tests/m1-curriculum.test.mjs",

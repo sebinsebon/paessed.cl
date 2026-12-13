@@ -63,7 +63,7 @@ dialog:has(.pack-body)::backdrop {background:#000b;backdrop-filter:blur(6px)}
 .xp-result{position:relative;isolation:isolate;color:#ffb672;--hue:26;--speed:1.15s}
 .xp-result[data-xp="20"]{color:#75f1ff;--hue:188;--speed:.94s}
 .xp-result[data-xp="30"]{color:#ffdc64;--hue:46;--speed:.72s}
-.xp-result:before{content:"";position:absolute;width:410px;aspect-ratio:1;background:repeating-conic-gradient(currentColor 0deg,transparent 7deg,transparent 16deg);mask-image:radial-gradient(#000,transparent 70%);opacity:.28;animation:halo 26s linear infinite}
+.xp-result:before{content:"";pointer-events:none;position:absolute;width:min(410px,100%);aspect-ratio:1;background:repeating-conic-gradient(currentColor 0deg,transparent 7deg,transparent 16deg);mask-image:radial-gradient(#000,transparent 70%);opacity:.28;animation:halo 26s linear infinite}
 @keyframes halo{to{transform:rotate(360deg)}}
 .xp-result aside{position:absolute;inset:50%;pointer-events:none}
 .xp-result i{position:absolute;width:5px;height:11px;background:currentColor;box-shadow:0 0 12px currentColor;opacity:0;animation:burst 1.5s ease-out both}
@@ -120,7 +120,7 @@ dialog .study-recent {margin:0}
 @media(max-width:740px){.exam-shortcut button{left:10%;font-size:11px}}
 
 .pack-body .study-cta:hover,.pack-body .study-cta:active {transform:none}
-.pack-body .study-cta {display:flex;margin:4px auto 0}
+.pack-body .study-cta {position:relative;display:flex;margin:4px auto 0}
 
 .question-index button{border:1px solid var(--pg-border);border-radius:5px;font-size:13px;font-weight:700}
 .question-index header,.question-index footer,.question-index span {display:flex;align-items:center;gap:6px;color:var(--pg-muted);font-size:13px}
@@ -177,3 +177,16 @@ dialog .study-recent {margin:0}
 .wheel-controls button:has(svg){display:flex;gap:7px;justify-content:center}
 
 .collectible:not([data-live]):not(:hover) .card-spin{transition:transform .55s cubic-bezier(.24,1.52,.45,1)}
+
+@media (max-width:540px), (max-height:540px) {
+  dialog:has(.pack-body) { padding-block:20px; overflow-x:hidden; overflow-y:auto; }
+  .pack-body h2 { font-size:clamp(19px,5.5vw,24px); padding-inline:12px; }
+  .pack-body .pack-close { top:-12px; right:0; z-index:3; }
+  .wheel-controls { gap:4px; padding:0 8px 4px; }
+  .wheel-controls button { padding:0 7px; font-size:13px; }
+  .foil-wheel { height:min(42dvh,calc(100dvh - 210px)); min-height:110px; }
+  .xp-result { height:clamp(145px,calc(100dvh - 255px),380px); }
+  .xp-result .collectible { width:auto; height:83%; max-width:85%; }
+  .pack-body .replay { margin-top:12px; }
+  .pack-body:has(.xp-result) { overflow:clip; overflow-clip-margin:12px; }
+}

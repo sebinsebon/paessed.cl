@@ -1,5 +1,7 @@
 "use client";
 
+import { PHONE_LAYOUT } from "./phone-layout";
+
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { X } from "lucide-react";
 import styles from "./mobile-question.module.css";
@@ -14,7 +16,7 @@ export function QuestionDialog({ title, onClose, children, wide = false, paperSt
     // stable keyboard return point for the mobile tool menu in that case.
     const active = document.activeElement as HTMLElement | null;
     const origin = returnFocusRef?.current ?? (active && active !== document.body && !dialog?.contains(active) ? active : document.querySelector<HTMLElement>('[aria-label="Abrir menú de la pregunta"][aria-expanded="true"]'));
-    const mobile = matchMedia("(max-width: 767px)").matches;
+    const mobile = matchMedia(PHONE_LAYOUT).matches;
     if (mobile || wide) dialog?.showModal(); else dialog?.show();
     const fit = () => {
       if (!dialog || (!mobile && !wide)) return;

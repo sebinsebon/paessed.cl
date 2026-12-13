@@ -1,5 +1,7 @@
 "use client";
 
+import { PHONE_LAYOUT } from "./phone-layout";
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./mobile-question.module.css";
 
@@ -20,7 +22,7 @@ export function AdaptiveAlternatives({ children, frozen, contentKey }: { childre
       const saved = group.closest<HTMLElement>("[data-ink-option-layout]")?.dataset.inkOptionLayout;
       if (saved === "grid" || saved === "column") { setLayout(saved); return; }
       if (frozenRef.current) return;
-      if (!matchMedia("(max-width: 767px)").matches) { setLayout("column"); return; }
+      if (!matchMedia(PHONE_LAYOUT).matches) { setLayout("column"); return; }
       let fits = group.clientWidth > 100;
       for (const content of group.querySelectorAll<HTMLElement>("[data-option-content]")) {
         if (!fits) break;

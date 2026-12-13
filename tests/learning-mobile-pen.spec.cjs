@@ -1,10 +1,11 @@
 const { test, expect } = require('@playwright/test');
 const { catalog, NODE_ID, seed } = require('./learning-mobile-helpers.cjs');
 
-test('phone pencil starts enabled, menu tools remain separate and eraser removes only touched strokes', async ({ page }, testInfo) => {
+test('phone pencil starts off, menu tools remain separate and eraser removes only touched strokes', async ({ page }, testInfo) => {
   const meta = catalog[0];
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await seed(page, meta);
+  await page.getByRole('button', { name: 'Activar lápiz', exact: true }).click();
   const sheet = page.getByTestId('learning-ink-sheet');
   await expect(sheet).toHaveAttribute('data-ink-ready', 'true');
   await expect(page.getByTestId('mobile-review-dock')).toHaveCount(0);
@@ -36,15 +37,14 @@ test('phone pencil starts enabled, menu tools remain separate and eraser removes
   await expect(eraser).toBeVisible();
   await eraser.click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Activar lápiz', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: 'Desactivar goma', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(canvas).toHaveCSS('cursor', /eraser\\.svg/);
   await page.mouse.click(box.x + 60, box.y + 30);
   await expect.poll(read).toEqual([keep]);
 
-  await page.getByRole('button', { name: 'Activar lápiz', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Desactivar lápiz', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Desactivar goma', exact: true }).click();
   await menu.click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Ajustes del lápiz', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Lápiz y tinta', exact: true }).click();
   const panel = page.getByRole('dialog', { name: 'Herramientas de dibujo', exact: true });
   await expect(panel).toBeVisible();
   await expect(panel).toHaveCSS('animation-name', /pen-dialog-in/);
@@ -57,6 +57,7 @@ test('phone pencil starts enabled, menu tools remain separate and eraser removes
 test('answer button depresses while held, before selecting on release, even with the pencil already active', async ({ page }) => {
   const meta = catalog[0];
   await seed(page, meta);
+  await page.getByRole('button', { name: 'Activar lápiz', exact: true }).click();
   const pencil = page.getByRole('button', { name: 'Desactivar lápiz', exact: true });
   await expect(pencil).toHaveAttribute('aria-pressed', 'true');
   const option = page.getByRole('radio').first();
@@ -96,6 +97,7 @@ test('touch drag can begin inside an alternative, draw across its edge, and stil
   const meta = catalog[0];
   await page.setViewportSize({ width: 390, height: 650 });
   await seed(page, meta);
+  await page.getByRole('button', { name: 'Activar lápiz', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Desactivar lápiz' })).toHaveAttribute('aria-pressed', 'true');
   const option = page.getByRole('radio').first();
   await option.scrollIntoViewIfNeeded();
@@ -127,6 +129,7 @@ test('touch drag can begin inside an alternative, draw across its edge, and stil
 test('double tap on a stroke crossing an option erases it instead of selecting the answer', async ({ page }) => {
   const meta = catalog[0];
   await seed(page, meta);
+  await page.getByRole('button', { name: 'Activar lápiz', exact: true }).click();
   const option = page.getByRole('radio').first();
   await option.scrollIntoViewIfNeeded();
   await expect(page.getByRole('button', { name: 'Desactivar lápiz', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -160,6 +163,7 @@ test('double tap on a stroke crossing an option erases it instead of selecting t
 test('review and next animate in only after choosing an alternative; the button sits above ink', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await seed(page);
+  await page.getByRole('button', { name: 'Activar lápiz', exact: true }).click();
   const review = page.getByTestId('mobile-review-dock');
   const pencil = page.getByRole('button', { name: 'Desactivar lápiz', exact: true });
   await expect(pencil).toBeVisible();
@@ -183,11 +187,9 @@ test('review and next animate in only after choosing an alternative; the button 
   expect(afterSelection.x).toBeCloseTo(initialPencil.x, 0);
   expect(afterSelection.y).toBeCloseTo(initialPencil.y, 0);
   expect(await scroll.evaluate(el => el.clientHeight)).toBe(initialHeight);
-  const layering = await page.evaluate(() => ({
-    footer: parseInt(getComputedStyle(document.querySelector('[data-testid="learning-session-actions"]')).zIndex, 10),
-    canvas: parseInt(getComputedStyle(document.querySelector('[data-testid="learning-ink-sheet"] canvas')).zIndex, 10),
-  }));
-  expect(layering.footer).toBeGreaterThan(layering.canvas);
+  const footer = await page.getByTestId('learning-session-actions').boundingBox();
+  const paper = await scroll.boundingBox();
+  expect(paper.y + paper.height).toBeLessThanOrEqual(footer.y + 1);
 
   await action.click();
   const next = review.getByRole('button', { name: /Continuar|Siguiente pregunta|Ver resultado/ });
@@ -200,6 +202,7 @@ test('mobile ink pans with two touches and draws directly over lower alternative
   const meta = catalog[0];
   await page.setViewportSize({ width: 390, height: 560 });
   await seed(page, meta);
+  await page.getByRole('button', { name: 'Activar lápiz', exact: true }).click();
   const sheet = page.getByTestId('learning-ink-sheet');
   await expect(sheet).toHaveAttribute('data-ink-ready', 'true');
   await expect(page.getByRole('button', { name: 'Desactivar lápiz', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -261,6 +264,7 @@ test('mobile ink pans with two touches and draws directly over lower alternative
 
 test('fast eraser movement removes every crossed stroke, without bringing earlier strokes back', async ({ page }) => {
   await seed(page, catalog[0]);
+  await page.getByRole('button', { name: 'Activar lápiz', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Desactivar lápiz', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const canvas = page.getByTestId('learning-ink-sheet').locator('canvas');
   const box = await canvas.boundingBox();
@@ -371,9 +375,9 @@ test('pen quick actions remain visible until pencil is toggled off, including on
 test('pencil settings respect reduced motion preferences', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await seed(page);
-  await expect(page.getByRole('button', { name: 'Desactivar lápiz', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Activar lápiz', exact: true })).toHaveAttribute('aria-pressed', 'false');
   await page.getByRole('button', { name: 'Abrir menú de la pregunta', exact: true }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Ajustes del lápiz', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Lápiz y tinta', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Herramientas de dibujo' })).toHaveCSS('animation-name', 'none');
 });
 
@@ -381,6 +385,7 @@ for (const correct of [true, false]) test(`selection toggles before confirmation
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const meta = catalog[0];
   await seed(page, meta);
+  await page.getByRole('button', { name: 'Activar lápiz', exact: true }).click();
   const option = page.getByRole('radio').nth(correct ? meta.correct.charCodeAt(0) - 65 : (meta.correct === 'A' ? 1 : 0));
   const check = page.getByRole('button', { name: 'Comprobar', exact: true });
   await option.click(); await expect(check).toBeEnabled();

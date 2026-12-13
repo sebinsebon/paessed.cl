@@ -1,16 +1,16 @@
 const { test, expect } = require('@playwright/test');
 const { seed, openNode } = require('./learning-mobile-helpers.cjs');
 
-test('first mobile question offers a five-step spotlight only once and can replay from the menu', async ({ page }, testInfo) => {
+test('first mobile question offers a spotlight only once and can replay from the menu', async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await seed(page, undefined, { tutorial: true });
   const guide = page.getByTestId('question-tour-panel');
   await expect(guide).toBeVisible();
   await expect(guide).toHaveAttribute('data-step', 'pencil');
-  await expect(guide).toContainText('El lápiz ya está activo');
-  await expect(page.getByTestId('mobile-floating-pencil')).toHaveAttribute('aria-pressed', 'true');
+  await expect(guide).toContainText('Desliza para leer');
+  await expect(page.getByTestId('mobile-floating-pencil')).toHaveAttribute('aria-pressed', 'false');
 
-  for (const step of ['ink', 'answers', 'tools', 'actions']) {
+  for (const step of ['ink', 'answers', 'tools', 'save', 'figure', 'actions']) {
     await guide.getByRole('button', { name: 'Siguiente' }).click();
     await expect(guide).toHaveAttribute('data-step', step);
     if (step === 'ink') {
@@ -29,11 +29,11 @@ test('first mobile question offers a five-step spotlight only once and can repla
   await expect(guide).toContainText('Responde cuando estés listo');
   await expect(guide.getByTestId('question-tour-ink-demo')).toHaveCount(0);
   await guide.getByRole('button', { name: 'Atrás' }).click();
-  await expect(guide).toHaveAttribute('data-step', 'tools');
+  await expect(guide).toHaveAttribute('data-step', 'figure');
   await guide.getByRole('button', { name: 'Siguiente' }).click();
   await guide.getByRole('button', { name: 'Entendido' }).click();
   await expect(guide).toHaveCount(0);
-  expect(await page.evaluate(() => localStorage.getItem('paessed-question-tour-v1-mobile'))).toBe('1');
+  expect(await page.evaluate(() => localStorage.getItem('paessed-question-tour-v2-learn-mobile'))).toBe('1');
 
   await page.reload();
   await openNode(page);
@@ -76,7 +76,7 @@ test('desktop tour highlights the top toolbox, drawing starts on, and answer act
   await expect(guide).toHaveAttribute('data-step', 'ink');
   await expect(demo).toBeVisible();
   await guide.getByRole('button', { name: 'Omitir' }).click();
-  expect(await page.evaluate(() => localStorage.getItem('paessed-question-tour-v1-desktop'))).toBe('1');
+  expect(await page.evaluate(() => localStorage.getItem('paessed-question-tour-v2-learn-desktop'))).toBe('1');
 
   const option = page.getByRole('radio').first();
   await expect(option).toBeEnabled();

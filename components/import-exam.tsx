@@ -354,7 +354,7 @@ export function ImportExamPanel({ embedded = false, animateHeading = true, onBac
         </div>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_380px]">
+      <div className="grid grid-cols-1 gap-4 [overflow-wrap:anywhere] xl:grid-cols-[minmax(0,1.2fr)_380px]">
         <section className="space-y-4">
           <div
             onDragEnter={(event) => { event.preventDefault(); setDragging(true); }}
@@ -381,8 +381,8 @@ export function ImportExamPanel({ embedded = false, animateHeading = true, onBac
                   <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.12em] text-[var(--muted)]">
                     <PackageCheck size={15} className={parsed.fatalError ? "text-red-500" : "text-emerald-500"} />Vista previa
                   </div>
-                  <h2 className="mt-2 truncate text-xl font-extrabold">{parsed.summary.title}</h2>
-                  <p className="mt-1 truncate text-xs text-[var(--muted)]">{parsed.summary.fileName}</p>
+                  <h2 className="mt-2 sm:truncate text-xl font-extrabold">{parsed.summary.title}</h2>
+                  <p className="mt-1 sm:truncate text-xs text-[var(--muted)]">{parsed.summary.fileName}</p>
                 </div>
                 <span className={"shrink-0 rounded-full px-3 py-1.5 text-[10px] font-extrabold " + (parsed.fatalError || parsed.summary.issues.length > 0 ? "bg-amber-100 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300" : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300")}>
                   {parsed.fatalError ? "NO IMPORTABLE" : parsed.summary.issues.length ? "CON ADVERTENCIAS" : "LISTO"}

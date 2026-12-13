@@ -1,5 +1,7 @@
 "use client";
 
+import { PHONE_LAYOUT } from "./workspace/phone-layout";
+
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Bookmark, Check, CircleHelp, Clock, Eraser, Grid3X3, Info, Menu, Move, Pencil, RotateCcw, Settings, Trash2, X, ZoomIn } from "lucide-react";
 import { PaessedBlocks } from "@/components/paessed-blocks";
@@ -71,27 +73,19 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
   const [tourReplay, setTourReplay] = useState(0);
   const [tourOpen, setTourOpen] = useState(false);
   const reducedMotion = useReducedMotion();
-  const [mobileViewport, setMobileViewport] = useState(false);
-  const previousMobile = useRef(false);
-  // Initialize before the first visible phone paint to avoid a flash of "pen off".
+  const [mobileInk, setMobileInk] = useState(false);
   useLayoutEffect(() => {
-    const query = window.matchMedia("(max-width: 767px)");
-    const sync = () => {
-      const mobile = query.matches;
-      // Each newly opened mobile question begins in drawing mode. A manual
-      // toggle stays respected until the viewport next enters mobile.
-      if (mobile && !previousMobile.current) {
-        setTool("pen");
-        drawing.setDrawingEnabled(true);
-      }
-      previousMobile.current = mobile;
-      setMobileViewport(mobile);
-    };
+    const query = window.matchMedia(PHONE_LAYOUT);
+    const sync = () => setMobileInk(query.matches);
     sync(); query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
-  }, [drawing.setDrawingEnabled]);
-  // Every question viewer uses the same touch-first ink interaction on phones.
-  const mobileInk = mobileViewport;
+  }, []);
+  useLayoutEffect(() => {
+    if (mobileInk) {
+      setTool("pen");
+      drawing.setDrawingEnabled(false);
+    }
+  }, [mobileInk, scratchpadKey, drawing.setDrawingEnabled]);
   const [sheetReady, setSheetReady] = useState(false);
   const [inkLocked, setInkLocked] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
@@ -119,7 +113,7 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
     const footerElement = footerRef.current;
     if (!footerElement) return;
     const sync = () => {
-      if (!matchMedia("(max-width: 767px)").matches || !(showAiHelp || customAiHelp || renderAiHelp)) { setNarrow(false); return; }
+      if (!matchMedia(PHONE_LAYOUT).matches || !(showAiHelp || customAiHelp || renderAiHelp)) { setNarrow(false); return; }
       const ai = footerElement.querySelector<HTMLButtonElement>("[data-testid=post-error-ai-help] button, [data-external-ai] button") ?? bodyAiRef.current?.querySelector<HTMLButtonElement>("button");
       if (!ai) { setNarrow(false); return; }
       const actions = Array.from(footerElement.querySelectorAll<HTMLButtonElement>("button")).filter(button => button !== ai && button.getClientRects().length);
@@ -259,16 +253,16 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
         <footer><span>Respondida</span><span>Pendiente</span><span><Bookmark size={12} fill="currentColor"/>Marcada</span></footer>
       </div>}
       {panel === "drawing" && <>
-        <p className={styles.drawingHint}>Puedes dibujar sobre el enunciado y todas las alternativas. En celular, desliza con dos dedos para recorrer la pregunta. Si hay tinta sobre una alternativa, toca dos veces el trazo para borrarlo sin elegir esa respuesta; un solo toque la selecciona. También puedes usar la goma.</p>
+        <p className={styles.drawingHint}>Puedes dibujar sobre el enunciado y todas las alternativas. En celular, desliza con un dedo para leer o con dos si activaste el lápiz o la goma. Si hay tinta sobre una alternativa, toca dos veces el trazo para borrarlo sin elegir esa respuesta; un solo toque la selecciona. También puedes usar la goma.</p>
         <div className={styles.drawingTools}>
-          <button type="button" aria-label="Dibujar" aria-pressed={tool === "pen"} onClick={() => { setTool("pen"); drawing.setDrawingEnabled(true); }}><Pencil size={19} /></button>
-          <button type="button" aria-label="Borrar trazo" aria-pressed={tool === "eraser"} onClick={() => { setTool("eraser"); drawing.setDrawingEnabled(true); }}><Eraser size={19} /></button>
-          {INKS.map(ink => <button type="button" key={ink} aria-label={`Color de tinta ${ink}`} aria-pressed={color === ink && tool === "pen"} onClick={() => { setColor(ink); setTool("pen"); drawing.setDrawingEnabled(true); }}><span className="h-5 w-5 rounded-full border border-slate-400/40" style={{ backgroundColor: ink }} /></button>)}
+          <button type="button" aria-label="Dibujar" aria-pressed={drawing.drawingEnabled && tool === "pen"} onClick={() => { setTool("pen"); drawing.setDrawingEnabled(true); }}><Pencil size={19} /></button>
+          <button type="button" aria-label="Borrar trazo" aria-pressed={drawing.drawingEnabled && tool === "eraser"} onClick={() => { setTool("eraser"); drawing.setDrawingEnabled(true); }}><Eraser size={19} /></button>
+          {INKS.map(ink => <button type="button" key={ink} aria-label={`Color de tinta ${ink}`} aria-pressed={drawing.drawingEnabled && color === ink && tool === "pen"} onClick={() => { setColor(ink); setTool("pen"); drawing.setDrawingEnabled(true); }}><span className="h-5 w-5 rounded-full border border-slate-400/40" style={{ backgroundColor: ink }} /></button>)}
           <button type="button" aria-label="Deshacer último trazo" onClick={() => inkControls.current?.undo()}><RotateCcw size={19} /></button>
           <button type="button" aria-label="Borrar todos los trazos" onClick={() => inkControls.current?.clear()}><Trash2 size={19} /></button>
         </div>
         <button type="button" className={styles.menuButton} onClick={() => { drawing.setDrawingEnabled(false); setPanel(null); }}><Move size={19} />Desplazar</button>
-        <button type="button" className={`${styles.menuButton} font-bold`} onClick={() => setPanel(null)}>Listo, dibujar</button>
+        <button type="button" className={`${styles.menuButton} font-bold`} onClick={() => { if (!drawing.drawingEnabled) setTool("pen"); drawing.setDrawingEnabled(true); setPanel(null); }}>Listo, dibujar</button>
       </>}
     </QuestionDialog>}
     {figure !== null && figures[figure] && <QuestionDialog returnFocusRef={panelTrigger} title="Ampliar figura" wide onClose={() => setFigure(null)} paperStyle={paperStyle(theme)}>
@@ -285,14 +279,14 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
     floatingPen: <button type="button"
       className={styles.floatingPencil}
       data-testid="mobile-floating-pencil"
-      aria-label={drawing.drawingEnabled && tool === "pen" ? "Desactivar lápiz" : "Activar lápiz"}
-      aria-pressed={drawing.drawingEnabled && tool === "pen"}
+      aria-label={!drawing.drawingEnabled ? "Activar lápiz" : tool === "eraser" ? "Desactivar goma" : "Desactivar lápiz"}
+      aria-pressed={drawing.drawingEnabled}
       disabled={!sheetReady || busy}
       onClick={() => {
-        if (drawing.drawingEnabled && tool === "pen") { drawing.setDrawingEnabled(false); setPanel(null); }
+        if (drawing.drawingEnabled) { drawing.setDrawingEnabled(false); setPanel(null); }
         else { setTool("pen"); drawing.setDrawingEnabled(true); }
       }}
-    ><Pencil size={22} aria-hidden="true" /></button>,
+    >{drawing.drawingEnabled && tool === "eraser" ? <Eraser size={22} aria-hidden="true" /> : <Pencil size={22} aria-hidden="true" />}</button>,
     menu: <button type="button" data-testid="mobile-question-menu" className={styles.iconButton} aria-label="Abrir menú de la pregunta" aria-expanded={panel !== null} onClick={() => setPanel(previous=>previous==="menu"?null:"menu")}><Menu size={22} /></button>,
     footer: <div className={styles.footerRow}><div className={styles.mobileOnly}><MobilePenButton enabled={drawing.drawingEnabled} disabled={!sheetReady || busy} mode={tool} onActivate={() => { setTool("pen"); drawing.setDrawingEnabled(true); }} onDeactivate={() => { drawing.setDrawingEnabled(false); setPanel(null); }} onErase={() => setTool(current => current === "eraser" ? "pen" : "eraser")} onSettings={() => setPanel(previous=>previous==="drawing"?null:"drawing")} /></div><div ref={footerRef} className={styles.footerMain}><div className={drawing.drawingEnabled ? styles.desktopOnly : undefined}>{footer(false, narrow ? null : help)}</div>{drawing.drawingEnabled && <button type="button" className={styles.penExit} onClick={() => drawing.setDrawingEnabled(false)}><Move size={18} />Desplazar</button>}</div></div>,
   }}>
