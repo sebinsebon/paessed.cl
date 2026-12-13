@@ -24,6 +24,23 @@ async function openExam(page) {
   await page.locator('[data-ink-ready=true][data-ink-drawing=false]').waitFor();
 }
 
+test("the diagnosis graph fits inside the home banner and clears its action", async t => {
+  const page = await phone(t);
+  await page.goto("/app/inicio");
+  const banner = page.locator("#tour-mission[aria-busy=false]");
+  await banner.locator(".study-cta").waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 375, 390, 430, 555, 610]) {
+    await page.setViewportSize({ width, height: 963 });
+    const card = await banner.boundingBox();
+    const graph = await banner.locator(".study-scene").boundingBox();
+    const action = await banner.locator(".study-cta").boundingBox();
+    assert.ok(graph.x >= action.x + action.width && graph.x + graph.width <= card.x + card.width, String(width));
+    assert.ok(graph.y >= card.y && graph.y + graph.height <= card.y + card.height, String(width));
+    assert.ok(card.height < 230, String(width));
+  }
+});
+
 test("mobile guides keep the spotlight clear and the controls on screen", async t => {
   const page = await phone(t);
   for (const route of ["inicio", "aprender", "playground", "ensayos", "perfil"]) {
