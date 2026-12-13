@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="es" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
-        {devActive && <script dangerouslySetInnerHTML={{ __html: "window.__PAESSED_DEV_SANDBOX__ = true;" + (local ? "window.__PAESSED_LOCAL_STUDY__ = true;" : "") }} />}
+        {(devActive || publicStudyDemo()) && <script dangerouslySetInnerHTML={{ __html: "window.__PAESSED_DEV_SANDBOX__ = true;" + (local ? "window.__PAESSED_LOCAL_STUDY__ = true;" : "") }} />}
       </head>
       <body className={plusJakarta.variable}>
         <ThemeProvider>
