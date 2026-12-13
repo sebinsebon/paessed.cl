@@ -350,20 +350,6 @@ dialog:has(#advanced-title) {width:min(720px,94vw)}
 .paessed-home .study-hero:has(.home-stage) .study-copy p {max-width:none;margin-top:7px;font-size:14px;line-height:1.5;text-wrap:balance}
 .paessed-home .study-hero:has(.home-stage) .study-copy .study-cta {order:3;gap:9px;margin-top:18px;width:100%}
 .paessed-home .study-hero:has(.home-stage) .study-cta svg {display:block}
-.paessed-home .study-scene {
-  grid-column:1/-1;
-  order:1;
-  position:static;
-  justify-self:center;
-  width:min(100%,200px);
-  margin-top:10px;
-  transform:none;
-  mask-image:none;
-  opacity:1;
-}
-.paessed-home .study-scene-grid {opacity:.28}
-.paessed-home .study-scene-axes path:not(:first-child) {opacity:.55}
-.paessed-home .study-scene-labels {font-size:25px}
 .session-caption {font-size:13px;color:var(--primary-accent);margin-bottom:7px}
 .home-stage {
   grid-column:1/-1;
