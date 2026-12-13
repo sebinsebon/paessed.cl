@@ -48,6 +48,8 @@ test("mobile guides keep the spotlight clear and the controls on screen", async 
 for (const engine of [chromium, webkit]) test(engine.name() + " phone viewer keeps the last answer clear before and after selection", async t => {
   const page = await phone(t, engine);
   await openExam(page);
+  const table = page.locator(".paessed-table-wrap").first();
+  assert.equal(await table.evaluate(el => el.scrollWidth - el.clientWidth), 0);
   const pen = page.getByTestId("mobile-floating-pencil");
   const option = page.getByRole("radio").last();
   for (const [width, height] of [[320,568], [375,667], [390,844], [430,932], [844,390]]) {

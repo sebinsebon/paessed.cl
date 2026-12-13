@@ -140,7 +140,7 @@
  .scroll > div::before { content:""; flex:0 1 12px; }
  .scroll > div > * { flex-shrink:0; }
  .sheet { --fit-phone-math:1; }
- .sheet :global(.paessed-table td) { padding:.35em .23em; min-width:3.2em; overflow-wrap:normal; }
+ .sheet :global(.paessed-blocks .paessed-table td) { padding:.35em .23em; min-width:3.2em; overflow-wrap:normal; }
  @media (max-width:360px) { .sheet :global(.paessed-table) { font-size:15px; } }
  .viewport .scroll img { -webkit-user-drag:none; }
  .option:has(:global(.zoom-choice)) .optionStatus { flex-basis:32px; }
