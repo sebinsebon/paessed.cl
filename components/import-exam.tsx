@@ -1,5 +1,6 @@
 "use client";
 
+import { createLocalId } from "@/lib/sync/local";
 import JSZip from "jszip";
 import {readPaessed, validatePaessed} from "@/lib/paessed-package";
 import { findFinalJson } from "@/lib/resource-zip";
@@ -198,7 +199,7 @@ function buildSummary(finalJson: unknown, file: File, packageFiles: string[], fi
   if (missingRefs.length > 0) issues.push(String(missingRefs.length) + " referencias a assets no existen dentro del paquete.");
 
   return {
-    id: crypto.randomUUID(),
+    id: createLocalId(),
     title: inferTitle(finalJson, file.name),
     fileName: file.name,
     fileSizeBytes: file.size,

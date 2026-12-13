@@ -18,7 +18,7 @@ import { DEFAULT_EXAMS } from "@/lib/default-exams";
 import { blockAssetIds } from "@/lib/imported-resources";
 import { DEFAULT_QUESTION_INDEX,defaultBankPlaceholders,loadQuestionContent } from "@/lib/learning/catalog";
 import { recordEvidence } from "@/lib/learning/evidence";
-import { readPlaygroundSession, savePlaygroundSession, listSavedQuestions, scopedStorageKey, LOCAL_CHANGED, type PracticeSession } from "@/lib/sync/local";
+import { createLocalId, readPlaygroundSession, savePlaygroundSession, listSavedQuestions, scopedStorageKey, LOCAL_CHANGED, type PracticeSession } from "@/lib/sync/local";
 import type { ImportedExamRecord } from "@/lib/local-imports";
 import { ImportedExamSummary,listImportedExams } from "@/lib/local-imports";
 import { type M1UnitId } from "@/lib/m1-curriculum";
@@ -503,7 +503,7 @@ export function PlaygroundExperience() {
     const meta = DEFAULT_QUESTION_INDEX.find(q=>q.id===current.id);
     if (!meta) return;
     let active = true;
-    if (!evidenceSession.current) evidenceSession.current = crypto.randomUUID();
+    if (!evidenceSession.current) evidenceSession.current = createLocalId();
     void recordEvidence({type:"expose",questionId:meta.id,mode:"playground",sessionId:evidenceSession.current}).catch(e=>setSaveError(e.message));
     void loadQuestionContent(meta).then(({question,record})=>{
       if (!active) return;
@@ -559,7 +559,7 @@ export function PlaygroundExperience() {
   ) => {
     if (!matching.length) return;
     try { await closePreviousPractice(); } catch (error) { setSaveError(error instanceof Error ? error.message : "No se pudo cerrar la práctica anterior."); return; }
-    evidenceSession.current = crypto.randomUUID();
+    evidenceSession.current = createLocalId();
     const shuffled = shufflePlaygroundQuestions(matching);
     const chosenIndex = filters.question === "random" ? -1 : shuffled.indexOf(filters.question);
     if (chosenIndex > 0) {
@@ -695,7 +695,7 @@ export function PlaygroundExperience() {
   const beginSession = async (pool: PlaygroundQuestion[], firstId: string, filters: TopicFilters = { year, unitIds: selectedUnitIds, questionIds: chosenQuestionIds, savedOnly }) => {
     if (!pool.length) return;
     try { await closePreviousPractice(); } catch (error) { setSaveError(error instanceof Error ? error.message : "No se pudo cerrar la práctica anterior."); return; }
-    evidenceSession.current = crypto.randomUUID();
+    evidenceSession.current = createLocalId();
     setSessionFilters({ year: filters.year, unitIds: [...filters.unitIds], questionIds: [...filters.questionIds], savedOnly: filters.savedOnly });
     const randomizedIds = shufflePlaygroundQuestions(pool);
     const chosenIndex = randomizedIds.indexOf(firstId);
@@ -760,7 +760,7 @@ export function PlaygroundExperience() {
       [nextOrder[0], nextOrder[1]] = [nextOrder[1], nextOrder[0]];
     }
     try { await closePreviousPractice(); } catch (error) { setSaveError(error instanceof Error ? error.message : "No se pudo cerrar la práctica anterior."); return; }
-    evidenceSession.current = crypto.randomUUID();
+    evidenceSession.current = createLocalId();
     setOrder(nextOrder);
     setPosition(0);
     setAnswers({});

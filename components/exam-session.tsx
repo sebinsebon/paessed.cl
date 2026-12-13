@@ -15,7 +15,7 @@ ArrowLeft,ArrowRight,Check,ChevronLeft,
 Trophy
 } from "lucide-react";
 import Link from "next/link";
-import { scopedStorageKey } from "@/lib/sync/local";
+import { createLocalId, scopedStorageKey } from "@/lib/sync/local";
 import { useRouter } from "next/navigation";
 import { useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties } from "react";
 
@@ -90,7 +90,7 @@ export function ExamSession({ sourceId, sourceTitle = "Ensayo M1 de práctica" }
   // initial route tree so React can pair it with the clicked essay card.
   useLayoutEffect(() => {
     const saved = readDemoExamProgress();
-    let nextInkSessionId = crypto.randomUUID();
+    let nextInkSessionId = createLocalId();
     try {
       if (saved) nextInkSessionId = localStorage.getItem(inkSessionKey) || nextInkSessionId;
       localStorage.setItem(inkSessionKey, nextInkSessionId);

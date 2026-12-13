@@ -22,7 +22,8 @@ export function setSyncOwner(value: string | null) {
 }
 export function devSandboxActive() { return typeof window !== "undefined" && (window as Window & { __PAESSED_DEV_SANDBOX__?: boolean }).__PAESSED_DEV_SANDBOX__ === true; }
 export function databaseName(value: string | null = owner) { return `${devSandboxActive() ? "paessed-dev:" : ""}${value ? `paessed-account-${value}-v3` : "paessed-learning"}`; }
-function createDeviceId() {
+// Phones accessing a local HTTP server may only expose getRandomValues.
+export function createLocalId(): string {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
   if (typeof crypto.getRandomValues === "function") {
     const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -31,9 +32,9 @@ function createDeviceId() {
     const hex = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
     return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
   }
-  return `device-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  throw new Error("Este navegador no permite generar un identificador local.");
 }
-export function initialMeta(): SyncMeta { return { deviceId: createDeviceId(), sequence: 0, revision: 0, generation: 0, catalogRevision: CATALOG_REVISION, cursor: 0 }; }
+export function initialMeta(): SyncMeta { return { deviceId: createLocalId(), sequence: 0, revision: 0, generation: 0, catalogRevision: CATALOG_REVISION, cursor: 0 }; }
 export function scopedStorageKey(key: string) { return `${devSandboxActive() ? "paessed-dev:" : ""}${owner ? `paessed-account:${owner}:${key}` : key}`; }
 export function createAccountLearningState(value: string): LearningState {
   let seed = 2166136261;
@@ -75,7 +76,7 @@ export function enqueueOperation(tx: IDBTransaction, action: SyncOperation["acti
   let cached = transactionMetadata.get(tx);
   const write = (meta: SyncMeta, pending: PendingAction) => {
     meta.sequence++;
-    const operation: QueuedOperation = { id: crypto.randomUUID(), deviceId: meta.deviceId, sequence: meta.sequence, baseRevision: meta.revision, generation: meta.generation, contractVersion: 1, catalogRevision: CATALOG_REVISION, at:pending.at, action:pending.action, ...(pending.importOnly ? { importOnly: true } : {}) };
+    const operation: QueuedOperation = { id: createLocalId(), deviceId: meta.deviceId, sequence: meta.sequence, baseRevision: meta.revision, generation: meta.generation, contractVersion: 1, catalogRevision: CATALOG_REVISION, at:pending.at, action:pending.action, ...(pending.importOnly ? { importOnly: true } : {}) };
     tx.objectStore("outbox").put(operation, operation.sequence);
     if (pending.action.type === "reset") meta.generation++;
     metaStore.put(meta, "sync");

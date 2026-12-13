@@ -1,6 +1,6 @@
 import { createLearningState } from "./engine.ts";
 import { DIAGNOSTIC_DRAFT } from "./repository.ts";
-import { createAccountLearningState, enqueueOperation, getSyncOwner, notifyLocalChange, openLocalDatabase } from "../sync/local.ts";
+import { createLocalId, createAccountLearningState, enqueueOperation, getSyncOwner, notifyLocalChange, openLocalDatabase } from "../sync/local.ts";
 
 export type SavedDefaultExamSession = {id:string;index:number;answers:Record<string,string>;completedAt?:string;assisted?:string[];evidenceDelivered?:boolean};
 const DB="paessed-learning";
@@ -20,7 +20,7 @@ export function validateExamSessions(value:unknown):Record<string,SavedDefaultEx
 export async function readExamSession(id:string):Promise<SavedDefaultExamSession>{
   const owner=getSyncOwner(),db=await openLocalDatabase(owner);return new Promise((resolve,reject)=>{
     const tx=db.transaction(stores(true,owner),"readwrite");const store=tx.objectStore("exam-sessions");const request=store.get(id);let value:SavedDefaultExamSession;
-    request.onsuccess=()=>{try{value=request.result??{id:crypto.randomUUID(),index:0,answers:{}};validateExamSessions({[id]:value});if(!request.result){store.put(value,id);queue(tx,id,value,owner);}}catch(e){tx.abort();reject(e);}};
+    request.onsuccess=()=>{try{value=request.result??{id:createLocalId(),index:0,answers:{}};validateExamSessions({[id]:value});if(!request.result){store.put(value,id);queue(tx,id,value,owner);}}catch(e){tx.abort();reject(e);}};
     tx.oncomplete=()=>{resolve(value!);};tx.onerror=()=>{reject(tx.error);};tx.onabort=()=>{reject(tx.error??new Error("No se pudo cargar el ensayo."));};
   });
 }

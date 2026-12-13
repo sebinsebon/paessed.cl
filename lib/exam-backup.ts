@@ -1,6 +1,6 @@
 
 import { validatePaessed } from "@/lib/paessed-package";
-import { scopedStorageKey } from "./sync/local.ts";
+import { createLocalId, scopedStorageKey } from "./sync/local.ts";
 import { isJsonObject } from "@/lib/exam-editing";
 import { IMPORTED_EXAM_PROGRESS_PREFIX, saveImportedExam, type ImportedExamRecord } from "@/lib/local-imports";
 import { openResourceZip } from "@/lib/resource-zip";
@@ -29,8 +29,8 @@ export async function restoreExamBackup(backup: ExamBackupPreview): Promise<void
   const previous = localStorage.getItem(key);
   // The viewer also has an IndexedDB copy. Replay the explicit restore there
   // before allowing that copy to supply answers on a subsequent visit.
-  const progress = backup.progress === null ? { sessionId: crypto.randomUUID() } : JSON.parse(backup.progress);
-  const restored = JSON.stringify({ ...progress, pendingRestore: crypto.randomUUID() });
+  const progress = backup.progress === null ? { sessionId: createLocalId() } : JSON.parse(backup.progress);
+  const restored = JSON.stringify({ ...progress, pendingRestore: createLocalId() });
   localStorage.setItem(key, restored);
   try {
     await saveImportedExam(backup.record);

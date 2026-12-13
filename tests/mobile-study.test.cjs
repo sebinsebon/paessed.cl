@@ -72,6 +72,8 @@ for (const engine of [chromium, webkit]) test(engine.name() + " phone viewer kee
 
 test("importing a real package fits the phone and its questions open in reading mode", async t => {
   const page = await phone(t);
+  // A phone opening the development site over Wi-Fi may lack randomUUID.
+  await page.addInitScript(() => Object.defineProperty(crypto, "randomUUID", { value: undefined }));
   await page.goto("/app/ensayos/importar");
   await page.locator("input[type=file]").setInputFiles(require("node:path").join(__dirname, "fixtures/tesla-renderer.paessed"));
   await page.getByRole("button", {name:"Importar ensayo", exact:true}).tap();

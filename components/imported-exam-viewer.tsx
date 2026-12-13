@@ -15,7 +15,7 @@ import { IMPORTED_EXAM_PROGRESS_PREFIX,getImportedExam,type ImportedExamRecord }
 import { convertImportedExamQuestions } from "@/lib/playground-imports";
 import { canonicalQuestionId } from "@/lib/question-identity";
 import { personalSourceHash, personalQuestionReference, personalSourceRevision, originalQuestionNumber } from "@/lib/personal-source";
-import { readPracticeSession, savePracticeSession, scopedStorageKey } from "@/lib/sync/local";
+import { createLocalId, readPracticeSession, savePracticeSession, scopedStorageKey } from "@/lib/sync/local";
 import { readQuestionPaperTheme } from "@/lib/question-paper";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
@@ -38,7 +38,7 @@ type SavedImportedProgress = {
 };
 
 function readSavedProgress(id: string, questionCount: number): SavedImportedProgress {
-  const empty: SavedImportedProgress = { sessionId: crypto.randomUUID(), assisted: [], legacyExposed: [], index: 0, answers: {}, bookmarks: [], strokes: {} };
+  const empty: SavedImportedProgress = { sessionId: createLocalId(), assisted: [], legacyExposed: [], index: 0, answers: {}, bookmarks: [], strokes: {} };
   try {
     const stored = localStorage.getItem(scopedStorageKey(PROGRESS_PREFIX + id));
     if (!stored) return empty;
