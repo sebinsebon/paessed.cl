@@ -10,14 +10,14 @@ type Context = "learn" | "diagnostic" | "exam" | "playground";
 type Step = { id: string; selector: string; title: string; description: string };
 type FocusRect = { top: number; bottom: number; left: number; right: number };
 
-const tourKey = (mobile: boolean) => scopedStorageKey("paessed-question-tour-v1-" + (mobile ? "mobile" : "desktop"));
+const tourKey = (mobile: boolean,context:Context) => scopedStorageKey("paessed-question-tour-v2-"+context+"-" + (mobile ? "mobile" : "desktop"));
 function getSteps(mobile: boolean, context: Context): Step[] {
   const action = context === "diagnostic"
     ? "Al elegir una alternativa aparece «Continuar». En el diagnóstico no se revela la respuesta correcta al instante."
     : context === "exam"
       ? "Al elegir una alternativa aparece «Siguiente». También puedes recorrer el ensayo sin responder desde el menú."
       : mobile
-        ? "Al seleccionar una alternativa aparece el botón verde para comprobar; después podrás continuar."
+        ? "Al seleccionar una alternativa aparece el botón para comprobar; después podrás continuar."
         : "Al seleccionar una alternativa se habilita la acción para comprobar y continuar con tu práctica.";
   return [
     {
@@ -47,8 +47,20 @@ function getSteps(mobile: boolean, context: Context): Step[] {
       selector: mobile ? '[data-testid="mobile-question-menu"]' : '[data-testid="pen-toolbox"]',
       title: mobile ? "Goma y ajustes en el menú" : "Goma y ajustes del lápiz",
       description: mobile
-        ? "Abre las tres barras para encontrar la goma y los ajustes de grosor, colores y deshacer. El doble toque también borra trazos sin cambiar de herramienta."
+        ? "Abre las tres barras para encontrar la goma y los colores, deshacer y borrar trazos. El doble toque también borra trazos sin cambiar de herramienta."
         : "A la izquierda del lápiz se despliegan la goma y los ajustes. También puedes cambiar colores, deshacer o borrar trazos desde la configuración.",
+    },
+    ...(context==="exam"?[{
+      id:"navigation",selector:mobile?'[data-testid="mobile-question-menu"]':'[aria-label="Abrir mapa de preguntas"]',
+      title:"Salta entre preguntas",description:"El mapa muestra tus respuestas y las preguntas que marcaste. Pulsa un número para ir directamente a esa pregunta."
+    }]:[]),
+    {
+      id:"save",selector:mobile?'[data-testid="mobile-question-menu"]':'.viewer-tools [aria-pressed][aria-label*="guardar" i]',
+      title:"Guarda preguntas para después",description:"Usa el marcador para volver a practicar desde Solo guardadas. En el menú también puedes activar el cronómetro y ajustar la apariencia."
+    },
+    {
+      id:"figure",selector:mobile?'[data-testid="mobile-question-menu"]':'[data-testid="desktop-question-menu"]',
+      title:"Herramientas de la hoja", description:"Pulsa una figura para ampliarla o arrastra para dibujar encima. Desde el menú puedes activar el cronómetro y volver a abrir esta guía."
     },
     {
       id: "actions",
@@ -77,15 +89,15 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
 
   useEffect(() => {
     if (!ready) return;
-    const key = tourKey(mobile);
+    const key = tourKey(mobile,context);
     if (checked.current === key) return;
     checked.current = key;
     try {
-      if (localStorage.getItem(key) === "1") return;
+      if (localStorage.getItem(key) === "1" || localStorage.getItem("paessed:guide:3:skip")==="1") return;
     } catch { /* If storage is unavailable, the guide still works this session. */ }
     setIndex(0);
     setOpen(true);
-  }, [ready, mobile]);
+  }, [ready, mobile, context]);
 
   useEffect(() => {
     if (!replay) return;
@@ -96,7 +108,7 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
   useEffect(() => onVisibilityChange(open), [open, onVisibilityChange]);
 
   const close = () => {
-    try { localStorage.setItem(tourKey(mobile), "1"); } catch { /* No persistent storage. */ }
+    try { localStorage.setItem(tourKey(mobile,context), "1"); } catch { /* No persistent storage. */ }
     setOpen(false);
     setIndex(0);
   };
@@ -168,7 +180,7 @@ export function QuestionTour({ ready, mobile, context, replay, onVisibilityChang
   };
 
   if (!open) return null;
-  const shade = "absolute pointer-events-auto bg-slate-950/50 backdrop-blur-[1px]";
+  const shade = "absolute pointer-events-auto bg-black/55";
   const cardTop = !!focus && focus.top > windowHeight(mobile) * .56;
   const panelPlacement = cardTop ? { top: mobile ? 75 : 20 } : { bottom: mobile ? 16 : 24 };
 

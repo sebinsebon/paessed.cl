@@ -5,16 +5,16 @@ import { Chest } from "./learning/reward";
 import { StudyScene } from "./culpeo";
 import { getLearningStats, hasCompletedInitialDiagnostic, localDate } from "@/lib/learning/engine";
 import { getM1Unit } from "@/lib/m1-curriculum";
-import { usePersistentAppShell } from "@/components/persistent-app-shell";
+
 import { getM1UnitsForAxis, type M1AxisId, type M1UnitId } from "@/lib/m1-curriculum";
 import { DEFAULT_EXAMS } from "@/lib/default-exams";
 import { DEFAULT_QUESTION_INDEX } from "@/lib/learning/catalog";
 import type { SavedDefaultExamSession } from "@/lib/learning/exam-repository";
 import type { LearningProfile, LearningState } from "@/lib/learning/types";
 import { Modal } from "./modal";
-import { MotionConfig, motion, useReducedMotion } from "motion/react";
+import { MotionConfig } from "motion/react";
 import { ArrowRight, ArrowUpRight, ChartColumn, Check, ChevronRight, CircleHelp, Files, Hash, Shapes, Route, Sigma, CalendarDays, ChevronLeft, Triangle, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useMemo, useState, type ComponentType, type ReactNode } from "react";
 
 const MASTERY = {
   Dominado: { color: "#10b981", soft: "#ecfdf5", darkSoft: "#0b2a24" },
@@ -194,154 +194,6 @@ function Week({state}: {state: LearningState | null}) {
   </section>;
 }
 
-const tourSteps = [
-  { key: "mission", title: "Tu ruta", body: "El diagnóstico elige los temas de tus próximas sesiones de cinco preguntas." },
-  { key: "domains", title: "Progreso por eje", body: "Abre un eje para ver qué temas has practicado y cuántas respuestas llevas." },
-  { key: "progress", title: "Actividad semanal", body: "Cada día con una sesión completa suma a tu racha. Puedes cambiar tu meta en el perfil." },
-  { key: "learn", title: "Práctica libre", body: "Elige preguntas por año, eje o tema. También puedes revisar las que guardaste." },
-  { key: "exams", title: "Ensayos", body: "Resuelve una prueba completa, importa un archivo o revisa tus resultados." },
-];
-
-function getVisibleTourTarget(key: string): HTMLElement | null {
-  return Array.from(document.querySelectorAll<HTMLElement>(`[id="tour-${key}"]`))
-    .find((element) => element.getClientRects().length > 0) ?? null;
-}
-
-type TourSpotlight = {
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-  viewportWidth: number;
-  viewportHeight: number;
-};
-
-function Tour({ open, step, setStep, close }: { open: boolean; step: number; setStep: (n: number) => void; close: () => void }) {
-  const reducedMotion = useReducedMotion();
-  const [spotlight, setSpotlight] = useState<TourSpotlight | null>(null);
-
-  // A viewport-level cutout avoids z-index/stacking-context problems inside the
-  // dashboard grids, and follows the target during smooth scrolling.
-  useEffect(() => {
-    if (!open) {
-      setSpotlight(null);
-      return;
-    }
-
-    const target = getVisibleTourTarget(tourSteps[step].key);
-    let frame = 0;
-    const measure = () => {
-      if (!target || !target.getClientRects().length) {
-        setSpotlight(null);
-        return;
-      }
-      const rect = target.getBoundingClientRect();
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      const clampX = (value: number) => Math.max(0, Math.min(viewportWidth, value));
-      const clampY = (value: number) => Math.max(0, Math.min(viewportHeight, value));
-      const padding = 7;
-      setSpotlight({
-        top: clampY(rect.top - padding),
-        bottom: clampY(rect.bottom + padding),
-        left: clampX(rect.left - padding),
-        right: clampX(rect.right + padding),
-        viewportWidth,
-        viewportHeight,
-      });
-    };
-    const scheduleMeasure = () => {
-      window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(measure);
-    };
-
-    scheduleMeasure();
-    window.addEventListener("scroll", scheduleMeasure, { passive: true });
-    window.addEventListener("resize", scheduleMeasure);
-    const observer = new ResizeObserver(scheduleMeasure);
-    if (target) observer.observe(target);
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", scheduleMeasure);
-      window.removeEventListener("resize", scheduleMeasure);
-      observer.disconnect();
-    };
-  }, [open, step]);
-
-  if (!open) return null;
-  const item = tourSteps[step];
-  const dimmer = "absolute bg-black/60 backdrop-blur-[1px] pointer-events-auto";
-
-  return (
-    <>
-      <div className="pointer-events-none fixed inset-0 z-[70]" aria-hidden="true">
-        {spotlight ? (
-          <>
-            <div className={dimmer} style={{ top: 0, left: 0, width: "100%", height: spotlight.top }} />
-            <div className={dimmer} style={{ top: spotlight.bottom, left: 0, width: "100%", bottom: 0 }} />
-            <div className={dimmer} style={{ top: spotlight.top, left: 0, width: spotlight.left, height: spotlight.bottom - spotlight.top }} />
-            <div className={dimmer} style={{ top: spotlight.top, left: spotlight.right, right: 0, height: spotlight.bottom - spotlight.top }} />
-          </>
-        ) : (
-          <div className={dimmer + " inset-0"} />
-        )}
-      </div>
-      {spotlight && (
-        <motion.div
-          key={item.key}
-          aria-hidden="true"
-          initial={reducedMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: reducedMotion ? 0 : .16, ease: "easeOut" }}
-          className="pointer-events-none fixed z-[85] rounded-[10px]"
-          style={{
-            top: spotlight.top,
-            left: spotlight.left,
-            width: Math.max(0, spotlight.right - spotlight.left),
-            height: Math.max(0, spotlight.bottom - spotlight.top),
-            outline: "3px solid var(--primary)",
-            outlineOffset: 0,
-          }}
-        />
-      )}
-      <motion.div
-        data-tour-panel
-        layout="position"
-        initial={reducedMotion ? false : { opacity: 0, y: 10, scale: .99 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{
-          layout: { duration: reducedMotion ? 0 : .32, ease: [.22, 1, .36, 1] },
-          opacity: { duration: reducedMotion ? 0 : .18, ease: "easeOut" },
-          y: { duration: reducedMotion ? 0 : .28, ease: [.22, 1, .36, 1] },
-          scale: { duration: reducedMotion ? 0 : .28, ease: [.22, 1, .36, 1] },
-        }}
-        className={`surface-raised fixed left-1/2 z-[110] w-[calc(100%-28px)] max-w-lg -translate-x-1/2 rounded-2xl p-4 sm:p-5 ${
-          step === tourSteps.length - 1
-            ? "top-[84px] bottom-auto max-h-[calc(100dvh-104px)] overflow-y-auto"
-            : "bottom-6"
-        }`}
-      >
-        <div className="flex items-start gap-3">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]"><CircleHelp size={17} /></div>
-          <div className="min-w-0 flex-1">
-            <div className="text-xs font-extrabold uppercase tracking-[.12em] text-[var(--muted)]">Guía rápida · {step + 1}/{tourSteps.length}</div>
-            <h3 className="mt-1 text-base font-extrabold">{item.title}</h3>
-            <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{item.body}</p>
-          </div>
-        </div>
-        <div className="mt-4 flex items-center justify-between">
-          <button onClick={close} className="text-xs font-extrabold text-[var(--muted)] hover:text-[var(--text)]">Omitir recorrido</button>
-          <div className="flex gap-2">
-            {step > 0 && <button onClick={() => setStep(step - 1)} className="soft-button rounded-lg px-3 py-2 text-xs font-extrabold">Atrás</button>}
-            <button onClick={() => step === tourSteps.length - 1 ? close() : setStep(step + 1)} className="tactile-primary rounded-lg px-4 py-2 text-xs font-extrabold">{step === tourSteps.length - 1 ? "Entendido" : "Siguiente"}</button>
-          </div>
-        </div>
-      </motion.div>
-    </>
-  );
-}
-
 export function Dashboard({ diagnostic, state, profile, examSessions, learningLoading, learningError, notice, neutral }: {
   neutral?: boolean;
   learningLoading: boolean;
@@ -352,95 +204,9 @@ export function Dashboard({ diagnostic, state, profile, examSessions, learningLo
 }) {
   const axes = useMemo(() => axisProgress(state, profile), [state, profile]);
   const completed = useMemo(() => examSessions && completedExams(examSessions), [examSessions]);
-  const { registerTour } = usePersistentAppShell();
+
   const [recentOpen,setRecentOpen] = useState(false);
   const [selectedAxis, setSelectedAxis] = useState<Axis | null>(null);
-  const [tourOpen, setTourOpen] = useState(false);
-  const [tourStep, setTourStep] = useState(0);
-  // Only remember scrollY during the tour; no extra listeners or storage.
-  const tourOrigin = useRef<number | null>(null);
-  const startTour = () => {
-    if (tourOrigin.current === null) tourOrigin.current = window.scrollY;
-    setTourStep(0);
-    setTourOpen(true);
-  };
-
-  // The persistent top bar calls the currently-mounted dashboard tour.
-  useEffect(() => registerTour(startTour), [registerTour, startTour]);
-
-  const closeTour = () => {
-    const returnTo = tourOrigin.current;
-    tourOrigin.current = null;
-    setTourOpen(false);
-    setTourStep(0);
-    // Wait until temporary tour-only padding/overlay are removed.
-    if (returnTo !== null) {
-      window.requestAnimationFrame(() => {
-        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.scrollTo({ top: returnTo, behavior: reducedMotion ? "auto" : "smooth" });
-      });
-    }
-  };
-
-  // Keep the focused section clear of the tour panel. A cancellable, consistent
-  // eased scroll is smoother than the browser-dependent native smooth scroll.
-  useEffect(() => {
-    if (!tourOpen) {
-      return;
-    }
-
-    let scrollFrame = 0;
-    let setupFrame = window.requestAnimationFrame(() => {
-      const key = tourSteps[tourStep].key;
-      const focusedTarget = getVisibleTourTarget(key);
-      if (!focusedTarget) return;
-
-      const rect = focusedTarget.getBoundingClientRect();
-      const headerBottom = 16;
-      const panel = document.querySelector<HTMLElement>("[data-tour-panel]");
-      const panelHeight = panel?.offsetHeight ?? 0;
-      const settledBottomPanelTop = window.innerHeight - 24 - panelHeight;
-      const lastStep = tourStep === tourSteps.length - 1;
-      const desiredTop = lastStep
-        ? Math.max(headerBottom, 84 + panelHeight + 22)
-        : (() => {
-            const freeBottom = Math.max(headerBottom + 120, Math.min(window.innerHeight - 16, settledBottomPanelTop - 20));
-            const freeHeight = Math.max(0, freeBottom - headerBottom);
-            return headerBottom + Math.max(0, (freeHeight - rect.height) / 2);
-          })();
-
-      const startY = window.scrollY;
-      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const plannedDestination = Math.min(maxY, Math.max(0, startY + rect.top - desiredTop));
-      const destination = plannedDestination;
-      const distance = destination - startY;
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      if (reducedMotion || Math.abs(distance) < 2) {
-        window.scrollTo({ top: destination, behavior: "instant" });
-        return;
-      }
-
-      const duration = 420;
-      let startedAt: number | null = null;
-      const animateScroll = (time: number) => {
-        if (startedAt === null) startedAt = time;
-        const progress = Math.min(1, (time - startedAt) / duration);
-        const eased = progress < .5
-          ? 4 * progress * progress * progress
-          : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-        window.scrollTo({ top: startY + distance * eased, behavior: "instant" });
-        if (progress < 1) scrollFrame = window.requestAnimationFrame(animateScroll);
-      };
-      scrollFrame = window.requestAnimationFrame(animateScroll);
-    });
-
-    return () => {
-      window.cancelAnimationFrame(setupFrame);
-      window.cancelAnimationFrame(scrollFrame);
-    };
-  }, [tourOpen, tourStep]);
-
   const ready = state && hasCompletedInitialDiagnostic(state) && !diagnostic?.pendingSave;
   const next = ready && state.nodes.find(node => node.state !== "completed");
   const saving = diagnostic?.pendingSave;
@@ -453,7 +219,7 @@ export function Dashboard({ diagnostic, state, profile, examSessions, learningLo
   return (
     <MotionConfig reducedMotion="user"><div className="paessed-home">
       <main className="lg:pl-[var(--sidebar-width)] transition-[padding-left] duration-200">
-        <div className="study-width study-content" style={tourOpen ? { paddingBottom: "45vh" } : undefined}>
+        <div className="study-width study-content">
           {notice}
           <section id="tour-mission" className="study-hero" aria-busy={learningLoading}>
             {ready && next ? <Link className="home-stage" href="/app/aprender">
@@ -485,7 +251,7 @@ export function Dashboard({ diagnostic, state, profile, examSessions, learningLo
                   <span className="study-axis-info">
                     <span>{axis.name}</span>
                     <small>{neutral ? "–" : percent !== null ? percent + "%" : count + " / 15"}</small>
-                    <span className="study-meter" data-pending={percent===null}><span style={{width: (percent ?? 0) + "%"}}/></span>
+                    <span className="study-meter" data-pending={percent===null}><span style={{width: (percent ?? Math.min(100,count / 15 * 100)) + "%"}}/></span>
                   </span>
                   <ChevronRight size={17}/>
                 </button>;
@@ -519,7 +285,7 @@ export function Dashboard({ diagnostic, state, profile, examSessions, learningLo
       </main>
 
       <AxisModal axis={learningLoading ? null : selectedAxis} onClose={() => setSelectedAxis(null)} />
-      <Tour open={tourOpen} step={tourStep} setStep={setTourStep} close={closeTour} />
+
     </div></MotionConfig>
   );
 }

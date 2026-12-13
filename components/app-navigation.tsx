@@ -126,7 +126,7 @@ export function DashboardTopNav({ dark, setDark, onTour, onToggle, sidebarCollap
         <span><Flame size={21} fill="#ff8636" color="#ff8636"/>{days ?? "–"}<span className="hidden sm:inline">{days === 1 ? "día" : "días"}</span></span>
         <span><Zap size={19} fill="#f2b73b" color="#f2b73b"/>{xp ?? "–"} XP</span>
       </Link>
-      <button onClick={onTour} className="lg:hidden" aria-label="Guía rápida"><Compass size={18}/></button>
+      <button onClick={onTour} className={sidebarCollapsed?"":"lg:hidden"} aria-label="Guía rápida"><Compass size={18}/></button>
       <button aria-label={dark ? "Usar tema claro" : "Usar tema oscuro"} onClick={() => setDark(!dark)}>
         {dark ? <Sun size={20}/> : <Moon size={19}/>}
       </button>

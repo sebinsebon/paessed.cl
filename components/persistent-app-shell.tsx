@@ -1,9 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode, type CSSProperties } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { sileo, Toaster } from "sileo";
 import { DashboardTopNav, MobileNav, Sidebar, useSidebarCollapsed } from "@/components/app-navigation";
+import { StudyGuide } from "./study-guide";
 import { useTheme } from "@/components/theme-provider";
 import { useSyncIdentity } from "./use-sync-identity";
 import { ProfileStreakProvider } from "./profile-streak";
@@ -12,7 +13,7 @@ import { ProfileStreakProvider } from "./profile-streak";
 type AppNavigationContextValue = {
   dark: boolean;
   setDark: (next: boolean) => void;
-  registerTour: (callback: () => void) => () => void;
+
   setImmersiveView: (immersive: boolean, sidebarOpen: boolean) => void;
   registerImmersiveToggle: (callback: () => void) => () => void;
 };
@@ -32,30 +33,18 @@ export function usePersistentAppShell() {
  */
 export function PersistentAppShell({ children }: { children: ReactNode }) {
   const identity = useSyncIdentity();
-  const router = useRouter();
+  const [guideRequest,requestGuide]=useState(0);
   const pathname = usePathname();
   const [collapsed, toggleSidebar] = useSidebarCollapsed();
   const { dark, setDark: setThemeDark } = useTheme();
   const [immersiveView, setImmersiveState] = useState({ immersive: false, sidebarOpen: false });
-  const tourCallback = useRef<(() => void) | null>(null);
+
   const immersiveToggle = useRef<(() => void) | null>(null);
 
   const setDark = useCallback((next: boolean) => {
     sileo.clear();
     setThemeDark(next);
   }, [setThemeDark]);
-
-  const tourRequested = useRef(false);
-  const registerTour = useCallback((callback: () => void) => {
-    tourCallback.current = callback;
-    if (tourRequested.current) {
-      tourRequested.current = false;
-      callback();
-    }
-    return () => {
-      if (tourCallback.current === callback) tourCallback.current = null;
-    };
-  }, []);
 
   const setImmersiveView = useCallback((immersive: boolean, sidebarOpen: boolean) => {
     setImmersiveState((previous) =>
@@ -72,14 +61,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const openTour = () => {
-    if (pathname === "/app/inicio" && tourCallback.current) {
-      tourCallback.current();
-    } else {
-      tourRequested.current = true;
-      router.push("/app/inicio");
-    }
-  };
+  const openTour = () => requestGuide(n=>n+1);
 
   // Taking an essay uses the same collapsible immersive navigation as Playground.
   // The result page is fully standalone; no sidebar or mobile bar there.
@@ -89,7 +71,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
   const immersiveNav = examSession || importedExamSession || immersiveView.immersive;
   const visuallyCollapsed = standaloneResult || (immersiveNav ? !immersiveView.sidebarOpen : collapsed);
   const context: AppNavigationContextValue = {
-    dark, setDark, registerTour, setImmersiveView, registerImmersiveToggle,
+    dark, setDark, setImmersiveView, registerImmersiveToggle,
   };
 
   return (
@@ -116,6 +98,7 @@ export function PersistentAppShell({ children }: { children: ReactNode }) {
           <DashboardTopNav dark={dark} setDark={setDark} onToggle={toggleSidebar} onTour={openTour} sidebarCollapsed={collapsed} />
         )}
         {children}
+        {!standaloneResult && !immersiveNav && <StudyGuide key={pathname} request={guideRequest}/>}
         {!standaloneResult && !immersiveNav && <MobileNav />}
       </div>
       </ProfileStreakProvider>

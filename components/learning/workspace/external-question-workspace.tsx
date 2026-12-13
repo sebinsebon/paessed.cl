@@ -12,7 +12,7 @@ export function ExternalQuestionWorkspace({ question, assetUrls, ready, error, r
   question: BankQuestion; assetUrls: Map<string,string>; ready: boolean; error?: string; retry?: () => void;
   selected: string; onSelect: (answer: string) => void; locked: boolean; checkedAnswer?: string; revealSolution?: boolean;
   context: "exam" | "playground"; sessionKey: string; number: number; total: number; subtitle: string;
-  onClose: () => void; busy?: boolean; steps: { number: number; answered: boolean; current: boolean }[];
+  onClose: () => void; busy?: boolean; steps: { id?:string; marked?:boolean; jump?:()=>void; number: number; answered: boolean; current: boolean }[];
   footer: (drawing: boolean, aiHelp: ReactNode) => ReactNode; notices?: ReactNode; tools?: ReactNode;
   initialStrokes?: PlaygroundInkStroke[]; onStrokesChange?: (next: PlaygroundInkStroke[]) => void;
   renderAiHelp?: (onOpenChange: (open: boolean) => void) => ReactNode;

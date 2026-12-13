@@ -64,7 +64,7 @@ function StudyProgress({ learning, stats }: {
               <dd className="shrink-0 text-xs font-semibold tabular-nums text-[var(--muted)]">{calibrated ? value + "%" : value + "/15"}</dd>
             </div>
             <div aria-hidden className="mt-2 study-meter" data-pending={!calibrated}>
-              <span style={{width:(calibrated?value:0)+"%"}}/>
+              <span style={{width:(calibrated?value:Math.min(100,value / 15 * 100))+"%"}}/>
             </div>
           </div>;
         })}

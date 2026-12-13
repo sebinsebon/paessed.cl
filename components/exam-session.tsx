@@ -181,11 +181,11 @@ export function ExamSession({ sourceId, sourceTitle = "Ensayo M1 de práctica" }
       onSelect={answer => setAnswers(previous => previous.map((value, position) => position === index ? answer ? answer.charCodeAt(0) - 65 : null : value))}
       locked={!restored} onClose={() => { saveProgress(); router.push("/app/ensayos"); }}
       initialStrokes={inkStrokes} onStrokesChange={updateStrokes}
-      steps={QUESTIONS.map((_, position) => ({ number: position + 1, answered: answers[position] !== null, current: position === index }))}
+      steps={QUESTIONS.map((_, position) => ({ id:`demo-exam:${sourceId ?? "practice"}:${position+1}`,marked:flagged[position],jump:()=>goToQuestion(position),number: position + 1, answered: answers[position] !== null, current: position === index }))}
       renderAiHelp={onOpenChange => <AskAiButton onOpenChange={onOpenChange} settings={aiSettings} onChange={updateAiSettings} question={{ number: index + 1, stem: q.prompt, options: q.options.map((content, position) => ({ label: String.fromCharCode(65 + position), content })) }} />}
       tools={<div className="space-y-3">
         <p className="text-sm font-semibold">Tiempo restante: {formatTime(seconds)}</p>
-        <label className="block text-sm font-bold">Ir a pregunta<select aria-label="Ir a pregunta" value={index} onChange={event => goToQuestion(Number(event.target.value))} className="mt-1 min-h-11 w-full rounded-lg border border-[var(--pg-border)] bg-[var(--pg-bg)] px-3 text-base">{QUESTIONS.map((_, position) => <option key={position} value={position}>{position + 1}{answers[position] !== null ? " · respondida" : ""}{flagged[position] ? " · marcada" : ""}</option>)}</select></label>
+
         <button type="button" className="min-h-11 w-full rounded-lg border border-[var(--pg-border)] px-3 text-left text-base" aria-pressed={flagged[index]} onClick={toggleFlag}>{flagged[index] ? "Quitar marca de revisión" : "Marcar para revisar"}</button>
         <AiHelpSettings settings={aiSettings} onChange={updateAiSettings} />
         <button type="button" className="tactile-primary min-h-12 w-full rounded-xl px-4 font-bold" onClick={() => setConfirmFinish(true)}>Finalizar ensayo</button>

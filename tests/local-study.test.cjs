@@ -21,16 +21,21 @@ test("local study saves a diagnosis and an exam without remote sessions", async 
   const link = name => page.getByRole("link", { name, exact: typeof name === "string" }).first();
   await page.goto("/");
   assert.equal(page.url(), baseURL + "/app/inicio");
+  await page.locator(".walk input").check();
+  await page.locator(".walk").getByText("Omitir").click();
   await button("Modo demo").click();
   await link("Ver mi ruta").click();
   await button("Abrir cofre del tramo 1").click();
-  await button("Órbita").click();
-  await button("Abrir sobre").click();
+  await page.locator(".foil-wheel canvas").waitFor();
+  await button("Sobre siguiente").click();
+  await button("Elegir sobre 2").click();
+  await button("Abrir sin deslizar").click();
   const amount=await page.locator(".xp-result strong").innerText();
   assert.match(amount,/^\+(10|20|30) XP$/);
   await button("Repetir animación sin sumar XP").click();
-  await button("Cumbre").click();
-  await button("Abrir sobre").click();
+  await page.locator(".foil-wheel canvas").waitFor();
+  await button("Elegir sobre 1").click();
+  await button("Abrir sin deslizar").click();
   assert.equal(await page.locator(".xp-result strong").innerText(), amount);
   await button("Continuar").click();
   await page.reload();
@@ -54,7 +59,7 @@ test("local study saves a diagnosis and an exam without remote sessions", async 
   await button("Cerrar detalle").click();
   await link("Empezar diagnóstico").click();
   await button("Empezar diagnóstico").click();
-  await button("Omitir").click();
+
   for (let index = 0; index < 16; index++) {
     const choice = page.getByRole("radio").first();
     const previous = await choice.elementHandle();

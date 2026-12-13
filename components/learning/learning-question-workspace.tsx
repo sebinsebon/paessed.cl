@@ -27,7 +27,7 @@ import { listSavedQuestions, saveQuestion, scopedStorageKey, LOCAL_CHANGED } fro
 const SAVED_QUESTIONS = "paessed-playground-saved-questions";
 const INKS = ["#2563eb", "#e11d48", "#16a34a", "#f97316", "#111827"] as const;
 const THEMES = [{ value: "auto", title: "Según PAESSED" }, { value: "light", title: "Hoja clara" }, { value: "dark", title: "Hoja oscura" }] as const;
-type Step = { number: number; answered: boolean; current: boolean };
+type Step = { id?:string; marked?:boolean; jump?:()=>void; number: number; answered: boolean; current: boolean };
 
 // Exact sheet palette used by Ensayos and Playground, independent of app theme.
 function paperStyle(theme: QuestionPaperTheme): CSSProperties {
@@ -65,6 +65,7 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
   const [color, setColor] = useState<string>(INKS[0]);
   const [theme, setTheme] = useState<QuestionPaperTheme>("auto");
   const [panel, setPanel] = useState<"menu" | "appearance" | "map" | "info" | "drawing" | null>(null);
+  const [marks,setMarks]=useState<string[]>([]);
   const [saved, setSaved] = useState(false);
   const [storageError, setStorageError] = useState("");
   const [tourReplay, setTourReplay] = useState(0);
@@ -141,7 +142,7 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
   useEffect(() => {
     setTheme(readQuestionPaperTheme());
     const syncSaved = () => {
-      void listSavedQuestions().then(ids => setSaved(ids.includes(meta.id)))
+      void listSavedQuestions().then(ids => {setMarks(ids);setSaved(ids.includes(meta.id))})
         .catch(() => setStorageError("No se pudieron leer tus preguntas guardadas."));
     };
     syncSaved();
@@ -205,7 +206,7 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
       const next = ids.includes(meta.id) ? ids.filter(id => id !== meta.id) : [...ids, meta.id];
       await saveQuestion(meta.id, next.includes(meta.id));
       localStorage.setItem(scopedStorageKey(SAVED_QUESTIONS), JSON.stringify(next));
-      setSaved(next.includes(meta.id)); setStorageError("");
+      setMarks(next);setSaved(next.includes(meta.id)); setStorageError("");
       window.dispatchEvent(new Event("paessed-saved-questions-change"));
     } catch { setStorageError("No se pudo guardar la pregunta en este navegador."); }
   };
@@ -218,35 +219,45 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
   const help = customHelp ? <div data-external-ai className={styles.externalAi}>{customHelp}</div> : aiHelp;
   const buttonTone = (active: boolean) => "grid h-10 w-10 shrink-0 place-items-center rounded-xl border transition-colors " + (active ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]" : "border-[var(--pg-border)] bg-[var(--pg-bg)] text-[var(--pg-fg)] hover:bg-[var(--pg-soft)]");
   const random = context === "playground";
+  const marked=(step:Step)=>step.marked || !!step.id && marks.includes(step.id);
+  const answeredCount=steps.filter(step=>step.answered).length;
+  const flaggedCount=steps.filter(marked).length;
   const tools = <>
-    <MobilePenButton enabled={drawing.drawingEnabled} disabled={!sheetReady || busy} mode={tool} onActivate={() => { setTool("pen"); drawing.setDrawingEnabled(true); }} onDeactivate={() => { drawing.setDrawingEnabled(false); setPanel(null); }} onErase={() => setTool(current => current === "eraser" ? "pen" : "eraser")} onSettings={() => setPanel("drawing")} />
-    <button type="button" data-testid="desktop-question-menu" aria-label="Abrir menú de la pregunta" className={buttonTone(panel === "menu")} onClick={() => setPanel("menu")}><Menu size={20}/></button>
+    <MobilePenButton enabled={drawing.drawingEnabled} disabled={!sheetReady || busy} mode={tool} onActivate={() => { setTool("pen"); drawing.setDrawingEnabled(true); }} onDeactivate={() => { drawing.setDrawingEnabled(false); setPanel(null); }} onErase={() => setTool(current => current === "eraser" ? "pen" : "eraser")} onSettings={() => setPanel(previous=>previous==="drawing"?null:"drawing")} />
+    <button type="button" data-testid="desktop-question-menu" aria-label="Abrir menú de la pregunta" className={buttonTone(panel === "menu")} onClick={() => setPanel(previous=>previous==="menu"?null:"menu")}><Menu size={20}/></button>
     <button type="button" aria-label={saved ? "Quitar pregunta de guardadas" : "Guardar esta pregunta"} aria-pressed={saved} onClick={toggleSaved} className={buttonTone(saved)}><Bookmark size={18} fill={saved ? "currentColor" : "none"} /></button>
-    {!random && <button type="button" aria-label="Abrir mapa de preguntas" onClick={() => setPanel("map")} className={buttonTone(panel === "map")}><Grid3X3 size={18} /></button>}
-    <button type="button" aria-label="Ajustes de apariencia de la hoja" onClick={() => setPanel("appearance")} className={buttonTone(panel === "appearance")}><Settings size={18} /></button>
+    {context==="exam" && <button type="button" aria-label="Abrir mapa de preguntas" onClick={() => setPanel(previous=>previous==="map"?null:"map")} className={buttonTone(panel === "map")}><Grid3X3 size={18} /></button>}
+    <button type="button" aria-label="Ajustes de apariencia de la hoja" onClick={() => setPanel(previous=>previous==="appearance"?null:"appearance")} className={buttonTone(panel === "appearance")}><Settings size={18} /></button>
   </>;
   const panels = <>
-    {panel && <QuestionDialog returnFocusRef={panelTrigger} animatedEntrance={panel === "drawing"} title={{ menu: "Herramientas de la pregunta", appearance: "Apariencia de la hoja", map: "Mapa de preguntas", info: "Información de la pregunta", drawing: "Herramientas de dibujo" }[panel]} onClose={() => setPanel(null)} paperStyle={paperStyle(theme)}>
-      {panel === "menu" && <>
-        {extraTools && <div onClick={event => { if ((event.target as HTMLElement).closest("button")) setPanel(null); }}>{extraTools}</div>}
-        {mobileInk && context === "exam" && <div className={styles.menuNavigation}>
-          <p className="mb-2 text-xs font-bold text-[var(--pg-muted)]">Navegación del ensayo</p>
-          {footer(false, null)}
-        </div>}
-        <button type="button" className={styles.menuButton} aria-pressed={saved} onClick={toggleSaved}><Bookmark size={20} />{saved ? "Quitar de guardadas" : "Guardar pregunta"}</button>
-        {mobileInk && <button type="button" className={styles.menuButton} aria-pressed={drawing.drawingEnabled && tool === "eraser"} disabled={!sheetReady} onClick={() => {
-          setTool("eraser"); drawing.setDrawingEnabled(true); setPanel(null);
-        }}><Eraser size={20} />Goma de borrar</button>}
-        <button type="button" className={styles.menuButton} disabled={!sheetReady} onClick={() => setPanel("drawing")}><Settings size={20} />Ajustes del lápiz</button>
-        <button type="button" className={styles.menuButton} onClick={() => { setPanel(null); setTourReplay(value => value + 1); }}><CircleHelp size={20} />Recorrido de ayuda</button>
-        <button type="button" className={styles.menuButton} onClick={() => setPanel("appearance")}><Settings size={20} />Apariencia</button>
-        <button type="button" className={styles.menuButton} onClick={() => setPanel("info")}><Info size={20} />Información</button>
-        {!random && <button type="button" className={styles.menuButton} onClick={() => setPanel("map")}><Grid3X3 size={20} />Mapa de preguntas</button>}
-        <button type="button" className={styles.menuButton} aria-pressed={timer.enabled} onClick={timer.toggle}><Clock size={20} />{timer.enabled ? "Ocultar cronómetro" : "Mostrar cronómetro"}</button>
-      </>}
+    {panel && <QuestionDialog returnFocusRef={panelTrigger} animatedEntrance={panel === "drawing"} title={{ menu: context==="exam"?"Ensayo":"Opciones", appearance: "Apariencia de la hoja", map: "Mapa de preguntas", info: "Información de la pregunta", drawing: "Herramientas de dibujo" }[panel]} onClose={() => setPanel(null)} paperStyle={paperStyle(theme)}>
+      {panel === "menu" && <div className="sheet-menu">
+        {mobileInk && context==="exam" && <button onClick={()=>setPanel("map")}><Grid3X3/>Mapa de preguntas</button>}
+        {mobileInk && <button aria-pressed={saved} onClick={toggleSaved}><Bookmark/>{saved?"Quitar de guardadas":"Guardar pregunta"}</button>}
+        <button onClick={timer.toggle} aria-pressed={timer.enabled}><Clock/>Cronómetro<span className="clock-toggle"/></button>
+        <button onClick={()=>setPanel("appearance")}><Settings/>Apariencia<small>{THEMES.find(item=>item.value===theme)?.title}</small></button>
+        <button disabled={!sheetReady} onClick={()=>setPanel("drawing")}><Pencil/>Lápiz y tinta</button>
+        {mobileInk && <button onClick={()=>{setTool("eraser");drawing.setDrawingEnabled(true);setPanel(null)}}><Eraser/>Goma de borrar</button>}
+        <hr/>
+        <button onClick={()=>setPanel("info")}><Info/>Sobre esta pregunta</button>
+        <button onClick={()=>{setPanel(null);setTourReplay(value=>value+1)}}><CircleHelp/>Recorrido de ayuda</button>
+        {mobileInk && context==="exam" && <div className={styles.menuNavigation}>{footer(false,null)}</div>}
+        {extraTools && <div className="extra-actions" onClick={event=>{if((event.target as HTMLElement).closest("button"))setPanel(null)}}>{extraTools}</div>}
+      </div>}
       {panel === "appearance" && THEMES.map(item => <button type="button" key={item.value} className={styles.menuButton} aria-pressed={theme === item.value} onClick={() => { setTheme(item.value); try { saveQuestionPaperTheme(item.value); } catch { setStorageError("No se pudo guardar la apariencia."); } setPanel(null); }}>{item.title}{theme === item.value && <Check size={18} />}</button>)}
       {panel === "info" && <div className="space-y-3 text-base leading-relaxed">{!random && <p>Pregunta N.º {number}</p>}<p>{axis}</p><p>{topic}</p><p>{subtitle}</p><p>{context === "diagnostic" ? "Responde sin pistas ni corrección durante el diagnóstico. Las respuestas confirmadas se conservan." : context === "exam" ? "Puedes revisar tus respuestas antes de entregar el ensayo." : "La primera respuesta queda guardada. La ayuda posterior no cambia ese resultado."}</p></div>}
-      {panel === "map" && <><div className="grid grid-cols-5 gap-2">{steps.map(step => <span key={step.number} aria-current={step.current ? "step" : undefined} aria-label={`Pregunta ${step.number}, ${step.current ? "actual" : step.answered ? "respondida" : "pendiente"}`} className={`grid min-h-11 place-items-center rounded-lg border text-sm font-bold ${step.current ? "border-[var(--primary)] bg-[var(--pg-selected)]" : step.answered ? "border-emerald-500 bg-[var(--pg-good)]" : "border-[var(--pg-border)]"}`}>{step.number}</span>)}</div><p className="mt-3 text-sm">{subtitle}</p></>}
+      {panel==="map" && context==="exam" && <div className="question-index">
+        <header><strong>{answeredCount} de {steps.length}</strong> respondidas
+          <span><Bookmark size={14} fill="currentColor"/>{flaggedCount}</span>
+        </header>
+        <progress value={answeredCount} max={steps.length}/>
+        <section>{steps.map(step=><button key={step.number} disabled={busy} data-answered={step.answered}
+          aria-current={step.current?"step":undefined} aria-label={`Pregunta ${step.number}, ${step.answered?"respondida":"pendiente"}${marked(step)?", marcada":""}`}
+          onClick={()=>{setPanel(null);if(!step.current)step.jump?.()}}>
+          {step.number}{marked(step)&&<Bookmark size={12} fill="currentColor"/>}
+        </button>)}</section>
+        <footer><span>Respondida</span><span>Pendiente</span><span><Bookmark size={12} fill="currentColor"/>Marcada</span></footer>
+      </div>}
       {panel === "drawing" && <>
         <p className={styles.drawingHint}>Puedes dibujar sobre el enunciado y todas las alternativas. En celular, desliza con dos dedos para recorrer la pregunta. Si hay tinta sobre una alternativa, toca dos veces el trazo para borrarlo sin elegir esa respuesta; un solo toque la selecciona. También puedes usar la goma.</p>
         <div className={styles.drawingTools}>
@@ -282,8 +293,8 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
         else { setTool("pen"); drawing.setDrawingEnabled(true); }
       }}
     ><Pencil size={22} aria-hidden="true" /></button>,
-    menu: <button type="button" data-testid="mobile-question-menu" className={styles.iconButton} aria-label="Abrir menú de la pregunta" aria-expanded={panel !== null} onClick={() => setPanel("menu")}><Menu size={22} /></button>,
-    footer: <div className={styles.footerRow}><div className={styles.mobileOnly}><MobilePenButton enabled={drawing.drawingEnabled} disabled={!sheetReady || busy} mode={tool} onActivate={() => { setTool("pen"); drawing.setDrawingEnabled(true); }} onDeactivate={() => { drawing.setDrawingEnabled(false); setPanel(null); }} onErase={() => setTool(current => current === "eraser" ? "pen" : "eraser")} onSettings={() => setPanel("drawing")} /></div><div ref={footerRef} className={styles.footerMain}><div className={drawing.drawingEnabled ? styles.desktopOnly : undefined}>{footer(false, narrow ? null : help)}</div>{drawing.drawingEnabled && <button type="button" className={styles.penExit} onClick={() => drawing.setDrawingEnabled(false)}><Move size={18} />Desplazar</button>}</div></div>,
+    menu: <button type="button" data-testid="mobile-question-menu" className={styles.iconButton} aria-label="Abrir menú de la pregunta" aria-expanded={panel !== null} onClick={() => setPanel(previous=>previous==="menu"?null:"menu")}><Menu size={22} /></button>,
+    footer: <div className={styles.footerRow}><div className={styles.mobileOnly}><MobilePenButton enabled={drawing.drawingEnabled} disabled={!sheetReady || busy} mode={tool} onActivate={() => { setTool("pen"); drawing.setDrawingEnabled(true); }} onDeactivate={() => { drawing.setDrawingEnabled(false); setPanel(null); }} onErase={() => setTool(current => current === "eraser" ? "pen" : "eraser")} onSettings={() => setPanel(previous=>previous==="drawing"?null:"drawing")} /></div><div ref={footerRef} className={styles.footerMain}><div className={drawing.drawingEnabled ? styles.desktopOnly : undefined}>{footer(false, narrow ? null : help)}</div>{drawing.drawingEnabled && <button type="button" className={styles.penExit} onClick={() => drawing.setDrawingEnabled(false)}><Move size={18} />Desplazar</button>}</div></div>,
   }}>
     {checkedAnswer && <AnswerEffects key={`${timerKey}:${checkedAnswer}`} correct={checkedAnswer === meta.correct} />}
     {notices}

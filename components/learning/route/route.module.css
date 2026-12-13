@@ -16,7 +16,7 @@
 .dialogOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(11, 16, 32, 0.6);
+  background: rgb(0 0 0 / .6);
   animation: overlayIn .16s ease both;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -284,3 +284,26 @@
 .goalCount {text-align:center}
 .goalDots {justify-content:center}
 .nextCard h2 {margin-top:9px}
+
+.routeColumn {overflow:visible;border-top:0;padding-top:0}
+.routeColumn > :global(.leg-title) {position:sticky;top:24px;z-index:4;background:var(--surface);padding:22px 24px 16px;margin:0 -24px;border-radius:10px 10px 0 0;border-top:1px solid var(--border)}
+.calibration {padding:0 0 18px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.65;color:var(--muted)}
+.calibration summary {display:flex;align-items:center;gap:8px;color:var(--text);font-size:13px;font-weight:700;margin-top:12px}
+.calibration b {border:1px solid var(--border-strong);width:20px;height:20px;border-radius:50%;text-align:center;line-height:18px}
+.calibration p {margin-top:12px;font-size:13px}
+.drawerAxisCard {flex-shrink:0}
+
+@media(max-width:760px){.routeColumn > :global(.leg-title){margin:0 -14px;padding:16px 14px;top:12px}}
+
+.routeColumn{overflow-anchor:none}
+:global(.waiting-chest){display:flex;align-items:center;gap:15px;background:var(--surface-raised);border:1px solid var(--border);border-radius:10px;padding:15px;text-align:left;color:var(--muted);font-size:13px}
+:global(.waiting-chest:hover){border-color:#dfa339}
+:global(.waiting-chest strong){display:block;font-size:15px;color:var(--text)}
+:global(.waiting-chest>svg){margin-left:auto}
+:global(.waiting-chest>span){display:grid;place-items:center;position:relative;width:74px;height:68px;isolation:isolate;background:radial-gradient(circle,#ffb70a60,transparent 69%)}
+:global(.waiting-chest>span)::before,:global(.waiting-chest>span)::after{content:"";position:absolute;inset:9px 12px;background:#ffcf383d;border:1px solid #ffda5390;border-radius:50%;animation:radiate 2s infinite;z-index:-1}
+:global(.waiting-chest>span)::after{animation-delay:-1s}
+:global(.waiting-chest .chest){animation:hop 2s ease-in-out infinite;transform-origin:bottom}
+@keyframes hop{0%,35%,100%{transform:none}9%{transform:scale(1.08,.9)}19%{transform:translateY(-9px) rotate(-5deg)}29%{transform:scale(1.06,.95)}}
+@keyframes radiate{from{opacity:.9;transform:scale(.65)}to{opacity:0;transform:scale(1.65)}}
+:global(.locked-session){width:64px;height:64px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);border:1px dashed var(--border);border-radius:10px}

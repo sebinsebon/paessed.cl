@@ -8,7 +8,7 @@ import {
   Check,
   ChevronDown,
   CircleCheck,
-  Compass,
+  ChartNoAxesCombined,
   Flame,
   Flag,
   Play,
@@ -147,8 +147,8 @@ export function LearningRouteDashboard({
   const [activeDialogNode, setActiveDialogNode] = useState<LearningNode | null>(null);
   const [completedDialogNode, setCompletedDialogNode] = useState<LearningNode | null>(null);
   const [futureDialogNode, setFutureDialogNode] = useState<LearningNode | null>(null);
-  const [milestoneDialogOpen, setMilestoneDialogOpen] = useState(false);
-  const closePack = useCallback(()=>setMilestoneDialogOpen(false), []);
+  const [rewardBlock, setRewardBlock] = useState<number|null>(null);
+  const closePack = useCallback(()=>setRewardBlock(null), []);
   const [mapaM1Open, setMapaM1Open] = useState(false);
   const [editingGoal, setEditingGoal] = useState(false);
   const [selectedGoal, setSelectedGoal] = useState<DailyGoal>(state.pendingGoal?.goal ?? state.goal);
@@ -169,9 +169,13 @@ export function LearningRouteDashboard({
   const storage = rewardKey(state,viewBlockIndex+1);
   const demo = state.learnerId==="10000000-0000-4000-8000-000000000002";
   const claimed = prize(storage);
+  const pending = Array.from({length:Math.floor(completed.length/7)},(_,i)=>i+1).filter(i=>!prize(rewardKey(state,i)));
   const navigate = (index:number)=>{
     setBlock(index);
-    window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    if(!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const offset=index>viewBlockIndex?16:-16;
+      pathRef.current?.animate([{opacity:.3,transform:`translateX(${offset}px)`},{opacity:1,transform:"none"}],{duration:240,easing:"ease-out"});
+    }
   };
 
   const blockStart = viewBlockIndex * 7;
@@ -187,6 +191,15 @@ export function LearningRouteDashboard({
   useLayoutEffect(() => {
     const container = pathRef.current;
     if (!container) return;
+    const column=container.parentElement!;
+    const title=column.querySelector<HTMLElement>(".leg-title")!;
+    const crop=()=>{
+      const inset=Math.max(0,title.getBoundingClientRect().top-column.getBoundingClientRect().top);
+      column.style.clipPath=inset>0?`inset(${inset}px 0 0 round 10px)`:"none";
+    };
+    crop();
+    window.addEventListener("scroll",crop,{passive:true});
+    window.addEventListener("resize",crop);
     const measure = () => {
       const bounds = container.getBoundingClientRect();
       const center = (element: Element): Point => {
@@ -194,12 +207,12 @@ export function LearningRouteDashboard({
         return { x: rect.left + rect.width / 2 - bounds.left, y: rect.top + rect.height / 2 - bounds.top };
       };
       const marker = container.querySelector('[data-learning-milestone]');
-      setGeometry({ width: bounds.width, height: bounds.height, points: Array.from(container.querySelectorAll('[data-testid="learning-route-node"]'), center), milestone: marker ? center(marker) : null });
+      setGeometry({ width: bounds.width, height: bounds.height, points: Array.from(container.querySelectorAll('[data-testid="learning-route-node"],[data-route-lock]'), center), milestone: marker ? center(marker) : null });
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(container);
-    return () => observer.disconnect();
+    return () => {observer.disconnect();window.removeEventListener("scroll",crop);window.removeEventListener("resize",crop)};
   }, [blockStart, totalInBlock]);
 
   // Control de inicio del nodo
@@ -242,7 +255,7 @@ export function LearningRouteDashboard({
           ========================================================================== */}
       <header className={styles.headerClean}>
         <div><h1 className={`${styles.title} paessed-section-title-entry`}>Aprender</h1></div>
-        <button type="button" className={styles.mapButton} onClick={() => setMapaM1Open(true)} aria-label="Mapa M1"><Compass size={18} />Mapa M1<ArrowRight size={16} /></button>
+        <button type="button" className={styles.mapButton} onClick={() => setMapaM1Open(true)} aria-label="Calibración"><ChartNoAxesCombined size={17}/>Calibración</button>
       </header>
       <div className={styles.routeLayout}>
       <div className={styles.routeColumn}>
@@ -279,25 +292,32 @@ export function LearningRouteDashboard({
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {blockNodes.slice(0, -1).map((node, i) => {
+          {geometry.points.slice(0,-1).map((_,i)=>{
+            const node=blockNodes[i];
             const nextNode = blockNodes[i + 1];
             const p1 = geometry.points[i];
             const p2 = geometry.points[i + 1];
             if (!p1 || !p2) return null;
-            const isCompleted = nextNode.state === "completed";
-            const isActive = nextNode.id === current?.id;
+            const isCompleted = nextNode?.state === "completed";
+            const isActive = !!nextNode && nextNode.id === current?.id;
+            const gradient = isActive && node?.state === "completed" ? `route-active-${i}` : null;
 
             return (
-              <g key={`line-${node.id}`}><path
-                key={`conn-${node.id}-${nextNode.id}`}
+              <g key={`line-${i}`}>
+              {gradient && <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y}>
+                <stop offset="0%" stopColor="var(--success)"/>
+                <stop offset="100%" stopColor="var(--primary)"/>
+              </linearGradient>}
+              <path
+                key={`conn-${i}`}
                 d={curveBetween(p1, p2)}
                 fill="none"
-                stroke={isCompleted ? "var(--success)" : isActive ? "var(--primary)" : "var(--border-strong)"}
+                stroke={gradient ? `url(#${gradient})` : isCompleted ? "var(--success)" : isActive ? "var(--primary)" : "var(--border-strong)"}
                 strokeWidth={isCompleted || isActive ? 7 : 6}
                 strokeLinecap="round"
                 strokeDasharray={isCompleted || isActive ? undefined : "6 6"}
               />
-              {(isCompleted || isActive) && <path className="running-light" d={curveBetween(p1,p2)} fill="none" stroke={isActive?"#ffb969":"#a2ffcc"} strokeWidth="4" strokeLinecap="round" strokeDasharray="10 55" style={{animationDelay:`-${i*.3}s`}}/>}
+              {(isCompleted || isActive) && <path className="running-light" d={curveBetween(p1,p2)} fill="none" stroke={gradient?`url(#${gradient})`:isActive?"#ffb969":"#a2ffcc"} strokeWidth="4" strokeLinecap="round" strokeDasharray="10 55" style={{animationDelay:`-${i*.3}s`}}/>}
               </g>
             );
           })}
@@ -363,11 +383,15 @@ export function LearningRouteDashboard({
           );
         })}
 
+        {Array.from({length:7-totalInBlock},(_,i)=><div key={i} className={styles.pathStepRow}>
+          <div className={styles.tactileNodeWrapper}><span className="locked-session" data-route-lock><Lock size={17}/></span>
+          <span className="text-sm text-[var(--muted)]">Sesión {blockStart+totalInBlock+i+1}</span></div>
+        </div>)}
         {/* Hito decorativo de fin de bloque (separado de las 7 sesiones) */}
         <div className={`${styles.pathStepRow} ${styles.posMilestone}`}>
           <button className="end-chest" data-learning-milestone disabled={completedInBlock!==7}
             style={{marginLeft:Math.max(0,(geometry.points.at(-1)?.x ?? 36)-36)}}
-            onClick={()=>setMilestoneDialogOpen(true)}>
+            onClick={()=>setRewardBlock(viewBlockIndex+1)}>
             <Chest earned={completedInBlock===7}/>
             <span>{completedInBlock!==7?"Completa el tramo para abrir":claimed?`Premio recibido  +${claimed} XP`:"Abrir cofre"}</span>
           </button>
@@ -385,7 +409,7 @@ export function LearningRouteDashboard({
         )}
       </section>
 
-      {totalInBlock<7 && <p className="text-sm text-[var(--muted)]">Las siguientes sesiones se eligen según tus respuestas.</p>}
+
       <nav className="leg-nav" aria-label="Tramos de aprendizaje">
         <button disabled={viewBlockIndex===0} onClick={()=>navigate(viewBlockIndex-1)}><ChevronLeft size={17}/>Anterior</button>
         <span>Tramo {viewBlockIndex+1}</span>
@@ -400,12 +424,15 @@ export function LearningRouteDashboard({
           <p className={styles.muted}>{current.type==="M"?"Repaso":"Refuerzo"} de 5 preguntas</p>
           <button className={styles.btnPrimary} onClick={() => setActiveDialogNode(current)}>{current.startedAt ? "Continuar" : "Empezar sesión"}<Play size={16} fill="currentColor" /></button>
         </section>}
-        <section className={styles.goalCard}>
+        <section data-guide="goal" className={styles.goalCard}>
           <div className={styles.goalHeading}><h2>Hoy</h2><button onClick={() => setEditingGoal(true)} aria-label={`Meta diaria: ${stats.today} de ${stats.goal} nodos completados. Cambiar meta.`}>Cambiar meta</button></div>
           <p className={styles.goalCount}><strong>{stats.today}</strong> / {stats.goal} sesiones</p>
           <div className={styles.goalDots} aria-hidden="true">{Array.from({length:stats.goal},(_,i)=><span key={i} data-done={i < stats.today}>{i < stats.today ? <Check size={18} /> : i+1}</span>)}</div>
           {stats.today >= stats.goal && <p className={styles.asideNote}>Meta diaria completada.</p>}
         </section>
+        {!!pending.length && <button className="waiting-chest" aria-label={`Abrir cofre del tramo ${pending[0]}`} onClick={()=>setRewardBlock(pending[0])}>
+          <span><Chest earned/></span><div><strong>{pending.length===1?"Cofre pendiente":`${pending.length} cofres pendientes`}</strong>Tramo {pending[0]}</div><ChevronRight size={18}/>
+        </button>}
         <details className="session-history">
           <summary><History size={18}/>Historial <span>{completed.length} sesiones</span></summary>
           {!completed.length && <p>Aún no hay sesiones completas.</p>}
@@ -415,8 +442,6 @@ export function LearningRouteDashboard({
             <span>+{node.xp} XP</span>
           </button>)}
         </details>
-        {completed.length>=7 && !prize(rewardKey(state,Math.floor(completed.length/7))) && viewBlockIndex===currentBlockIndex &&
-          <button className="claim-link" onClick={()=>{setBlock(Math.floor(completed.length/7)-1);setMilestoneDialogOpen(true)}}>Abrir cofre del tramo {Math.floor(completed.length/7)}</button>}
       </aside>
       </div>
 
@@ -650,7 +675,7 @@ export function LearningRouteDashboard({
       {/* ==========================================================================
           MODAL: HITO DECORATIVO DE FIN DE BLOQUE
           ========================================================================== */}
-      {milestoneDialogOpen && completedInBlock===7 && <Pack block={viewBlockIndex+1} storage={storage} demo={demo} close={closePack}/>}
+      {rewardBlock!==null && <Pack block={rewardBlock} storage={rewardKey(state,rewardBlock)} demo={demo} close={closePack}/>}
 
       {editingGoal && (
         <div
@@ -748,27 +773,37 @@ export function LearningRouteDashboard({
             <div className={styles.drawerHeader}>
               <div>
                 <h2 id="drawer-title" className="text-lg font-extrabold text-[var(--text)]">
-                  Tu Mapa M1
+                  Calibración
                 </h2>
-                <span className="text-xs text-[var(--muted)]">Estimación de dominio por ejes</span>
+
               </div>
               <button
                 type="button"
                 className={styles.dialogCloseBtn}
                 onClick={() => setMapaM1Open(false)}
-                aria-label="Cerrar mapa M1"
+                aria-label="Cerrar calibración"
               >
                 ✕
               </button>
             </div>
 
-            <div className="bg-[var(--surface-2)] rounded-xl p-3 text-xs leading-relaxed text-[var(--muted)] border border-[var(--border)]">
-              Cada eje se calibra al reunir <strong>15 respuestas originales</strong>. Mientras tanto, verás una estimación provisional que se afina con tu práctica. Tus primeras respuestas cuentan.
-            </div>
+            <aside className={styles.calibration}>
+              Cada eje necesita 15 primeras respuestas sin ayuda. Hasta entonces, el porcentaje es provisional.
+              <details><summary><b>?</b> ¿Cómo elige Paessed las preguntas?</summary>
+              <p>El repaso alterna los cuatro ejes. El refuerzo empieza por los que tienen menos respuestas. Cuando los cuatro están calibrados, prioriza tus porcentajes más bajos.</p>
+              <p>Cada sesión reúne cinco preguntas. Primero buscamos ejercicios nuevos del subeje. Si faltan, recuperamos los que viste hace más tiempo o completamos con otros temas.</p>
+              <p>Las respuestas recientes pesan más. El porcentaje del eje es el promedio de los subejes que ya practicaste. Corregir un error no cambia tu primera respuesta.</p></details>
+            </aside>
 
             {/* Ejes oficiales M1 */}
             <div className="flex flex-col gap-3">
-              {M1_AXES.map((axis) => {
+              {[...M1_AXES].sort((a,b)=>{
+                const rank = (id:string)=>{
+                  const item=profile?.axes.find(x=>x.axisId===id);
+                  return item?.calibrated ? item.percent ?? 101 : 102;
+                };
+                return rank(a.id)-rank(b.id);
+              }).map((axis) => {
                 const item = profile?.axes.find((a) => a.axisId === axis.id);
                 const isCalibrated = item?.calibrated ?? false;
                 const count = item?.count ?? 0;
@@ -788,7 +823,7 @@ export function LearningRouteDashboard({
                     </div>
 
                     <div className={styles.drawerAxisSub}>
-                      {count} / 15 respuestas{count < 15 ? ` (faltan ${15 - count})` : ""} · {covered} de {totalUnits} subejes observados
+                      {count}{!isCalibrated && " / 15"} respuestas{count < 15 ? ` (faltan ${15 - count})` : ""} · {covered} de {totalUnits} subejes observados
                     </div>
 
                     <div className={styles.drawerAxisTrack}>
@@ -806,7 +841,7 @@ export function LearningRouteDashboard({
             </div>
 
             <p className="text-[11px] leading-5 text-[var(--muted)] mt-auto pt-4 border-t border-[var(--border)]">
-              Los porcentajes grises son provisionales hasta reunir 15 respuestas originales por eje. Esto no predice tu puntaje PAES.
+              El dominio orienta tu práctica y no predice tu puntaje PAES.
             </p>
           </div>
         </div>

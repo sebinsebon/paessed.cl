@@ -360,7 +360,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
       selected={selectedAnswer} onSelect={chooseAnswer} locked={!!completedAt || delivering} busy={delivering}
       onClose={() => { if (!delivering) router.push("/app/ensayos"); }}
       initialStrokes={currentStrokes} onStrokesChange={next => setStrokes(previous => ({ ...previous, [active]: next }))}
-      steps={questions.map((_, index) => ({ number: index + 1, answered: !!answers[String(index)], current: index === active }))}
+      steps={questions.map((_, index) => ({ id:bankQuestions[index]?.id, marked:bookmarks.includes(index), jump:()=>setQuestion(index), number: index + 1, answered: !!answers[String(index)], current: index === active }))}
       notices={<>
         {progressError && <p role="alert" className="mb-3 text-sm text-rose-500">{progressError}</p>}
         {completedAt && <section aria-label="Resultado del ensayo entregado" className="mb-5 rounded-xl border border-[var(--pg-border)] bg-[var(--pg-soft)] p-4">
@@ -372,7 +372,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
       </>}
       renderAiHelp={onOpenChange => <AskAiButton onOpenChange={onOpenChange} question={aiQuestion} settings={aiSettings} onChange={updateAiSettings} disabled={delivering || (!!completedAt && !evidenceDelivered)} onHelp={requestHelp} />}
       tools={<div className="space-y-3">
-        <label className="block text-sm font-bold">Ir a pregunta<select aria-label="Ir a pregunta" value={active} onChange={event => setQuestion(Number(event.target.value))} className="mt-1 min-h-11 w-full rounded-lg border border-[var(--pg-border)] bg-[var(--pg-bg)] px-3 text-base">{questions.map((question, index) => <option key={index} value={index}>{getQuestionId(question, index)}{answers[String(index)] ? " · respondida" : ""}{bookmarks.includes(index) ? " · marcada" : ""}</option>)}</select></label>
+
         <button type="button" onClick={toggleBookmark} aria-pressed={marked} className="min-h-11 w-full rounded-lg border border-[var(--pg-border)] px-3 text-left text-base">{marked ? "Quitar marca de revisión" : "Marcar para revisar"}</button>
         <AiHelpSettings settings={aiSettings} onChange={updateAiSettings} />
         {!completedAt && <button type="button" disabled={!restored || delivering} onClick={() => setDeliveryOpen(true)} className="tactile-primary min-h-12 w-full rounded-xl px-4 font-bold disabled:opacity-40">Entregar ensayo</button>}
