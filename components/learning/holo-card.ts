@@ -31,7 +31,7 @@ function artwork(xp:number,block:number,back:boolean,logo:HTMLImageElement) {
   g.fillStyle="#fff";g.font="900 116px Arial";
   g.fillText(back?"7/7":`+${xp} XP`,350,819);
   g.fillStyle=tint;g.font="700 31px Arial";g.letterSpacing="6px";
-  g.fillText(back?`TRAMO ${block}`:xp===30?"PRISMA":xp===20?"AURORA":"COBRE",350,908);
+  g.fillText(back?"SESIONES":`TRAMO ${block}`,350,908);
   return new T.CanvasTexture(c);
 }
 
@@ -40,42 +40,52 @@ export function mountHolo(el:HTMLButtonElement,xp:number,block:number){
   renderer.setPixelRatio(Math.min(2,devicePixelRatio));
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(34,1,.1,20);
   camera.position.z=5;
-  const meshGeo=new T.PlaneGeometry(1.4,2,68,96);
+  const outline = new T.Shape();
+  outline.moveTo(-.6, 1);
+  outline.lineTo(.6, 1);
+  outline.quadraticCurveTo(.7, 1, .7, .9);
+  outline.lineTo(.7, -.9);
+  outline.quadraticCurveTo(.7, -1, .6, -1);
+  outline.lineTo(-.6, -1);
+  outline.quadraticCurveTo(-.7, -1, -.7, -.9);
+  outline.lineTo(-.7, .9);
+  outline.quadraticCurveTo(-.7, 1, -.6, 1);
+  const meshGeo = new T.ExtrudeGeometry(outline, {
+    depth: .017, bevelSize: .006, bevelThickness: .005, bevelSegments: 3
+  });
+  meshGeo.translate(0, 0, -.0085);
   const logo=new Image();
   const uniforms={
     face:{value:artwork(xp,block,false,logo)},reverse:{value:artwork(xp,block,true,logo)},
-    pointer:{value:new T.Vector2()},angle:{value:0},power:{value:xp/30},time:{value:0}
+    pointer:{value:new T.Vector2()},power:{value:xp/30},time:{value:0}
   };
-  const shader=new T.ShaderMaterial({side:T.DoubleSide,uniforms,
+  const shader=new T.ShaderMaterial({side:T.FrontSide,uniforms,
     vertexShader:`
-      uniform vec2 pointer;
-      uniform float angle;
       varying vec2 coord;
       varying vec3 pos;
+      varying float faceSide;
       void main(){
-        coord=uv;
+        coord=position.xy/vec2(1.4,2.)+.5;
+        faceSide=normal.z;
         vec3 p=position;
-        float side=cos(angle);
-        vec2 q=(uv-.5)*2.;
-        float corner=max(0.,(dot(q,pointer*vec2(side,1.))-.56)/1.44);
-        float fold=corner*corner;
-        p.z+=side*(.54*fold+.055*dot(q,q)*length(pointer));
-        p.xy-=q*.145*fold;
         pos=(modelViewMatrix*vec4(p,1.)).xyz;
         gl_Position=projectionMatrix*vec4(pos,1.);
       }`,
     fragmentShader:`
+      varying float faceSide;
       uniform sampler2D face,reverse;
       uniform float power,time;
       uniform vec2 pointer;
       varying vec3 pos;
       varying vec2 coord;
       void main(){
-        vec2 uv=gl_FrontFacing?coord:vec2(1.-coord.x,coord.y);
-        vec2 edge=abs(uv-.5)*vec2(1.4,2.)-vec2(.606,.906);
-        if(length(max(edge,0.))>.094)discard;
-        vec3 ink=gl_FrontFacing?texture2D(face,uv).rgb:texture2D(reverse,uv).rgb;
+        vec2 uv=faceSide>0.?coord:vec2(1.-coord.x,coord.y);
+        vec3 ink=faceSide>0.?texture2D(face,uv).rgb:texture2D(reverse,uv).rgb;
         vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+        if(abs(faceSide)<.99){
+          gl_FragColor=vec4(vec3(.4,.38,.32)+.54*abs(n.y+.64*n.x),1.);
+          return;
+        }
         vec3 v=normalize(-pos);
         vec3 r=reflect(-v,n);
         vec2 d=uv-.5;
@@ -105,12 +115,18 @@ export function mountHolo(el:HTMLButtonElement,xp:number,block:number){
   }};
   logo.src="/paessed-logo-dark.svg";
   const pt=uniforms.pointer.value;
+  const released = new T.Vector2();
+  let releasedAt = 0;
   const move=(e:PointerEvent)=>{
     if(reduce)return;
+    releasedAt=0;
     const b=el.getBoundingClientRect();
     pt.set(T.MathUtils.clamp((e.clientX-b.left)/b.width*2-1,-1,1),T.MathUtils.clamp(1-(e.clientY-b.top)/b.height*2,-1,1));
   };
-  const reset=()=>pt.set(0,0);
+  const reset=()=>{
+    released.copy(pt);
+    releasedAt=performance.now();
+  };
   el.addEventListener("pointermove",move);
   el.addEventListener("pointerleave",reset);
   let frame=0,at=performance.now(),angle=0;
@@ -118,9 +134,15 @@ export function mountHolo(el:HTMLButtonElement,xp:number,block:number){
     const dt=Math.min(.06,(now-at)/1000);at=now;
     const target=el.getAttribute("aria-pressed")==="true"?Math.PI:0;
     angle=reduce?target:angle+(target-angle)*(1-Math.exp(-11*dt));
-    uniforms.angle.value=angle;
+    if(releasedAt){
+      const t=(now-releasedAt)/1000;
+      // Underdamped return, starting with zero velocity.
+      const spring=Math.exp(-9*t)*(Math.cos(14*t)+9/14*Math.sin(14*t));
+      pt.copy(released).multiplyScalar(t>.8?0:spring);
+      if(t>.8) releasedAt=0;
+    }
     uniforms.time.value=reduce?0:now/1000;
-    mesh.rotation.set(.34*pt.y,angle-.42*pt.x,.06*pt.x*pt.y,"XYZ");
+    mesh.rotation.set(.39*pt.y,angle-.57*pt.x,.035*pt.x*pt.y,"XYZ");
     renderer.render(scene,camera);
     frame=requestAnimationFrame(draw);
   }

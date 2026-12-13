@@ -73,6 +73,8 @@ export function wheel(host:HTMLElement,select:(i:number)=>void,land:()=>void) {
   const radius=2.38, width=1.12,height=1.76;
   let dirty=true,goal=0,turn=0,velocity=0,drag=false,focus=-1,zoom=0,flip=0,tilt=0,opening=0;
   let targetFlip=0;
+  let inspecting=false, initialAngle=0, pitch=0, startY=0;
+  let hoverYaw=0, hoverPitch=0;
   const packs=Array.from({length:count},(_,i)=>{
     const group=new T.Group();scene.add(group);
     const material=new T.MeshStandardMaterial({map:front,metalness:.23,roughness:.37,side:T.DoubleSide});
@@ -102,7 +104,7 @@ export function wheel(host:HTMLElement,select:(i:number)=>void,land:()=>void) {
           const y=top?v*seam:seam+(1-seam)*v;
           const edge=Math.min(u,1-u), end=Math.min(y,1-y);
           const crimp=clamp((end-.055)*11,0,1);
-          const thickness=.006+crimp*(.049*Math.min(1,edge*14)+.007*Math.sin(39*u+5*y)*Math.exp(-edge*16)+.009*Math.cos(70*u+8*y)*Math.exp(-end*13));
+          const thickness=.006+crimp*(.074*Math.min(1,edge*10)+.007*Math.sin(39*u+5*y)*Math.exp(-edge*16)+.009*Math.cos(70*u+8*y)*Math.exp(-end*13));
           const serration=(j%2)*.004*(y===0?1:y===1?-1:0);
           pos.setXYZ(n,(u-.5)*width,(.5-y+serration+(top?gap:-gap*.3))*height,(side?-1:1)*thickness+gap*(top?2.8*v:-.55*(1-v)));
           uv.setXY(n,side?1-u:u,1-y);
@@ -128,7 +130,12 @@ export function wheel(host:HTMLElement,select:(i:number)=>void,land:()=>void) {
     const target=focus<0?0:1;
     if(!drag&&!velocity&&Math.abs(turn-goal)>.0001){turn+=(goal-turn)*ease;dirty=true}
     if(Math.abs(zoom-target)>.0001){zoom+=(target-zoom)*ease;dirty=true}
-    if(Math.abs(flip-targetFlip)>.0001){flip+=(targetFlip-flip)*ease;dirty=true}
+    if(!inspecting && (Math.abs(pitch-hoverPitch)>.0001 || Math.abs(tilt-hoverYaw)>.0001)){
+      pitch+=(hoverPitch-pitch)*ease;
+      tilt+=(hoverYaw-tilt)*ease;
+      dirty=true;
+    }
+    if(!inspecting && Math.abs(flip-targetFlip)>.0001){flip+=(targetFlip-flip)*ease;dirty=true}
     if(reseal&&focus>=0){
       if(now-reseal>=210){trace=[];traceEnd=undefined;reseal=0}
       shape(packs[focus]);dirty=true;
@@ -147,7 +154,11 @@ export function wheel(host:HTMLElement,select:(i:number)=>void,land:()=>void) {
       const chosen=focus===pack.i;
       const z=chosen?zoom:0;
       pack.group.position.set(Math.sin(a)*radius*(1-z),-.15*(1-c),radius*c+z*(distance-Math.max(3.7,width/(1.58*camera.aspect*Math.tan(16*Math.PI/180))))-(chosen?0:zoom*3));
-      pack.group.rotation.set(-.085*(1-z),Math.sin(a)*.63*(1-z)+(current===pack.i?flip*(1-z)+tilt:0),0);
+      pack.group.rotation.set(
+        -.085*(1-z)+pitch*z,
+        Math.sin(a)*.63*(1-z)+(current===pack.i?flip+tilt:0),
+        0
+      );
       pack.group.visible=chosen||zoom<.96;
       const brightness=(.17+.83*frontness**3)*(chosen?1:1-zoom);
       pack.material.color.setScalar(brightness);pack.back.color.setScalar(brightness);
@@ -165,7 +176,13 @@ export function wheel(host:HTMLElement,select:(i:number)=>void,land:()=>void) {
   }
   frame=requestAnimationFrame(tick);
   function move(n:number){velocity=0;goal=Math.round(turn)+n;targetFlip=0;dirty=true}
-  function choose(){move(0);focus=((goal%count)+count)%count;tilt=0;land()}
+  function choose(){
+    move(0);
+    focus=((goal%count)+count)%count;
+    tilt=hoverYaw=hoverPitch=0;
+    if(!reduced)flip=-1.05;
+    land();
+  }
   let x=0,prev=0,when=0,origin=0,from=0,cutting=false;
   function down(e:PointerEvent){
     if(!e.isPrimary||e.button!==0||opening)return;
@@ -174,7 +191,18 @@ export function wheel(host:HTMLElement,select:(i:number)=>void,land:()=>void) {
       const w=Math.min(rect.width*.79,rect.height*width/(2*3.7*Math.tan(16*Math.PI/180)));
       origin=(e.clientX-rect.left-rect.width/2)/w+.5;
       const y=(e.clientY-rect.top-rect.height/2)/(w*height/width)+.5;
+      if(y>.27 && y<1.05 && origin>-.1 && origin<1.1){
+        inspecting=true;
+        initialAngle=flip+tilt;
+        startY=e.clientY;
+        tilt=hoverYaw=hoverPitch=0;
+        host.setPointerCapture(e.pointerId);
+        x=e.clientX;
+        drag=true;
+        return;
+      }
       if(y<-.04||y>.27||(origin>.25&&origin<.75))return;
+      flip=targetFlip=tilt=pitch=hoverYaw=hoverPitch=0;
       reseal=0;trace=[];from=origin<.5?0:96;cutting=true;traceEnd=from;trace[from]=.13;
     }
     host.setPointerCapture(e.pointerId);x=prev=e.clientX;when=e.timeStamp;velocity=0;drag=true;
@@ -182,7 +210,21 @@ export function wheel(host:HTMLElement,select:(i:number)=>void,land:()=>void) {
   function pointer(e:PointerEvent){
     if(!e.isPrimary||opening)return;
     const rect=host.getBoundingClientRect();
-    if(!drag){tilt=focus<0?(e.clientX-rect.left-rect.width/2)/rect.width*.22:0;dirty=true;return}
+    if(!drag){
+      if(reduced)return;
+      const y=(e.clientY-rect.top)/rect.height;
+      const strength=focus < 0 ? .22 : clamp((y-.24)*6,0,1)*.84;
+      hoverYaw=(e.clientX-rect.left-rect.width/2)/rect.width*strength;
+      hoverPitch=focus<0?0:(.5-y)*strength*.42;
+      dirty=true;
+      return;
+    }
+    if(inspecting){
+      flip=initialAngle+(e.clientX-x)*Math.PI/Math.max(135,rect.height*.38);
+      pitch=clamp((e.clientY-startY)*.004,-.52,.52);
+      dirty=true;
+      return;
+    }
     if(cutting){
       const w=Math.min(rect.width*.79,rect.height*width/(2*3.7*Math.tan(16*Math.PI/180)));
       const u=clamp((e.clientX-rect.left-rect.width/2)/w+.5,0,1);
@@ -210,12 +252,19 @@ export function wheel(host:HTMLElement,select:(i:number)=>void,land:()=>void) {
   }
   function finish(){
     if(focus<0||opening)return;
+    flip=targetFlip=hoverYaw=hoverPitch=pitch=tilt=0;
     reseal=0;shape(packs[focus],true);opening=performance.now();onOpen();
   }
   let onOpen=()=>{};
   function up(e:PointerEvent){
     if(!drag||!e.isPrimary)return;
     drag=false;
+    if(inspecting){
+      inspecting=false;
+      targetFlip=Math.round(flip/Math.PI)*Math.PI;
+      dirty=true;
+      return;
+    }
     if(cutting){cutting=false;reseal=performance.now();dirty=true;return}
     if(e.type==="pointercancel"){move(0);return}
     if(Math.abs(x-e.clientX)<7){
@@ -229,13 +278,16 @@ export function wheel(host:HTMLElement,select:(i:number)=>void,land:()=>void) {
       else if(i>=0)move((i-active+18)%12-6);
     }else if(reduced||e.timeStamp-when>90||!velocity)move(0);
   }
+  const leave=()=>{hoverYaw=hoverPitch=0};
+  host.addEventListener("pointerleave",leave);
   host.addEventListener("pointerdown",down);host.addEventListener("pointermove",pointer);
   host.addEventListener("pointerup",up);host.addEventListener("pointercancel",up);
-  return {move,choose,finish,flip:()=>{targetFlip=targetFlip?0:Math.PI;dirty=true},
-    back:()=>{focus=-1;reseal=0;trace=[];traceEnd=undefined;packs.forEach(p=>shape(p));dirty=true},
+  return {move,choose,finish,flip:()=>{targetFlip=Math.round(flip/Math.PI)*Math.PI+Math.PI;dirty=true},
+    back:()=>{targetFlip=flip=hoverYaw=hoverPitch=0;focus=-1;reseal=0;trace=[];traceEnd=undefined;packs.forEach(p=>shape(p));dirty=true},
     reward:(callback:()=>void)=>{onOpen=callback},
     dispose(){
       cancelAnimationFrame(frame);resize.disconnect();logo.onload=null;
+      host.removeEventListener("pointerleave",leave);
       host.removeEventListener("pointerdown",down);host.removeEventListener("pointermove",pointer);
       host.removeEventListener("pointerup",up);host.removeEventListener("pointercancel",up);
       packs.forEach(p=>{p.parts.forEach(part=>part.faces.forEach(mesh=>mesh.geometry.dispose()));p.material.dispose();p.back.dispose()});

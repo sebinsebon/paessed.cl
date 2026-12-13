@@ -54,7 +54,7 @@ function ExperienceCard({xp,block}:{xp:number;block:number}) {
             {Array.from({length:12},(_,i)=><ellipse key={i} rx="29" ry="64" transform={`rotate(${15*i})`}/>)}
           </svg>
           <Zap size={50} fill="currentColor"/><strong>+{xp} XP</strong>
-          <small>{xp===30?"PRISMA":xp===20?"AURORA":"COBRE"}</small>
+          <small>Tramo {block}</small>
         </span>
         <span className="card-face reverse"><img src="/paessed-logo-dark.svg" alt="Paessed"/>Tramo {block}<b>7 / 7</b>sesiones completas</span>
       </span>
@@ -68,6 +68,7 @@ function Carousel({open,opening}:{open:()=>void;opening:boolean}){
   const [focused,setFocused]=useState(false);
   const [number,select]=useState(0);
   const [fallback,setFallback]=useState(false);
+  const [ready,setReady]=useState(false);
   const reward=useRef(open);reward.current=open;
   useEffect(()=>{
     let live=true;
@@ -76,17 +77,19 @@ function Carousel({open,opening}:{open:()=>void;opening:boolean}){
       const control=wheel(mount.current,select,()=>setFocused(true));
       control.reward(()=>reward.current());
       wheelRef.current=control;
+      setReady(true);
     }).catch(()=>{if(live)setFallback(true)});
     return ()=>{live=false;wheelRef.current?.dispose();wheelRef.current=null};
   },[]);
   return <>
-    <h2 id="pack-title" tabIndex={-1}>{opening?"Recompensa":focused?"Desliza de un extremo al otro":"Elige tu sobre"}</h2>
+    <h2 id="pack-title" tabIndex={-1}>{opening?"Recompensa":focused?"Corta el sello de lado a lado":"Elige tu sobre"}</h2>
     <div className="foil-wheel" data-focus={focused} data-opening={opening} ref={mount}>
       {focused&&!opening&&<span className="rip-guide"/>}
       {fallback&&<button className="plain-foil" onClick={open}><img src="/paessed-logo-dark.svg" alt="Paessed"/><Zap/>Abrir sobre</button>}
     </div>
-    {!fallback&&<div className="wheel-controls" inert={opening}>
+    {!fallback&&<div className="wheel-controls" inert={opening || !ready}>
       {focused?<><button onClick={()=>{wheelRef.current?.back();setFocused(false)}}>Volver</button>
+      <button onClick={()=>wheelRef.current?.flip()}><Rotate3D size={18}/>Girar sobre</button>
       <button onClick={()=>wheelRef.current?.finish()}>Abrir sin deslizar</button></>:
       <><button aria-label="Sobre anterior" onClick={()=>wheelRef.current?.move(-1)}><ChevronLeft/></button>
       <button className="tactile-primary" onClick={()=>wheelRef.current?.choose()}>Elegir sobre {number+1}</button>

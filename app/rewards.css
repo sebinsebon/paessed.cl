@@ -171,3 +171,9 @@ dialog .study-recent {margin:0}
   border-radius:0;
   background:repeating-linear-gradient(to right,var(--axis,var(--primary)) 0 9px,transparent 9px 15px);
 }
+
+.foil-wheel[data-focus=true]{cursor:grab}
+.foil-wheel[data-focus=true]:active{cursor:grabbing}
+.wheel-controls button:has(svg){display:flex;gap:7px;justify-content:center}
+
+.collectible:not([data-live]):not(:hover) .card-spin{transition:transform .55s cubic-bezier(.24,1.52,.45,1)}
