@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Check, Clock3, Files, FileText, Flame, FolderUp, MousePointer2, Shapes, Star, Waypoints, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Files, FileText, Flame, FolderUp, MousePointer2, Shapes, Star, Waypoints, Zap } from "lucide-react";
+import { motion, useReducedMotion, useMotionValue, useTransform, animate } from "motion/react";
+import { M1_AXES, type M1UnitId } from "@/lib/m1-curriculum";
+import { TopicAxis } from "../playground-topic-picker";
 import route from "../learning/route/route.module.css";
 import s from "./features.module.css";
 
@@ -19,18 +22,40 @@ function RoutePreview() {
   </div>;
 }
 
+function PracticePreview() {
+  const [selected, setSelected] = useState<M1UnitId[]>(["porcentaje", "potencias-raices-enesimas"]);
+  return <div className={`topic-board ${s.practice}`}>
+    <TopicAxis axis={M1_AXES[0]} selected={selected} onChange={setSelected}/>
+  </div>;
+}
+
+function ExamRow({title, imported = false}: {title: string; imported?: boolean}) {
+  return <div className={s.exam}>
+    <div><b>{title}</b><small>65 preguntas{imported && " · Importado"}</small></div>
+    <small>Detalles <ChevronDown size={13}/></small>
+    <span>Practicar <ArrowRight size={14}/></span>
+  </div>;
+}
+
 function ImportPreview() {
   return <div className={s.demo} aria-hidden="true">
     <div className={s.drop}><FolderUp size={34}/>Arrastra tu ensayo aquí</div>
-    <div className={s.file}><FileText size={22}/>Ensayo M1.paessed<MousePointer2 fill="currentColor"/></div>
-    <div className={s.question}>
-      <div><b>Ensayo M1</b><Clock3 size={14}/> 01:46:32</div>
-      <small>Pregunta 12 de 65</small>
-      <b>Una mochila cuesta $20.000. Con un 15 % de descuento, ¿cuánto pagas?</b>
-      {["$3.000", "$15.000", "$17.000", "$18.500"].map((value,i)=><span key={value}><i>{String.fromCharCode(65+i)}</i>{value}</span>)}
-      <div><small>12 de 65 respondidas</small><strong>Siguiente →</strong></div>
+    <div className={s.file}><FileText size={22}/>Ensayo del colegio.paessed<MousePointer2 fill="currentColor"/></div>
+    <div className={s.library}>
+      <div><Files size={20}/> Mis ensayos</div>
+      <ExamRow title="Ensayo del colegio" imported/>
+      <ExamRow title="PAES M1 Invierno · Admisión 2027"/>
+      <ExamRow title="PAES M1 Invierno · Admisión 2026"/>
     </div>
   </div>;
+}
+
+function StarCount({value}: {value: number}) {
+  const count = useMotionValue(0);
+  const rounded = useTransform(count, n => Math.round(n).toLocaleString("es-CL"));
+  const reduced = useReducedMotion();
+  return <motion.span onViewportEnter={() => animate(count, value, {duration: reduced ? 0 : .8})}
+    viewport={{once:true}}>{rounded}</motion.span>;
 }
 
 function Repository() {
@@ -48,7 +73,7 @@ function Repository() {
     <p>Si Paessed te ayuda a estudiar, dale una estrella en GitHub para que más estudiantes lo descubran.</p>
     <a href="https://github.com/sebinsebon/paessed.cl" target="_blank" rel="noreferrer">
       <span>sebinsebon/<b>paessed.cl</b> <ArrowUpRight size={20}/></span>
-      <strong><Star size={18}/> Dar estrella {stars !== undefined && <span>{stars}</span>}</strong>
+      <strong><Star size={18}/> Star en GitHub {stars !== undefined && <StarCount value={stars}/>}</strong>
     </a>
   </section>;
 }
@@ -68,17 +93,13 @@ export function LandingFeatures() {
       <article>
         <h3><Shapes/>Práctica libre</h3>
         <p>Elige los subejes que quieres practicar. Combina preguntas de distintos años, tus ensayos y tus guardadas.</p>
-        <div className={s.sample}><b>Números</b><small>2 seleccionados</small>
-          {["Números enteros y racionales","Porcentajes","Potencias y raíces enésimas"].map((name,i)=>
-            <div key={name}><i>{i>0 && <Check size={13} strokeWidth={3}/>}</i>{name}</div>)}
-        </div>
+        <PracticePreview/>
       </article>
       <article>
         <h3><Files/>Ensayos</h3>
         <p>Encuentra tus ensayos en una sola biblioteca. Empieza uno nuevo, retoma el que dejaste a medias o revisa tus respuestas.</p>
-        <div className={s.sample}><b>Mis ensayos</b><small>Matemática M1</small>
-          {[["Ensayo de invierno","32 de 65"],["Ensayo del colegio","Importado"],["Ensayo de verano","Completado"]].map(([title,state])=>
-            <div key={title}><FileText size={16}/>{title}<small>{state}</small></div>)}
+        <div className={s.exams} aria-hidden="true">
+          {[2027,2026,2025].map(year => <ExamRow key={year} title={`PAES M1 Invierno · Admisión ${year}`}/>)}
         </div>
       </article>
     </div>

@@ -39,19 +39,7 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
       <button disabled={allSelected} onClick={()=>update(ALL_M1_UNIT_IDS)}>Todos</button>
       <button disabled={!selected.length} onClick={()=>update([])}>Limpiar</button>
     </header>
-    {M1_AXES.map(axis=>{
-      const n = axis.units.filter(unit=>selectedSet.has(unit.id)).length;
-      return <section key={axis.id} data-axis={axis.id}>
-        <header>
-          <button onClick={()=>toggleAxis(axis.id)} aria-pressed={n===0?false:n===axis.units.length?true:"mixed"}>
-            <span>{n===axis.units.length?<Check size={14}/>:n>0?<Minus size={14}/>:null}</span>{axis.name}
-          </button>
-          <button onClick={()=>update(axis.units.map(unit=>unit.id))}>Solo este eje</button>
-        </header>
-        <div>{axis.units.map(unit=><button key={unit.id} aria-pressed={selectedSet.has(unit.id)}
-          onClick={()=>toggleUnit(unit.id)}><span>{selectedSet.has(unit.id)&&<Check size={14}/>}</span>{unit.name}</button>)}</div>
-      </section>
-    })}
+    {M1_AXES.map(axis => <TopicAxis key={axis.id} axis={axis} selected={selected} onChange={update}/>)}
   </section>;
 
   return (
@@ -318,4 +306,19 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
       </AnimatePresence>
     </div>
   );
+}
+
+export function TopicAxis({axis,selected,onChange}: Pick<TopicPickerProps,'selected'|'onChange'> & {axis: typeof M1_AXES[number]}) {
+  const selectedSet = new Set(selected);
+  const n = axis.units.filter(unit=>selectedSet.has(unit.id)).length;
+  return <section data-axis={axis.id}>
+    <header>
+      <button onClick={()=>onChange(toggleM1AxisSelection(selected,axis.id))} aria-pressed={n===0?false:n===axis.units.length?true:"mixed"}>
+        <span>{n===axis.units.length?<Check size={14}/>:n>0?<Minus size={14}/>:null}</span>{axis.name}
+      </button>
+      <button onClick={()=>onChange(axis.units.map(unit=>unit.id))}>Solo este eje</button>
+    </header>
+    <div>{axis.units.map(unit=><button key={unit.id} aria-pressed={selectedSet.has(unit.id)}
+      onClick={()=>onChange(toggleM1UnitSelection(selected,unit.id))}><span>{selectedSet.has(unit.id)&&<Check size={14}/>}</span>{unit.name}</button>)}</div>
+  </section>
 }
