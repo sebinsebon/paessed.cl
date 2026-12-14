@@ -24,10 +24,10 @@ function getSteps(mobile: boolean, context: Context): Step[] {
     {
       id: "pencil",
       selector: mobile ? '[data-testid="mobile-floating-pencil"]' : '[data-testid="pen-toolbox"]',
-      title: mobile ? "Desliza para leer" : "El lápiz ya está activo",
+      title: mobile ? "Desliza para leer" : "Tu lápiz y tus herramientas",
       description: mobile
-        ? "Desliza con un dedo para leer. Toca el lápiz de abajo para dibujar y vuelve a tocarlo para dejar de dibujar."
-        : "Puedes escribir directamente sobre la pregunta. El lápiz y sus herramientas están en la barra superior; vuelve a pulsarlo para desactivar el dibujo.",
+        ? "Desliza con un dedo para leer. Puedes activar el lápiz de abajo para dibujar. Tócalo otra vez para volver a leer."
+        : "Puedes activar o desactivar el lápiz en la barra superior para escribir sobre la pregunta.",
     },
     {
       id: "ink",
@@ -61,7 +61,7 @@ function getSteps(mobile: boolean, context: Context): Step[] {
     },
     {
       id:"figure",selector:mobile?'[data-testid="mobile-question-menu"]':'[data-testid="desktop-question-menu"]',
-      title:"Herramientas de la hoja", description:"Toca una figura para ampliarla. Con el lápiz activo puedes dibujar sobre ella. Desde el menú puedes activar el cronómetro y volver a abrir esta guía."
+      title:"Herramientas de la hoja", description:"Toca una zona sin tinta para ampliar la figura. Con el lápiz puedes dibujar encima y borrar cada trazo con dos toques. El menú incluye el cronómetro y esta guía."
     },
     {
       id: "actions",

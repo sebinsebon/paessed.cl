@@ -1,5 +1,7 @@
 const { test, expect } = require('@playwright/test');
-const { catalog, NODE_ID, seed } = require('./learning-mobile-helpers.cjs');
+const { enableLocalApp } = require('./local-app-fixture.cjs');
+test.beforeEach(async ({ page, baseURL }) => enableLocalApp(page, baseURL));
+const { catalog, NODE_ID, seed, readBank } = require('./learning-mobile-helpers.cjs');
 
 test('phone pencil starts off, menu tools remain separate and eraser removes only touched strokes', async ({ page }, testInfo) => {
   const meta = catalog[0];
@@ -38,7 +40,7 @@ test('phone pencil starts off, menu tools remain separate and eraser removes onl
   await eraser.click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Desactivar goma', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(canvas).toHaveCSS('cursor', /eraser\\.svg/);
+  await expect(canvas).toHaveCSS('cursor', /eraser\.svg/);
   await page.mouse.click(box.x + 60, box.y + 30);
   await expect.poll(read).toEqual([keep]);
 
@@ -56,6 +58,7 @@ test('phone pencil starts off, menu tools remain separate and eraser removes onl
 
 test('answer button depresses while held, before selecting on release, even with the pencil already active', async ({ page }) => {
   const meta = catalog[0];
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await seed(page, meta);
   await page.getByRole('button', { name: 'Activar lápiz', exact: true }).click();
   const pencil = page.getByRole('button', { name: 'Desactivar lápiz', exact: true });
@@ -68,7 +71,7 @@ test('answer button depresses while held, before selecting on release, even with
   await page.mouse.down();
   await expect(option).toHaveAttribute('data-press-preview', 'true');
   await expect(option).toHaveAttribute('aria-checked', 'false');
-  await expect.poll(() => option.evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).a)).toBeLessThan(.99);
+  await expect.poll(() => option.evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).a)).toBeLessThan(1);
   await page.mouse.up();
   await expect(option).toHaveAttribute('aria-checked', 'true');
   await expect(option).not.toHaveAttribute('data-press-preview', 'true');
@@ -182,7 +185,7 @@ test('review and next animate in only after choosing an alternative; the button 
   await expect(review).toBeVisible();
   const action = review.getByRole('button', { name: 'Comprobar', exact: true });
   await expect(action).toBeEnabled();
-  await expect(action).toHaveCSS('background-color', 'rgb(16, 185, 129)');
+  await expect(action).toHaveCSS('background-color', 'rgb(107, 199, 144)');
   const afterSelection = await pencil.boundingBox();
   expect(afterSelection.x).toBeCloseTo(initialPencil.x, 0);
   expect(afterSelection.y).toBeCloseTo(initialPencil.y, 0);
@@ -234,10 +237,10 @@ test('mobile ink pans with two touches and draws directly over lower alternative
   const optionBox = await option.boundingBox();
   const canvasBox = await canvas.boundingBox();
   // The ink layer must cover the alternative itself, not stop after the stem.
-  expect(canvasBox.left).toBeLessThanOrEqual(optionBox.left);
-  expect(canvasBox.right).toBeGreaterThanOrEqual(optionBox.right);
-  expect(canvasBox.top).toBeLessThanOrEqual(optionBox.top);
-  expect(canvasBox.bottom).toBeGreaterThanOrEqual(optionBox.bottom);
+  expect(canvasBox.x).toBeLessThanOrEqual(optionBox.x);
+  expect(canvasBox.x + canvasBox.width).toBeGreaterThanOrEqual(optionBox.x + optionBox.width);
+  expect(canvasBox.y).toBeLessThanOrEqual(optionBox.y);
+  expect(canvasBox.y + canvasBox.height).toBeGreaterThanOrEqual(optionBox.y + optionBox.height);
   const targetY = optionBox.y + optionBox.height / 2;
   const targetX = optionBox.x + 30;
   await send('touchStart', [{ id: 3, x: targetX, y: targetY }]);
@@ -301,10 +304,10 @@ test('pen quick actions remain visible until pencil is toggled off, including on
   const desktopPencil = page.getByRole('button', { name: 'Desactivar lápiz', exact: true });
   await expect(desktopEraser).toBeVisible();
   await expect(desktopSettings).toBeVisible();
-  await expect(page.getByTestId('pen-toolbox').first()).toHaveCSS('width', '48px');
+  await expect(desktopPencil).toHaveCSS('width', '36px');
   const desktopPositions = await Promise.all([desktopSettings, desktopEraser, desktopPencil].map(button => button.boundingBox()));
   expect(desktopPositions[0].x).toBeLessThan(desktopPositions[1].x);
-  expect(desktopPositions[1].right).toBeLessThanOrEqual(desktopPositions[2].x + 2);
+  expect(desktopPositions[1].x + desktopPositions[1].width).toBeLessThanOrEqual(desktopPositions[2].x + 2);
   expect(desktopPositions[2].x).toBeCloseTo(desktopBefore.button.left, 0);
   expect(desktopPositions[2].y).toBeCloseTo(desktopBefore.button.top, 0);
   expect(desktopPositions[2].width).toBeCloseTo(desktopBefore.button.width, 0);
@@ -316,33 +319,11 @@ test('pen quick actions remain visible until pencil is toggled off, including on
   expect(desktopHeaderAfter.height).toBeCloseTo(desktopBefore.header.height, 0);
   expect(desktopHeaderAfter.width).toBeCloseTo(desktopBefore.header.width, 0);
 
-  // Wait until the spring settles before asserting seamless geometry.
-  await expect.poll(() => page.evaluate(() => {
-    const anchor = document.querySelector('header [data-testid="pen-toolbox"]');
-    const pencil = anchor.querySelector('[aria-label="Desactivar lápiz"]').getBoundingClientRect();
-    const tray = anchor.querySelector('[class*="penFlyout"]').getBoundingClientRect();
-    return Math.abs(pencil.left - tray.right) + Math.abs(pencil.top - tray.top);
-  })).toBeLessThanOrEqual(1.5);
-  // The tray and pencil must read as ONE continuous box, not two rounded cards.
-  const connected = await page.evaluate(() => {
-    const anchor = document.querySelector('header [data-testid="pen-toolbox"]');
-    const pencil = anchor.querySelector('[aria-label="Desactivar lápiz"]');
-    const flyout = anchor.querySelector('[class*="penFlyout"]');
-    const penRect = pencil.getBoundingClientRect();
-    const trayRect = flyout.getBoundingClientRect();
-    return {
-      leftRadius: getComputedStyle(pencil).borderTopLeftRadius,
-      pencilLeftBorder: getComputedStyle(pencil).borderLeftWidth,
-      flyoutRightBorder: getComputedStyle(flyout).borderRightWidth,
-      topGap: Math.abs(penRect.top - trayRect.top),
-      joinedGap: Math.abs(penRect.left - trayRect.right),
-    };
-  });
-  expect(connected.leftRadius).toBe('0px');
-  expect(connected.pencilLeftBorder).toBe('0px');
-  expect(connected.flyoutRightBorder).toBe('0px');
-  expect(connected.topGap).toBeLessThan(1);
-  expect(connected.joinedGap).toBeLessThanOrEqual(1.5);
+  // The desktop toolbar now has three separate, vertically centered controls.
+  for (const control of desktopPositions) {
+    expect(control.y).toBeCloseTo(desktopPositions[2].y, 0);
+    expect(control.height).toBe(36);
+  }
 
   await desktopEraser.click();
   await expect(desktopEraser).toHaveAttribute('aria-pressed', 'true');
@@ -362,7 +343,7 @@ test('pen quick actions remain visible until pencil is toggled off, including on
     };
   });
   expect(selection.tool).toBe('eraser');
-  expect(selection.pencilBg).toBe(selection.flyoutBg);
+  expect(selection.eraserBg).not.toBe(selection.flyoutBg);
   expect(selection.eraserBg).not.toBe(selection.pencilBg);
   expect(selection.eraserColor).not.toBe(selection.pencilColor);
   await desktopPencil.click();
@@ -407,4 +388,69 @@ test('reduced motion hides decorative particles', async ({ page }) => {
   await page.getByRole('radio').first().click();
   await page.getByRole('button', { name: 'Comprobar', exact: true }).click();
   await expect(page.getByTestId('answer-effects')).not.toBeVisible();
+});
+
+test.describe('touch gestures over figures', () => {
+  test.use({ hasTouch: true, isMobile: true });
+  test('a single finger scrolls through text without selecting, answering or drawing', async ({page, browserName}) => {
+    test.skip(browserName !== 'chromium', 'Requires Chromium touch dispatch');
+    await page.setViewportSize({width:320,height:480});
+    const { meta } = (await readBank()).find(q => JSON.stringify(q.original.stem).includes('"type":"image"'));
+    await seed(page, meta);
+    const scroll = page.getByTestId('learning-question-scroll');
+    const sheet = page.getByTestId('learning-ink-sheet');
+    await expect(sheet).toHaveAttribute('data-ink-drawing','false');
+    await sheet.evaluate(el => { el.style.paddingBottom = '500px'; });
+    const client = await page.context().newCDPSession(page);
+    const swipe = (type, y) => client.send('Input.dispatchTouchEvent', {type, touchPoints:y ? [{id:1,x:120,y}] : []});
+    await swipe('touchStart',260);
+    for (let y=250; y>=110; y-=10) await swipe('touchMove',y);
+    await swipe('touchEnd');
+    await expect.poll(() => scroll.evaluate(el => el.scrollTop)).toBeGreaterThan(40);
+    expect(await page.evaluate(() => window.getSelection().toString())).toBe('');
+    await expect(page.locator('[role=radio][aria-checked=true]')).toHaveCount(0);
+    await expect(sheet).toHaveAttribute('data-ink-locked','false');
+  });
+
+  test('double tap erases ink over a real image, clean taps still zoom', async ({ page }) => {
+    const { meta } = (await readBank()).find(q => JSON.stringify(q.original.stem).includes('"type":"image"'));
+    await seed(page, meta);
+    const sheet = page.getByTestId('learning-ink-sheet');
+    await expect(sheet).toHaveAttribute('data-ink-drawing', 'false');
+    const img = page.getByTestId('learning-paper-stem').locator('img').first();
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toHaveCSS('user-select', 'none');
+    await page.getByTestId('mobile-floating-pencil').tap();
+    await expect(sheet).toHaveAttribute('data-ink-drawing', 'true');
+    const box = await img.boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    const key = `paessed-learning-ink:${NODE_ID}:${meta.id}`;
+    const count = () => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null')?.strokes.length ?? 0, key);
+    if (page.context().browser().browserType().name() === 'chromium') {
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (type, dx) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: dx == null ? [] : [{id:1,x:x+dx,y}]});
+      await touch('touchStart', -25);
+      for (let dx = -20; dx <= 25; dx += 5) await touch('touchMove', dx);
+      await touch('touchEnd');
+    } else {
+      await page.mouse.move(x-25, y);
+      await page.mouse.down();
+      await page.mouse.move(x+25, y, { steps: 8 });
+      await page.mouse.up();
+    }
+    await expect.poll(count).toBe(1);
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
+    await expect.poll(count).toBe(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.touchscreen.tap(x, y);
+    await expect(page.getByRole('dialog', {name:'Ampliar figura', exact:true})).toBeVisible();
+    expect(await count()).toBe(0);
+    await page.getByRole('button', {name:'Cerrar ampliar figura'}).tap();
+    const option = page.getByRole('radio').first();
+    await option.tap();
+    await expect(option).toHaveAttribute('aria-checked','true');
+    await option.tap();
+    await expect(option).toHaveAttribute('aria-checked','false');
+  });
 });

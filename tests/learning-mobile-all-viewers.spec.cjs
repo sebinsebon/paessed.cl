@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
-const { enableLocalApp } = require('./local-app-fixture.cjs');
 const bank = require('../lib/default-catalog.json');
+const { enableLocalApp } = require('./local-app-fixture.cjs');
 
 // All four question contexts share one mobile ink/review frame. Their action semantics differ.
 test('diagnostic on a phone has only a fixed pencil before selecting, then confirms without revealing', async ({ page, baseURL }) => {
@@ -20,7 +20,7 @@ test('diagnostic on a phone has only a fixed pencil before selecting, then confi
   await expect(dock).toBeVisible();
   const action = dock.getByRole('button', { name: 'Continuar' });
   await expect(action).toBeEnabled();
-  await expect(action).toHaveCSS('background-color', 'rgb(16, 185, 129)');
+  await expect(action).toHaveCSS('background-color', 'rgb(107, 199, 144)');
   const pencilAfter = await pencil.boundingBox();
   expect(pencilAfter.x).toBeCloseTo(pencilBefore.x, 0);
   expect(pencilAfter.y).toBeCloseTo(pencilBefore.y, 0);
@@ -55,9 +55,9 @@ test('Default exams retain navigation without selecting an answer, but only one 
 
 test('Playground uses the same fixed pencil and presents Comprobar only after selection', async ({ page, baseURL }) => {
   await enableLocalApp(page, baseURL);
-  const question = bank.questions.find(q => q.eligible && q.correct);
+  await page.addInitScript(() => localStorage.setItem('paessed:guide:3:skip', '1'));
   await page.goto('/app/playground');
-  await page.getByLabel('Primera pregunta').selectOption(question.id);
+  await page.getByText('Solo este eje').first().click();
   await page.getByRole('button', { name: /Comenzar práctica/ }).click();
   await expect(page.getByRole('radio').first()).toBeVisible();
 
@@ -68,7 +68,7 @@ test('Playground uses the same fixed pencil and presents Comprobar only after se
   await page.getByRole('radio').first().click();
   await expect(dock).toBeVisible();
   await expect(dock.getByRole('button', { name: 'Comprobar respuesta' })).toBeEnabled();
-  await expect(dock.getByRole('button', { name: 'Comprobar respuesta' })).toHaveCSS('background-color', 'rgb(16, 185, 129)');
+  await expect(dock.getByRole('button', { name: 'Comprobar respuesta' })).toHaveCSS('background-color', 'rgb(107, 199, 144)');
   // Playground retains its existing two-phase confirmation rather than advancing silently.
   await dock.getByRole('button', { name: 'Comprobar respuesta' }).click();
   await expect(dock.getByRole('button', { name: 'Confirmar respuesta' })).toBeVisible();

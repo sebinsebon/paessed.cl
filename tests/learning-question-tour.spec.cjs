@@ -1,4 +1,6 @@
 const { test, expect } = require('@playwright/test');
+const { enableLocalApp } = require('./local-app-fixture.cjs');
+test.beforeEach(async ({ page, baseURL }) => enableLocalApp(page, baseURL, {showQuestionTour:true}));
 const { seed, openNode } = require('./learning-mobile-helpers.cjs');
 
 test('first mobile question offers a spotlight only once and can replay from the menu', async ({ page }, testInfo) => {
@@ -54,7 +56,7 @@ test('desktop tour highlights the top toolbox, drawing starts on, and answer act
   const guide = page.getByTestId('question-tour-panel');
   await expect(guide).toHaveAttribute('data-step', 'pencil');
   await expect(guide).toContainText('barra superior');
-  await expect(page.getByTestId('pen-toolbox')).toHaveAttribute('data-expanded', 'true');
+  await expect(page.locator('header').getByTestId('pen-toolbox')).toHaveAttribute('data-expanded', 'true');
   await guide.getByRole('button', { name: 'Siguiente' }).click();
   const demo = guide.getByTestId('question-tour-ink-demo');
   await expect(guide).toHaveAttribute('data-step', 'ink');
@@ -82,7 +84,7 @@ test('desktop tour highlights the top toolbox, drawing starts on, and answer act
   await expect(option).toBeEnabled();
   await option.click();
   await expect(option).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByRole('button', { name: 'Comprobar', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Confirmar respuesta', exact: true })).toBeEnabled();
   await page.getByTestId('desktop-question-menu').click();
   await expect(page.getByRole('button', { name: 'Lápiz sobre la pregunta' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Recorrido de ayuda' }).click();

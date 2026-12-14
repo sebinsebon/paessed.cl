@@ -62,7 +62,7 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
   const error = source ? source.error : loaded.error;
   const ready = source ? source.ready && !source.error : loaded.ready;
   const retry = source ? source.retry : loaded.retry;
-  const drawing = useDrawingTools(true);
+  const drawing = useDrawingTools();
   const [tool, setTool] = useState<"pen" | "eraser">("pen");
   const [color, setColor] = useState<string>(INKS[0]);
   const [theme, setTheme] = useState<QuestionPaperTheme>("auto");
@@ -75,17 +75,17 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
   const reducedMotion = useReducedMotion();
   const [mobileInk, setMobileInk] = useState(false);
   useLayoutEffect(() => {
-    const query = window.matchMedia(PHONE_LAYOUT);
-    const sync = () => setMobileInk(query.matches);
-    sync(); query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-  useLayoutEffect(() => {
-    if (mobileInk) {
+    const layout = window.matchMedia(PHONE_LAYOUT);
+    const touch = window.matchMedia("(pointer: coarse)");
+    const sync = () => {
+      setMobileInk(layout.matches);
       setTool("pen");
-      drawing.setDrawingEnabled(false);
-    }
-  }, [mobileInk, scratchpadKey, drawing.setDrawingEnabled]);
+      drawing.setDrawingEnabled(!layout.matches && !touch.matches);
+    };
+    sync();
+    layout.addEventListener("change", sync);
+    return () => layout.removeEventListener("change", sync);
+  }, [scratchpadKey, drawing.setDrawingEnabled]);
   const [sheetReady, setSheetReady] = useState(false);
   const [inkLocked, setInkLocked] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
@@ -175,25 +175,12 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
       }
       img.addEventListener("click",event=>{
         event.stopPropagation();
-        if (!drawing.drawingEnabled) open();
-      },{signal});
-      img.addEventListener("pointerdown", event=>{
-        if (event.button!==0 || !event.isPrimary || tool==="eraser" || !drawing.drawingEnabled) return;
-        const gesture = new AbortController();
-        const cancel = ()=>gesture.abort();
-        const options = {capture:true,signal:gesture.signal};
-        const moved = (e:PointerEvent)=>Math.hypot(e.clientX-event.clientX,e.clientY-event.clientY)>6;
-        window.addEventListener("pointermove",e=>{if(moved(e)) cancel()},options);
-        window.addEventListener("pointercancel",cancel,options);
-        window.addEventListener("pointerdown",cancel,options);
-        window.addEventListener("pointerup",e=>{
-          cancel();
-          if (!signal.aborted && !moved(e) && e.pointerId===event.pointerId) open();
-        },options);
+        // In drawing mode only a clean tap forwarded by the ink layer opens zoom.
+        if (!drawing.drawingEnabled || event.detail === 0) open();
       },{signal});
     });
     return ()=>controller.abort();
-  }, [sheetReady, content?.question, tool, drawing.drawingEnabled]);
+  }, [sheetReady, content?.question, drawing.drawingEnabled]);
   const toggleSaved = async () => {
     try {
       const ids = await listSavedQuestions();

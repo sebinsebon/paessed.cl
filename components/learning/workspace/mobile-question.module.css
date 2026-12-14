@@ -134,7 +134,7 @@
  .optionStatus { width:16px; flex-basis:16px; }
  .footer { min-height:calc(72px + env(safe-area-inset-bottom)); padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))!important; }
  .footer.compactFrameFooter { min-height:0; border:0; padding:6px max(16px,env(safe-area-inset-right)) calc(17px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))!important; background:var(--pg-bg); }
- .viewport .scroll { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+
  /* Spend the top gap before introducing a scroll of just a few pixels. */
  .scroll > div { height:100%; }
  .scroll > div::before { content:""; flex:0 1 12px; }
@@ -198,6 +198,7 @@
  .option:active:not(:disabled),.option[data-press-preview=true]:not(:disabled) { transform:none!important; }
 }
 .sheet img {cursor:zoom-in;transition:outline-color .14s}
+:global([data-ink-drawing=true]) .sheet img { cursor:inherit; }
 .sheet img:hover {outline:2px solid var(--primary);outline-offset:-2px}
 .figureDialog {width:min(900px,94vw);padding:18px;border-radius:8px}
 .figureActions {justify-content:center;margin-bottom:14px;font-size:14px}
@@ -215,4 +216,18 @@
 @media (min-width:768px) and (not ((pointer:coarse) and (max-height:500px) and (max-width:960px))){
  .dialog:not(.figureDialog):has(:global(.question-index)){width:min(468px,95vw);max-height:calc(100dvh - 100px)}
  .options .option {height:auto;min-height:40px}
+}
+
+.viewport :global([data-ink-drawing="true"]),
+.viewport :global([data-ink-drawing="true"]) * {
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+@media (max-width:767px), (pointer:coarse) {
+  .viewport .scroll, .viewport .scroll * {
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+  }
 }

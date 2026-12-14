@@ -41,7 +41,7 @@ export function PlaygroundScratchpad({
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const liveStrokeRef = useRef<PlaygroundInkStroke | null>(null);
-  const imageStart = useRef(false);
+  const imageStart = useRef<HTMLImageElement | null>(null);
   const activePointer = useRef<number | null>(null);
   const contacts = useRef(new Set<number>());
   const pointerStarted = useRef(0);
@@ -201,7 +201,8 @@ export function PlaygroundScratchpad({
       }
       activePointer.current = event.pointerId;
     }
-    imageStart.current = event.target instanceof HTMLImageElement;
+    imageStart.current = event.target instanceof HTMLImageElement ? event.target : null;
+    if (mode === "eraser" || (event.target as Element).closest('[role="radio"]')) lastTap.current = null;
     if (optionTapToSelect && mode === "pen") {
       const options = event.currentTarget.closest('[data-testid="learning-ink-sheet"]')?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
       const button = [...(options ?? [])].find(candidate => {
@@ -346,6 +347,13 @@ export function PlaygroundScratchpad({
         }
         return;
       }
+      // After a touch drag or two-finger scroll some browsers omit the next
+      // compatibility click. Commit a clean tap here and suppress a duplicate.
+      if (tapped && option.inkStroke === null && event.pointerType === "touch") {
+        blockedInkClick.current = option.button;
+        option.button.click();
+        return;
+      }
       if (tapped && option.inkStroke !== null) {
         if (option.doubleInkTap) {
           // Erase just the touched stroke; do not change the selected answer.
@@ -382,7 +390,6 @@ export function PlaygroundScratchpad({
         const rect = canvasRef.current!.getBoundingClientRect();
         const first = stroke.points[0];
         const tap = performance.now() - pointerStarted.current < 280 && stroke.points.every(point => Math.hypot((point.x - first.x) * rect.width, (point.y - first.y) * rect.height) < 8);
-        if (imageStart.current && tap) { schedulePaint(); return; }
         const previous = lastTap.current;
         const x = first.x * rect.width, y = first.y * rect.height;
         if (tap && previous && performance.now() - previous.time < 340 && Math.hypot(x - previous.x, y - previous.y) < 24 && previous.target >= 0) {
@@ -394,8 +401,14 @@ export function PlaygroundScratchpad({
           return;
         }
         const current = strokesRef.current;
-        const hits = hitsAt(first, current);
-        lastTap.current = tap ? { time: performance.now(), x, y, target: hits.at(-1) ?? -1, before: current } : null;
+        const target = tap ? hitsAt(first, current).at(-1) : undefined;
+        lastTap.current = target !== undefined ? { time: performance.now(), x, y, target, before: current } : null;
+        // Ink takes precedence over zoom. A stationary tap on an image never adds a dot.
+        if (tap && imageStart.current) {
+          if (target === undefined) imageStart.current.click();
+          schedulePaint();
+          return;
+        }
       }
       const updated = [...strokesRef.current, stroke];
       strokesRef.current = updated;
@@ -404,10 +417,9 @@ export function PlaygroundScratchpad({
     }
   };
   const onClickCapture = (event: ReactMouseEvent<HTMLElement>) => {
-    // A native option click is intercepted only when it happened ON a stroke.
-    // It must not select a choice before we know whether this is a double tap.
+    // Ignore native clicks already handled on pointerup, but keep keyboard activation.
     const button = (event.target as Element).closest<HTMLButtonElement>('[role="radio"]');
-    if (button && button === blockedInkClick.current) {
+    if (event.detail !== 0 && button && button === blockedInkClick.current) {
       blockedInkClick.current = null;
       event.preventDefault();
       event.stopPropagation();
@@ -486,6 +498,7 @@ export function PlaygroundScratchpad({
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden={!enabled}
       aria-label={mode === "eraser" ? "Borrar trazos de la hoja; desliza con dos dedos para desplazarte" : "Escribir cálculos sobre la hoja; desliza con dos dedos para desplazarte"}
       onPointerDown={optionTapToSelect ? undefined : onPointerDown}
       onPointerMove={optionTapToSelect ? undefined : onPointerMove}
