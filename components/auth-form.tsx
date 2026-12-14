@@ -152,6 +152,10 @@ export function AuthCard({ mode, accountsAvailable = true, introduction, returnT
     </form>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {message && <p role="status" className={styles.message}>{message}</p>}
+    {view === "register" && <nav className={styles.links} aria-label="Información legal">
+      <Link href="/privacidad">Privacidad</Link>
+      <Link href="/terminos">Términos de uso</Link>
+    </nav>}
     <nav className={styles.links} aria-label="Opciones de cuenta">
       {providers ? <>
         <button type="button" disabled={busy} onClick={() => changeView(view === "login" ? "register" : "login")}>{view === "login" ? "Crear cuenta" : "Iniciar sesión"}</button>
