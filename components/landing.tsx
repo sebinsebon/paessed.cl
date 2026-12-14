@@ -72,7 +72,7 @@ export function Landing({ accountsAvailable = true }: { accountsAvailable?: bool
           </a>
         </section>
       </div>
-      <LandingFeatures canEnter={canEnter} />
+      <LandingFeatures />
     </main>
     <footer className={styles.footer}><span>© {new Date().getFullYear()} Paessed</span>
       {local ? <Link href="/app/perfil?seccion=datos">Datos locales</Link> : <Link href="/reportar">Reportar un problema</Link>}
