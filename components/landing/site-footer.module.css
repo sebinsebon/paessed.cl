@@ -1,5 +1,4 @@
 .footer {
-  margin-block-start: 48px;
   border-block-start: 1px solid var(--line);
   color: var(--muted);
   font-size: 14px;
@@ -13,6 +12,7 @@
 }
 
 .brand > a { display: inline-flex; align-items: center; min-height: 44px; }
+.brand :global(.original-brand) { width: 96px; }
 .brand p { margin-block: 4px 0; max-width: 32ch; }
 .group h2 { color: var(--text); font-weight: 750; font-size: 14px; margin: 0; }
 .group ul { list-style: none; margin: 8px 0 0; padding: 0; }
@@ -20,6 +20,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  gap: 7px;
   text-align: start;
 }
 .group button { cursor: pointer; }
@@ -32,19 +33,20 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 24px;
-  border-block-start: 1px solid var(--line);
-  padding-block: 12px;
+  padding-block: 12px 22px;
 }
 .bottom nav { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .bottom small { font-size: inherit; }
-.version { margin-inline-start: auto; gap: 6px; font-family: ui-monospace, monospace; }
+.version { margin-inline-start: auto; gap: 6px; overflow-wrap: anywhere; font-size: 12px; font-family: ui-monospace, monospace; }
 
-@media (max-width: 640px) {
-  .columns { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 800px) {
+  .columns { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; padding-block: 22px 10px; }
   .brand { grid-column: 1 / -1; }
-  .bottom small { flex-basis: 100%; }
+  .bottom small, .version { flex-basis: 100%; }
+  .bottom { gap: 0; }
 }
 
 @media (max-width: 380px) {
-  .version { margin-inline-start: 0; }
+  .footer { font-size: 13px; }
+  .version { font-size: 11px; }
 }

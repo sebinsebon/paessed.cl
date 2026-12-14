@@ -72,7 +72,11 @@
 @container (max-width:320px) { .exam > span { padding:5px; gap:3px; } .exam { font-size:12px; } }
 .repo { border-top:1px solid var(--line); margin-top:56px; padding:56px 0 12px; text-align:center; }
 .repo h2 { font-size:clamp(28px,3vw,38px); }
-.repo a { justify-content:space-between; max-width:720px; margin:28px auto 0; padding:18px 22px; background:var(--surface-raised); border:1px solid var(--line); border-radius:10px; }
+.contribute { display:flex; gap:12px; max-width:800px; margin:28px auto 0; }
+.repo a { flex:1; justify-content:space-between; padding:14px 18px; background:var(--surface-raised); border:1px solid var(--line); border-radius:10px; }
+.repo .support { flex:none; justify-content:center; padding-inline:26px; color:var(--primary-accent); font-weight:800; background:var(--primary-soft); }
+.repo .support svg { margin:0; }
+.repo .support:hover svg { fill:currentColor; }
 .repo a:hover { border-color:var(--primary); }
 .repo a > span { font-size:clamp(19px,2vw,27px); gap:0; letter-spacing:-.04em; }
 .repo a svg { margin-left:6px; }
@@ -85,11 +89,19 @@
   .row,.repo { margin-top:36px; padding-top:36px; }
   .route { padding:10px 0; font-size:13px; }
   .route > div { font-size:13px; gap:12px; }
-
-
-  .repo a { flex-direction:column; gap:18px; }
   .rewards { font-size:12px; gap:4px; }
   .rewards svg:nth-child(2) { margin-left:4px; }
+  .contribute { max-width:460px; gap:10px; }
+  .repo a > span { display:none; }
+  .repo a:first-child { padding:4px; justify-content:center; }
+  .repo a strong { justify-content:center; width:100%; }
+  .repo .support { padding-inline:18px; font-size:14px; }
+}
+@media(max-width:440px) {
+  .repo a strong { padding-inline:4px; font-size:12px; gap:5px; }
+  .repo a svg { margin:0; }
+  .repo .support { padding-inline:12px; font-size:13px; gap:6px; }
+  .repo strong span { padding-left:6px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .demo > div,.library .exam:nth-child(2) { animation:none; }

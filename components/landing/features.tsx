@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useMotionValue, useTransform, animate } from 
 import { M1_AXES, type M1UnitId } from "@/lib/m1-curriculum";
 import { TopicAxis } from "../playground-topic-picker";
 import route from "../learning/route/route.module.css";
+import { repositoryUrl, SupportLink } from "../support-link";
 import s from "./features.module.css";
 
 const topics = [
@@ -62,19 +63,22 @@ function Repository() {
   const [stars,setStars] = useState<number>();
   useEffect(() => {
     const controller = new AbortController();
-    fetch("https://api.github.com/repos/sebinsebon/paessed.cl", { signal: controller.signal, referrerPolicy: "no-referrer" })
-      .then(response => response.ok ? response.json() : null)
+    fetch("/api/github-stars", { signal: controller.signal, referrerPolicy: "no-referrer" })
+      .then(response => response.status === 200 ? response.json() : null)
       .then(repo => { if (typeof repo?.stargazers_count === "number") setStars(repo.stargazers_count); })
       .catch(() => {});
     return () => controller.abort();
   }, []);
   return <section className={s.repo}>
     <h2>Un proyecto de código público <em>y sin fines de lucro.</em></h2>
-    <p>Si Paessed te ayuda a estudiar, dale una estrella en GitHub para que más estudiantes lo descubran.</p>
-    <a href="https://github.com/sebinsebon/paessed.cl" target="_blank" rel="noreferrer">
-      <span>sebinsebon/<b>paessed.cl</b> <ArrowUpRight size={20}/></span>
-      <strong><Star size={18}/> Star en GitHub {stars !== undefined && <StarCount value={stars}/>}</strong>
-    </a>
+    <p>Si Paessed te ayuda a estudiar, puedes darle una estrella en GitHub o hacer un aporte voluntario.</p>
+    <div className={s.contribute}>
+      <a href={repositoryUrl} target="_blank" rel="noopener noreferrer">
+        <span>sebinsebon/<b>paessed.cl</b> <ArrowUpRight size={18}/></span>
+        <strong><Star size={18}/> Star en GitHub {stars !== undefined && <StarCount value={stars}/>}</strong>
+      </a>
+      <SupportLink className={s.support} />
+    </div>
   </section>;
 }
 

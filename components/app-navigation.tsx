@@ -1,5 +1,7 @@
 "use client";
 
+import { SupportLink } from "./support-link";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -98,6 +100,7 @@ export function Sidebar({ collapsed, progressEpoch, onTour, onToggle, immersive 
     </Link>}
     <div className="study-links study-utils">
       {local && !immersive && <DemoToggle/>}
+      <SupportLink />
       <button onClick={onTour}><Compass size={20}/>Guía rápida</button>
       <Link href="/app/perfil?seccion=cuenta"><Settings size={20}/>Ajustes</Link>
     </div>

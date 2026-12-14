@@ -1,0 +1,15 @@
+.note {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--primary-accent);
+  font-size:12px;
+  font-weight:750;
+  min-height:36px;
+  padding-inline:5px;
+  white-space:nowrap;
+}
+.note span { position:relative; transform:rotate(-3deg); }
+.note span svg { position:absolute; top:100%; left:0; width:100%; }
+.note > svg { color:var(--muted); }
+.note:hover > svg { color:var(--text); }

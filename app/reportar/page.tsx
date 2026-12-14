@@ -51,6 +51,7 @@ export default function ReportPage() {
         <label>Captura de pantalla (opcional, PNG o JPEG de hasta 512 KB)
           <input name="screenshot" type="file" accept="image/png,image/jpeg" className={fieldClass} />
         </label>
+        <p className="text-sm text-[var(--muted)]">Usaremos estos datos para investigar tu reporte y responderte si dejas un contacto. Oculta los datos personales de tus capturas. <Link className="underline" href="/privacidad">Privacidad</Link></p>
         {error && <p role="alert">{error}</p>}
         <button disabled={sending} className="tactile-primary rounded-xl p-3">{sending ? "Enviando…" : "Enviar reporte"}</button>
       </form>}

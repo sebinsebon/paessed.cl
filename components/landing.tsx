@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowDown, ArrowRight, UserRound } from "lucide-react";
+import { DevelopmentNote } from "./development-note";
 import { Brand } from "./culpeo";
 import { useDevMode } from "./dev-context";
 import { ThemeToggle } from "./theme-provider";
@@ -57,7 +58,7 @@ export function Landing({ version, accountsAvailable = true }: { version: string
           </svg>
           <div className={styles.hero}>
             <div className={styles.copy}>
-              <p className={styles.subject}>PAES <span>/</span> Matemática M1</p>
+              <div className={styles.subject}><p>PAES <span>/</span> Matemática M1</p><DevelopmentNote /></div>
               <h1 id="landing-title">Cada respuesta<br />te acerca a <em>tu meta.</em></h1>
               <p className={styles.intro}>Responde 16 preguntas y descubre qué temas repasar primero con una ruta de estudio a tu medida.</p>
               {canEnter

@@ -52,13 +52,15 @@
 }
 .subject {
   display: flex;
+  flex-wrap: wrap;
+  min-height: 36px;
   gap: 12px;
   align-items: center;
   font-size: 14px;
   font-weight: 750;
   color: var(--secondary);
 }
-.subject span { color: var(--border-strong); font-weight: 500; }
+.subject p span { margin-inline: 6px; color: var(--border-strong); font-weight: 500; }
 .copy h1 {
   font-size: clamp(38px, 4.45vw, 59px);
   font-weight: 800;

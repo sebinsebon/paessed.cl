@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Tag } from "lucide-react";
+import { repositoryUrl, SupportLink } from "../support-link";
+import { GitBranch } from "lucide-react";
 import { Brand } from "../culpeo";
 import styles from "./site-footer.module.css";
 
@@ -17,8 +18,8 @@ export function SiteFooter({ version, local, canEnter, loading, onDiagnostic }: 
           <Link href="/" aria-label="Paessed, inicio"><Brand /></Link>
           <p>Prepárate para la PAES de Matemática M1.</p>
         </div>
-        <nav aria-label="Estudiar" className={styles.group}>
-          <h2>Estudiar</h2>
+        <nav aria-label="Recursos" className={styles.group}>
+          <h2>Recursos</h2>
           <ul>
             <li>{canEnter
               ? <Link href="/diagnostico">Diagnóstico M1</Link>
@@ -28,15 +29,20 @@ export function SiteFooter({ version, local, canEnter, loading, onDiagnostic }: 
               <li><Link href="/app/aprender">Aprender</Link></li>
               <li><Link href="/app/playground">Práctica libre</Link></li>
               <li><Link href="/app/ensayos">Ensayos</Link></li>
-            </> : <li><a href="#practica">Explorar modos de práctica</a></li>}
+            </> : <li><a href="#practica">Modos de práctica</a></li>}
+            <li>{local
+              ? <Link href="/app/perfil?seccion=datos">Datos locales</Link>
+              : <Link href="/reportar">Reportar un problema</Link>}
+            </li>
           </ul>
         </nav>
-        <nav aria-label="Ayuda" className={styles.group}>
-          <h2>Ayuda</h2>
-          <ul><li>{local
-            ? <Link href="/app/perfil?seccion=datos">Datos locales</Link>
-            : <Link href="/reportar">Reportar un problema</Link>}
-          </li></ul>
+        <nav aria-label="Comunidad" className={styles.group}>
+          <h2>Comunidad</h2>
+          <ul>
+            <li><a href={repositoryUrl} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+            <li><a href={`${repositoryUrl}/graphs/contributors`} target="_blank" rel="noopener noreferrer">Colaboradores</a></li>
+            <li><SupportLink /></li>
+          </ul>
         </nav>
       </div>
       <div className={styles.bottom}>
@@ -45,8 +51,8 @@ export function SiteFooter({ version, local, canEnter, loading, onDiagnostic }: 
           <Link href="/privacidad">Privacidad</Link>
           <Link href="/terminos">Términos de uso</Link>
         </nav>
-        <Link href="/novedades" className={styles.version} aria-label={`Novedades de Paessed, versión ${version.slice(1)}`}>
-          <Tag size={14} aria-hidden="true" /> {version}
+        <Link href="/novedades" className={styles.version} aria-label={`Novedades de Paessed, versión ${version}`}>
+          <GitBranch size={15} aria-hidden="true" /> {version}
         </Link>
       </div>
     </footer>

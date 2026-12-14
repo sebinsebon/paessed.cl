@@ -1,5 +1,7 @@
 "use client";
 
+import { SupportLink } from "./support-link";
+
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { MotionConfig, motion } from "motion/react";
@@ -139,6 +141,11 @@ export function LearningProfilePage() {
           <motion.button type="button" whileTap={{ scale: .96 }} className="soft-button mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold" onClick={() => setDark(!dark)}>
             {dark ? <Sun size={16} /> : <Moon size={16} />}{dark ? "Usar tema claro" : "Usar tema oscuro"}
           </motion.button>
+          <div className="mt-6 border-t border-[var(--line)] pt-5">
+            <h2 className="text-lg font-extrabold">Apoya a Paessed</h2>
+            <p className="my-3 text-sm text-[var(--muted)]">Puedes hacer un aporte voluntario a través de Fintoc.</p>
+            <SupportLink className="soft-button inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold" />
+          </div>
         </section>
       </div>}
       {section.id === "datos" && <LocalStorageDashboard />}
