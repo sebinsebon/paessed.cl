@@ -1,75 +1,78 @@
 import Link from "next/link";
-import { ArrowRight, Check, Files, FolderUp, Shapes, Waypoints } from "lucide-react";
-import { Chest } from "../learning/reward";
-import styles from "./features.module.css";
-
-const modes = [
-  { title: "Aprender", Icon: Waypoints, href: "/app/aprender", copy: "Sigue una ruta que se adapta a tus respuestas. Cada sesión tiene 5 preguntas. Completa 7 sesiones para abrir el cofre del tramo.", art: <RoutePreview /> },
-  { title: "Práctica libre", Icon: Shapes, href: "/app/playground", copy: "Tú eliges las preguntas. Filtra por tema y año o vuelve a las que guardaste.", art: <Geometry /> },
-  { title: "Ensayos", Icon: Files, href: "/app/ensayos", copy: "Resuelve una prueba completa de M1. Si haces una pausa, retoma donde quedaste.", art: <AnswerSheet /> },
-];
+import { ArrowRight, ArrowUpRight, ChartColumn, Check, Files, FileText, FolderUp, MousePointer2, Shapes, Waypoints, X, Zap } from "lucide-react";
+import route from "../learning/route/route.module.css";
+import s from "./features.module.css";
 
 function RoutePreview() {
-  return <div className={styles.route} aria-hidden="true">
-    <svg viewBox="0 0 480 124" fill="none">
-      <path d="M24 86 C96 86 84 30 144 30 S204 86 264 86 S324 30 384 30 Q420 30 449 63" stroke="var(--surface-4)" strokeWidth="6" strokeDasharray="6 5"/>
-      <path d="M24 86 C96 86 84 30 144 30 S204 86 264 86" stroke="var(--secondary)" strokeWidth="5"/>
-    </svg>
-    {[86,58,30,58,86,58,30].map((y,i) =>
-      <span key={i} data-state={i < 4 ? "done" : i === 4 ? "current" : "next"}
-        style={{ left: (24 + i * 60) / 4.8 + "%", top: y / 1.24 + "%" }}>
-        {i < 4 ? <Check size="55%" strokeWidth={3}/> : i+1}
-      </span>)}
-    <Chest earned={false}/>
+  return <div className={s.route} aria-hidden="true">
+    {["Porcentajes", "Potencias y raíces enésimas", "Ecuaciones de primer grado"].map((title,i) =>
+      <div key={title}>
+        <span className={`${route.tactileNode} ${[route.completedNode,route.activeNode,""][i]}`}>{i ? i+1 : <Check/>}</span>
+        <div><b>{title}</b><small>{i===2?"Álgebra y funciones":"Números"} · {i===1?"Refuerzo":"Repaso"}</small></div>
+        <strong><Zap size={15} fill="currentColor"/>{i ? "Hasta 25" : "+20"} XP</strong>
+      </div>)}
   </div>;
 }
 
-function Geometry() {
-  return <svg aria-hidden="true" className={styles.art} viewBox="0 0 140 130">
-    <circle cx="70" cy="69" r="54" strokeDasharray="4 5"/>
-    <path d="M18 85 83 17 111 105Z" fill="var(--secondary-soft)"/>
-    <path d="M83 17 64 96M18 85 111 105" strokeDasharray="4 4"/>
-    <path d="m66 85 11 2-2 11"/>
-    <circle cx="83" cy="17" r="4" fill="currentColor"/>
-  </svg>;
-}
-
-function AnswerSheet() {
-  return <svg aria-hidden="true" className={styles.art} viewBox="0 0 140 130">
-    <g transform="rotate(12 70 65)">
-      <rect x="25" y="22" width="79" height="96" rx="5"/>
-      <rect x="34" y="12" width="79" height="96" rx="5" fill="var(--primary-soft)"/>
-      <path d="M46 26h35" strokeWidth="4"/>
-      {[42,59,76,93].map((y,i) => [0,1,2,3].map(j =>
-        <circle key={y+j} cx={48+j*17} cy={y} r="4" fill={j === [1,3,0,2][i] ? "currentColor" : "none"}/>))}
-    </g>
-  </svg>;
+function ImportPreview() {
+  return <div className={s.demo} aria-hidden="true">
+    <div className={s.drop}><FolderUp size={34}/>Arrastra tu ensayo aquí</div>
+    <div className={s.file}><FileText size={22}/>Ensayo M1.paessed<MousePointer2 fill="currentColor"/></div>
+    <div className={s.question}>
+      <small>Ensayo M1 · Pregunta 12</small>
+      <b>Una mochila cuesta $20.000. Con un 15 % de descuento, ¿cuánto pagas?</b>
+      {["$3.000", "$15.000", "$17.000", "$18.500"].map((value,i)=><span key={value}>{String.fromCharCode(65+i)}　{value}</span>)}
+    </div>
+  </div>;
 }
 
 export function LandingFeatures({ canEnter }: { canEnter: boolean }) {
-  return <section className={styles.features} id="practica" aria-labelledby="practice-title">
+  return <section className={s.features} id="practica" aria-labelledby="practice-title">
     <h2 id="practice-title">Sigue tu ruta o <em>practica a tu ritmo.</em></h2>
-    <div className={styles.modes}>
-      {modes.map(({ title, copy, href, Icon, art }) => <article key={title}>
-        <div>
-          <Icon size={26}/>
-          <h3>{canEnter ? <Link href={href}>{title}<ArrowRight size={18}/></Link> : title}</h3>
-          <p>{copy}</p>
+    <div className={s.grid}>
+      <article className={s.learn}>
+        <div><Waypoints/><h3>Aprender</h3>
+          <p>Tu diagnóstico marca el inicio de la ruta. En cada nodo respondes 5 preguntas de repaso o refuerzo según tus resultados.</p>
+          <p>Ganas 5 XP por cada pregunta nueva al completar la sesión. Cada 7 sesiones desbloqueas un cofre.</p>
         </div>
-        {art}
-      </article>)}
+        <RoutePreview/>
+      </article>
+      <article>
+        <Shapes/><h3>Práctica libre</h3>
+        <p>Arma una sesión por año, tema o preguntas guardadas. Puedes combinar preguntas de varios ensayos.</p>
+        <div className={s.sample}><small>Ejemplo de selección</small><div><span>Geometría</span><span>2025</span><span>Guardadas</span></div></div>
+      </article>
+      <article>
+        <Files/><h3>Ensayos</h3>
+        <p>Resuelve una prueba completa de M1. Puedes hacer una pausa y volver a la pregunta donde quedaste.</p>
+        <div className={s.sample}><small>Ejemplo de ensayo en curso</small><b>32 de 65 preguntas</b><progress value="32" max="65"/></div>
+      </article>
     </div>
-    <article className={styles.library}>
-      <div>
-        <h2>Trae <em>tus propios ensayos.</em></h2>
-        <p>¿Quieres reforzar geometría? Importa un ensayo y elige solo esas preguntas en Práctica libre. El ensayo completo queda en la biblioteca de este navegador.</p>
+    <section className={s.row}>
+      <div><h2>Trae <em>tus propios ensayos.</em></h2>
+        <ol>
+          <li><b>Prepara el PDF de M1.</b> Adjunta también el solucionario si lo tienes.</li>
+          <li><b>Convierte el archivo.</b> Entrega la <a href="https://github.com/sebinsebon/paes-importer-skill" target="_blank" rel="noreferrer">skill PAES Importer <ArrowUpRight size={14}/></a> completa y tus archivos a un asistente que pueda ejecutar código. Pídele que siga SKILL.md y genere el archivo .paessed.</li>
+          <li><b>Impórtalo en Ensayos.</b> Arrastra el .paessed, revisa la vista previa y guárdalo en este navegador. También podrás usar sus preguntas en Práctica libre.</li>
+        </ol>
         {canEnter && <Link href="/app/ensayos/importar">Importar ensayo <ArrowRight size={17}/></Link>}
       </div>
-      <div className={styles.formats}>
-        <FolderUp size={38} strokeWidth={1.6}/>
-        <div><strong>.paessed</strong><strong>.zip</strong><strong>final.json</strong></div>
-        <small>El ZIP debe incluir el archivo final.json.</small>
+      <ImportPreview/>
+    </section>
+    <section className={s.row}>
+      <div><ChartColumn/><h2>Descubre <em>qué reforzar.</em></h2>
+        <p>En Inicio, abre un eje para ver tu dominio estimado y el detalle por subeje. Así puedes distinguir, por ejemplo, si necesitas repasar porcentajes o potencias.</p>
+        <p>Después de cada ensayo, revisa las preguntas incorrectas y compara tu respuesta con la correcta cuando haya pauta.</p>
       </div>
-    </article>
+      <div className={s.results}>
+        <small>Ejemplo de progreso</small>
+        <b>Números <span>75 %</span></b><progress value="75" max="100"/>
+        <div>Porcentajes <span>6 de 10 correctas</span></div>
+        <div>Potencias y raíces enésimas <span>9 de 10 correctas</span></div>
+        <hr/><small>Ensayo M1 · Pregunta 12 · Porcentajes</small>
+        <div><span><X size={16}/> Tu respuesta · A</span><b><Check size={16}/> Correcta · C</b></div>
+        <p>Los $3.000 son el descuento. Al restarlos de $20.000, pagas $17.000.</p>
+      </div>
+    </section>
   </section>;
 }
