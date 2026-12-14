@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useMotionValue, useTransform, animate } from 
 import { M1_AXES, type M1UnitId } from "@/lib/m1-curriculum";
 import { TopicAxis } from "../playground-topic-picker";
 import route from "../learning/route/route.module.css";
+import { useDevMode } from "../dev-context";
 import { repositoryUrl, SupportLink } from "../support-link";
 import s from "./features.module.css";
 
@@ -60,15 +61,18 @@ function StarCount({value}: {value: number}) {
 }
 
 function Repository() {
+  const { local } = useDevMode();
   const [stars,setStars] = useState<number>();
   useEffect(() => {
+    // The offline study launcher must not make network requests for the count.
+    if (local && process.env.NODE_ENV === "development") return;
     const controller = new AbortController();
     fetch("/api/github-stars", { signal: controller.signal, referrerPolicy: "no-referrer" })
       .then(response => response.status === 200 ? response.json() : null)
       .then(repo => { if (typeof repo?.stargazers_count === "number") setStars(repo.stargazers_count); })
       .catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [local]);
   return <section className={s.repo}>
     <h2>Un proyecto de código público <em>y sin fines de lucro.</em></h2>
     <p>Si Paessed te ayuda a estudiar, puedes darle una estrella en GitHub o hacer un aporte voluntario.</p>

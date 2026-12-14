@@ -2,7 +2,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
-const baseURL = "http://127.0.0.1:3210";
+const baseURL = process.env.PAESSED_LOCAL_URL || "http://127.0.0.1:3210";
 
 test("local study saves a diagnosis and an exam without remote sessions", async t => {
   const browser = await chromium.launch();
@@ -116,4 +116,29 @@ test("local study saves a diagnosis and an exam without remote sessions", async 
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= window.innerWidth), path);
   }
   assert.deepEqual(errors, []);
+});
+
+test("la portada local mantiene el pie compacto con todos los recursos", async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ baseURL, reducedMotion: "reduce" });
+  await page.goto("/portada");
+  const footer = page.locator("footer");
+  await footer.getByRole("link", { name: "Datos locales" }).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1920, 1280, 1061, 800, 390, 320]) {
+    await page.setViewportSize({ width, height: 960 });
+    const { height, rows, fits } = await footer.evaluate(el => {
+      const links = [...el.querySelectorAll("a")];
+      const resources = el.querySelectorAll('nav[aria-label="Recursos"] a');
+      return {
+        height: el.offsetHeight,
+        rows: new Set([...resources].map(a => a.offsetTop)).size,
+        fits: links.every(a => a.offsetHeight && a.getBoundingClientRect().right <= innerWidth),
+      };
+    });
+    assert.ok(fits, String(width));
+    if (width >= 1061) assert.equal(rows, 1);
+    assert.ok(height <= (width >= 1061 ? 180 : width >= 800 ? 250 : 380), String(width));
+  }
 });
