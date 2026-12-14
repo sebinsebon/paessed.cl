@@ -11,13 +11,15 @@ import { useAccount } from "./use-account";
 import { AuthDialog } from "./auth-dialog";
 import { ProgressPreview } from "./landing/progress-preview";
 import { LandingFeatures } from "./landing/features";
+import { SiteFooter } from "./landing/site-footer";
 import styles from "./landing/landing.module.css";
 
-export function Landing({ accountsAvailable = true }: { accountsAvailable?: boolean }) {
+export function Landing({ version, accountsAvailable = true }: { version: string; accountsAvailable?: boolean }) {
   const { account, loading } = useAccount(true);
   const [auth, setAuth] = useState<"login" | "register" | null>(null);
   const [diagnostic, setDiagnostic] = useState(false);
   const openLogin = () => { setDiagnostic(false); setAuth("login"); };
+  const openDiagnostic = () => { setDiagnostic(true); setAuth("register"); };
   const { local } = useDevMode();
   const canEnter = local || !!account?.user;
   const scene = useRef<HTMLDivElement>(null);
@@ -60,7 +62,7 @@ export function Landing({ accountsAvailable = true }: { accountsAvailable?: bool
               <p className={styles.intro}>Responde 16 preguntas y descubre qué temas repasar primero con una ruta de estudio a tu medida.</p>
               {canEnter
                 ? <Link className="tactile-primary study-cta" href="/diagnostico">Empezar <ArrowRight size={18}/></Link>
-                : <button className="tactile-primary study-cta" disabled={loading} onClick={() => { setDiagnostic(true); setAuth("register"); }}>
+                : <button className="tactile-primary study-cta" disabled={loading} onClick={openDiagnostic}>
                     Empezar mi diagnóstico <ArrowRight size={18}/>
                   </button>}
             </div>
@@ -74,9 +76,7 @@ export function Landing({ accountsAvailable = true }: { accountsAvailable?: bool
       </div>
       <LandingFeatures canEnter={canEnter} />
     </main>
-    <footer className={styles.footer}><span>© {new Date().getFullYear()} Paessed</span>
-      {local ? <Link href="/app/perfil?seccion=datos">Datos locales</Link> : <Link href="/reportar">Reportar un problema</Link>}
-    </footer>
+    <SiteFooter version={version} local={local} canEnter={canEnter} loading={loading} onDiagnostic={openDiagnostic} />
     {auth && <AuthDialog mode={auth} diagnostic={diagnostic} accountsAvailable={accountsAvailable} onDismiss={() => setAuth(null)} />}
   </div>;
 }
