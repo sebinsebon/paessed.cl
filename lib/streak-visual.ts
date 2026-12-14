@@ -16,7 +16,7 @@ export function streakCelebration(previous: StreakVisualStats | null, current: S
       current.days === null || current.today === null || current.goal === null || current.days < 1) return null;
   const before = streakVisual(previous.days, previous.today, previous.goal);
   const after = streakVisual(current.days, current.today, current.goal);
-  if (!after.full || current.days < previous.days || (before.full && current.days === previous.days)) return null;
+  if (!after.full || current.days < previous.days || (current.days === previous.days && (before.full || current.today <= previous.today))) return null;
   if (current.days >= 100) return "century";
   if (current.days >= 30) return "legend";
   if (current.days >= 15) return "blaze";
