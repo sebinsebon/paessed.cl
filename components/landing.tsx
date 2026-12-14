@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, ClipboardList, PencilLine, Route, UserRound } from "lucide-react";
-import { Brand, StudyScene } from "./culpeo";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { ArrowDown, ArrowRight, UserRound } from "lucide-react";
+import { Brand } from "./culpeo";
 import { useDevMode } from "./dev-context";
 import { ThemeToggle } from "./theme-provider";
-import styles from "./landing/landing.module.css";
 import { useAccount } from "./use-account";
 import { AuthDialog } from "./auth-dialog";
-
+import { ProgressPreview } from "./landing/progress-preview";
+import { LandingFeatures } from "./landing/features";
+import styles from "./landing/landing.module.css";
 
 export function Landing({ accountsAvailable = true }: { accountsAvailable?: boolean }) {
   const { account, loading } = useAccount(true);
@@ -18,39 +20,61 @@ export function Landing({ accountsAvailable = true }: { accountsAvailable?: bool
   const openLogin = () => { setDiagnostic(false); setAuth("login"); };
   const { local } = useDevMode();
   const canEnter = local || !!account?.user;
+  const scene = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: scene, offset: ["start start", "end end"] });
+  const curveLength = useTransform(scrollYProgress, [0, .85], [.27, 1]);
+
   return <div className={`study-width ${styles.page}`}>
-    <header>
+    <header className={styles.header}>
       <Link href="/" aria-label="Paessed, inicio"><Brand /></Link>
       <ThemeToggle />
       {account?.user && !local && <Link href="/app/perfil" aria-label={`Mi perfil, ${account.profile?.displayName || account.user.email}`}><UserRound size={20}/></Link>}
       {canEnter ? <Link href="/app/inicio">Ir a Inicio</Link> : <button disabled={loading} onClick={openLogin}>Iniciar sesión</button>}
     </header>
     <main>
-      <section className={`study-hero ${styles.intro}`}>
-        <StudyScene />
-        <div className="study-copy">
-          <h1>Prepara la PAES de Matemática M1</h1>
-          <p>Responde 16 preguntas y descubre qué temas repasar primero.</p>
-          {canEnter
-            ? <Link className="tactile-primary study-cta" href="/diagnostico">Empezar <ArrowRight size={18}/></Link>
-            : <button className="tactile-primary study-cta" disabled={loading} onClick={() => { setDiagnostic(true); setAuth("register"); }}>
-                Empezar mi diagnóstico <ArrowRight size={18}/>
-              </button>}
-        </div>
-      </section>
-      <section className={styles.modes} aria-label="Formas de estudiar">
-        {[
-          { icon: Route, title: "Aprender", href: "/app/aprender", detail: "Sesiones de 5 preguntas según tus resultados." },
-          { icon: PencilLine, title: "Práctica libre", href: "/app/playground", detail: "Elige el año, los temas o tus preguntas guardadas." },
-          { icon: ClipboardList, title: "Ensayos", href: "/app/ensayos", detail: "Resuelve una prueba completa o importa la tuya." },
-        ].map(({icon: Icon, title, href, detail}) => <div key={title}>
-          <Icon size={22} />
-          <h2>{canEnter ? <Link href={href}>{title}<ArrowRight size={16}/></Link> : title}</h2>
-          <p>{detail}</p>
-        </div>)}
-      </section>
+      <div ref={scene} className={styles.scene}>
+        <section className={styles.sticky} aria-labelledby="landing-title">
+          <svg className={styles.backdrop} aria-hidden="true" viewBox="0 0 1200 600" preserveAspectRatio="none" fill="none">
+            <defs>
+              <pattern id="landing-paper" width="44" height="44" patternUnits="userSpaceOnUse">
+                <path d="M0 44V0H44" stroke="currentColor" opacity=".15"/>
+              </pattern>
+              <linearGradient id="landing-line">
+                <stop stopColor="var(--primary)"/>
+                <stop offset="1" stopColor="var(--secondary)"/>
+              </linearGradient>
+            </defs>
+            <rect width="1200" height="600" fill="url(#landing-paper)"/>
+            <motion.path d="M0 546 C130 546 160 500 258 500 S400 542 480 492 S590 312 700 312 S900 400 1000 245 S1130 88 1200 50"
+              stroke="url(#landing-line)" strokeWidth="3" style={{ pathLength: curveLength }}/>
+            <motion.g style={{ opacity: curveLength }} fill="var(--canvas)" strokeWidth="3">
+              <circle cx="258" cy="500" r="6" stroke="var(--primary)"/>
+              <circle cx="480" cy="492" r="6" stroke="var(--primary)"/>
+              <circle cx="700" cy="312" r="6" stroke="var(--secondary)"/>
+            </motion.g>
+          </svg>
+          <div className={styles.hero}>
+            <div className={styles.copy}>
+              <p className={styles.subject}>PAES <span>/</span> Matemática M1</p>
+              <h1 id="landing-title">Cada respuesta<br />te acerca a <em>tu meta.</em></h1>
+              <p className={styles.intro}>Responde 16 preguntas y descubre qué temas repasar primero con una ruta de estudio a tu medida.</p>
+              {canEnter
+                ? <Link className="tactile-primary study-cta" href="/diagnostico">Empezar <ArrowRight size={18}/></Link>
+                : <button className="tactile-primary study-cta" disabled={loading} onClick={() => { setDiagnostic(true); setAuth("register"); }}>
+                    Empezar mi diagnóstico <ArrowRight size={18}/>
+                  </button>}
+            </div>
+            <ProgressPreview scroll={scrollYProgress} />
+          </div>
+          <a className={styles.explore} href="#practica">
+            <span><motion.span style={{ scaleY: scrollYProgress }} /></span>
+            Explorar Paessed <ArrowDown size={16}/>
+          </a>
+        </section>
+      </div>
+      <LandingFeatures canEnter={canEnter} />
     </main>
-    <footer><span>© {new Date().getFullYear()} Paessed</span>
+    <footer className={styles.footer}><span>© {new Date().getFullYear()} Paessed</span>
       {local ? <Link href="/app/perfil?seccion=datos">Datos locales</Link> : <Link href="/reportar">Reportar un problema</Link>}
     </footer>
     {auth && <AuthDialog mode={auth} diagnostic={diagnostic} accountsAvailable={accountsAvailable} onDismiss={() => setAuth(null)} />}

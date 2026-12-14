@@ -6,11 +6,11 @@ export const metadata: Metadata = {
 };
 
 import { redirect } from "next/navigation";
-import { localStudy, publicStudyDemo } from "@/lib/server/entry";
+import { localStudy } from "@/lib/server/entry";
 import { Landing } from "@/components/landing";
 import { authConfigured } from "@/lib/server/auth";
 
 export default async function Home() {
-  if (localStudy() || publicStudyDemo()) redirect("/app/inicio");
+  if (localStudy()) redirect("/app/inicio");
   return <Landing accountsAvailable={authConfigured()} />;
 }

@@ -133,6 +133,27 @@ test("declining mastery contribution still unlocks Aprender without repeating di
   await expect(page.getByRole("button", { name: "Empezar sesión", exact: true })).toBeVisible();
 });
 
+test("landing scroll draws the sample progress and keeps the diagnostic accessible", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const preview = page.getByRole("figure");
+  for (const [width, height] of [[1440, 900], [390, 844], [375, 667]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(preview.locator("strong")).toHaveText("36%");
+    await page.evaluate(() => window.scrollTo(0, innerHeight * .65));
+    await expect(preview.locator("strong")).toHaveText("67%");
+    await expect(preview).toBeInViewport({ ratio: .95 });
+    await expect(page.getByRole("button", { name: "Empezar mi diagnóstico" })).toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(preview.locator("strong")).toHaveText("36%");
+    await page.getByRole("link", { name: "Explorar Paessed" }).click();
+    await expect(page.getByRole("heading", { name: "Aprender", exact: true })).toBeInViewport();
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(preview.locator("strong")).toHaveText("67%");
+});
+
 test("landing and account forms fit mobile and desktop without hydration failures", async ({ page }, testInfo) => {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
