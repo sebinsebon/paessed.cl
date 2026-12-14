@@ -60,7 +60,9 @@ export async function requireRecent(account: {user: User; accessToken: string },
 export async function markReauthenticated(userId: string, accessToken: string, purpose: "recover" | "reauth" | "google-password") {
   (await cookies()).set(REAUTH_COOKIE, signValue({ userId, sessionId: sessionId(accessToken), purpose, exp: Date.now() + 300_000 }, flowSecret()), { httpOnly: true, secure: authOrigin().startsWith("https://"), sameSite: "lax", maxAge: 300, path: "/" });
 }
-export async function beginAuthFlow(purpose: AuthPurpose, userId?: string, setupPassword = false): Promise<string> {
+export async function beginAuthFlow(purpose: AuthPurpose, { userId, setupPassword, diagnostic }: {
+  userId?: string; setupPassword?: boolean; diagnostic?: boolean;
+} = {}): Promise<string> {
   const nonce = flowNonce();
   await db().begin(async tx => {
     await tx`select pg_advisory_xact_lock(hashtext('paessed:auth-flows-cap'))`;
@@ -69,6 +71,6 @@ export async function beginAuthFlow(purpose: AuthPurpose, userId?: string, setup
     if (count[0].total >= 10000) throw new HttpError(429, "Hay demasiados accesos en curso. Intenta nuevamente más tarde.", 60);
     await tx`insert into paessed.auth_flows (nonce_hash,user_id,purpose,expires_at) values (${nonceHash(nonce)},${userId ?? null}::uuid,${purpose},now()+interval '30 minutes')`;
   });
-  (await cookies()).set(AUTH_FLOW_COOKIE, signValue({ nonce, purpose, userId: userId ?? null, ...(setupPassword ? { setupPassword: true } : {}), exp: Date.now() + 1_800_000 }, flowSecret()), { httpOnly: true, secure: authOrigin().startsWith("https://"), sameSite: "lax", maxAge: 1800, path: "/" });
+  (await cookies()).set(AUTH_FLOW_COOKIE, signValue({ nonce, purpose, userId: userId ?? null, ...(setupPassword ? { setupPassword: true } : {}), ...(diagnostic ? { diagnostic: true } : {}), exp: Date.now() + 1_800_000 }, flowSecret()), { httpOnly: true, secure: authOrigin().startsWith("https://"), sameSite: "lax", maxAge: 1800, path: "/" });
   return `${authOrigin()}/auth/callback?flow=${nonce}`;
 }

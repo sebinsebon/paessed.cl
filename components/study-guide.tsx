@@ -77,6 +77,11 @@ export function StudyGuide({request}:{request:number}){
   useEffect(()=>{
     if(!pages[key] || identity.status!=="verified")return;
     const manual=request!==last.current;
+    // A first-visit hint must not steal a tap from a student already navigating.
+    let interacted=false;
+    const onInteraction=()=>{interacted=true};
+    document.addEventListener("pointerdown",onInteraction,true);
+    document.addEventListener("keydown",onInteraction,true);
     let timer=0;
     const tryOpen=()=>{
       const id=key==="aprender" && visible(".study-setup")?"setup":key;
@@ -94,7 +99,8 @@ export function StudyGuide({request}:{request:number}){
           const mode=link.getAttribute("href")?.split("/").at(-1)??"";
           link.toggleAttribute("data-new",mode!==key&&!seen(mode)&&!(mode==="aprender"&&seen("setup")));
         });
-        if(!manual&&(!first||seen("skip")))return;
+        const resuming=id==="inicio" && visible("#tour-mission[data-resuming=true]");
+        if(!manual&&(interacted||resuming||!first||seen("skip")))return;
         const points=page.points.filter(([selector])=>visible(selector));
         if(points.length){setStep(0);setTour({key:id,points})}
       },manual?0:350);
@@ -102,7 +108,12 @@ export function StudyGuide({request}:{request:number}){
     const observer=new MutationObserver(tryOpen);
     observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-busy","open"]});
     tryOpen();
-    return ()=>{clearTimeout(timer);observer.disconnect()};
+    return ()=>{
+      clearTimeout(timer);
+      observer.disconnect();
+      document.removeEventListener("pointerdown",onInteraction,true);
+      document.removeEventListener("keydown",onInteraction,true);
+    };
   },[path,key,request,identity.status]);
   if(!tour)return null;
   return <Walk points={tour.points} name={pages[tour.key].name} step={step} go={setStep} close={()=>setTour(null)}/>;

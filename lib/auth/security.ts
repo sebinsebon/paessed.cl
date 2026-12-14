@@ -28,7 +28,8 @@ export function validFlow(value: Record<string, unknown> | null, nonce: string |
   return !!value && typeof nonce === "string" && /^[A-Za-z0-9_-]{43}$/.test(nonce) && value.nonce === nonce && purposes.includes(value.purpose as AuthPurpose);
 }
 /** Return destinations are fixed by the server; never accept next/redirect URL inputs. */
-export function authDestination(purpose: AuthPurpose, setupPassword = false): string {
+export function authDestination(purpose: AuthPurpose, setupPassword = false, diagnostic = false): string {
+  if (diagnostic && (purpose === "signin" || purpose === "signup")) return "/bienvenida?diagnostico=1";
   if (purpose === "recover" || (purpose === "reauth" && setupPassword)) return "/auth/password";
   return purpose === "link" || purpose === "reauth" ? "/app/perfil?seccion=cuenta" : "/bienvenida";
 }

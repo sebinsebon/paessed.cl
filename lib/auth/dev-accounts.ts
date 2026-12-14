@@ -74,7 +74,7 @@ export async function devAuthAction(action: string, values: Record<string, unkno
       all.push(account); localStorage.setItem(ACCOUNTS, JSON.stringify(all));
     }
     select(account);
-    return { ok: true, redirect: "/bienvenida" };
+    return { ok: true, redirect: values.diagnostic === true ? "/bienvenida?diagnostico=1" : "/bienvenida" };
   }
   const account = selectedDevAccount();
   if (action === "logout" || action === "delete") {

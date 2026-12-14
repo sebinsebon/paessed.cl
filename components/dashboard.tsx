@@ -1,5 +1,7 @@
 "use client";
 
+import { DevelopmentNote } from "./development-note";
+
 import Link from "next/link";
 import { Chest } from "./learning/reward";
 import { StudyScene } from "./culpeo";
@@ -221,7 +223,8 @@ export function Dashboard({ diagnostic, state, profile, examSessions, learningLo
       <main className="lg:pl-[var(--sidebar-width)] transition-[padding-left] duration-200">
         <div className="study-width study-content">
           {notice}
-          <section id="tour-mission" className="study-hero" aria-busy={learningLoading}>
+          <div className="flex justify-end"><DevelopmentNote /></div>
+          <section id="tour-mission" data-resuming={answered > 0} className="study-hero" aria-busy={learningLoading}>
             {ready && next ? <Link className="home-stage" href="/app/aprender">
               <div className="home-stage-heading">Tramo {Math.floor(next.position/7)+1}<span>{completedCount%7} de 7 sesiones</span></div>
               <div>{Array.from({length:7},(_,i)=><span key={i} data-current={i===completedCount%7} data-done={i<completedCount%7}>{i<completedCount%7?<Check size={16}/>:Math.floor(next.position/7)*7+i+1}</span>)}<Chest earned={false}/></div>

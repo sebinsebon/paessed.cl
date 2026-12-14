@@ -177,3 +177,18 @@ test("wrong account, unverified email and non-recovery codes discard the returne
   assert.equal(redirectTypeOf({ redirectType: "recovery" }), "recovery");
   for (const value of [null, {}, { redirectType: {} }, { redirectType: 123 }]) assert.equal(redirectTypeOf(value), null);
 });
+
+test("only signed entry flows preserve a diagnostic request across tabs", () => {
+  const nonce = flowNonce(), now = Date.now();
+  const url = new URL(`https://paessed.cl/auth/callback?flow=${nonce}&code=one-time-code`);
+  const payload = { nonce, userId: null, diagnostic: true, exp: now + 10_000 };
+  for (const purpose of ["signup", "signin"]) {
+    const flow = parseAuthCallback(url, signValue({ ...payload, purpose }, secret), secret, now);
+    assert.equal(authDestination(flow.purpose, false, flow.diagnostic), "/bienvenida?diagnostico=1");
+  }
+  for (const purpose of ["link", "recover", "reauth"]) {
+    assert.throws(() => parseAuthCallback(url, signValue({ ...payload, purpose }, secret), secret, now));
+  }
+  url.searchParams.set("diagnostic", "true");
+  assert.throws(() => parseAuthCallback(url, signValue({ ...payload, purpose: "signin" }, secret), secret, now));
+});

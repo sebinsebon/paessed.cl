@@ -80,14 +80,8 @@ export function AuthCard({ mode, accountsAvailable = true, introduction, returnT
     inFlight.current = true; setActionInFlight(action); setError(""); setMessage("");
     let navigating = false;
     try {
-      if (action === "login" || action === "register" || action === "google") {
-        try {
-          if (returnTo === "/diagnostico") window.sessionStorage.setItem("paessed-auth-return-to", returnTo);
-          else window.sessionStorage.removeItem("paessed-auth-return-to");
-        }
-        catch { /* Authentication can continue when browser storage is unavailable. */ }
-      }
-      const result = await authAction(action, values, action === "password" ? accountId : undefined);
+      const diagnostic = returnTo === "/diagnostico" && ["login", "register", "google"].includes(action);
+      const result = await authAction(action, diagnostic ? { ...values, diagnostic: true } : values, action === "password" ? accountId : undefined);
       const destination = result.url ?? result.redirect;
       if (destination) {
         window.location.assign(destination);
@@ -152,7 +146,7 @@ export function AuthCard({ mode, accountsAvailable = true, introduction, returnT
     </form>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {message && <p role="status" className={styles.message}>{message}</p>}
-    {view === "register" && <nav className={styles.links} aria-label="Información legal">
+    {providers && <nav className={styles.links} aria-label="Información legal">
       <Link href="/privacidad">Privacidad</Link>
       <Link href="/terminos">Términos de uso</Link>
     </nav>}

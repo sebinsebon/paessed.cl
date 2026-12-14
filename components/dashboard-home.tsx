@@ -18,7 +18,7 @@ export function DashboardHome() {
   const learning = useLearning();
   const { account } = useAccount();
   const owner = getSyncOwner();
-  const [pending, setPending] = useState<{ draft: Draft | null; guest: boolean }>();
+  const [pending, setPending] = useState<{ owner: string | null; draft: Draft | null; guest: boolean }>();
   const [exams, setExams] = useState<Record<string, SavedDefaultExamSession>>();
   useEffect(() => {
     let active = true, version = 0;
@@ -29,9 +29,9 @@ export function DashboardHome() {
         const guest = !own && owner ? (await readDiagnosticState()).diagnostic : null;
         const association = guest ? await guestDiagnosticHandoff(guest.id) : undefined;
         const available = !!guest && (!association || association.owner === owner && !association.confirmed);
-        if (active && current === version) setPending({ draft: own ?? (available ? guest : null), guest: available });
+        if (active && current === version) setPending({ owner, draft: own ?? (available ? guest : null), guest: available });
       } catch {
-        if (active && current === version) setPending({ draft: null, guest: false });
+        if (active && current === version) setPending({ owner, draft: null, guest: false });
       }
     };
     void refresh();
@@ -55,15 +55,15 @@ export function DashboardHome() {
   const accountMatches = account !== null && (account.user === null ? owner === null : account.user?.id === owner);
   const state = accountMatches ? learning.state : null;
   const complete = !!state && hasCompletedInitialDiagnostic(state);
-  const draft = pending?.draft;
+  const draft = pending?.owner === owner ? pending.draft : null;
   const answered = Object.keys(draft?.answers ?? {}).length;
   const pendingSave = !!draft?.completedAt && !!owner;
-  const diagnostic = pending && state && !learning.error && (!complete || pendingSave) ? {
+  const diagnostic = pending?.owner === owner && state && !learning.error && (!complete || pendingSave) ? {
     answered, pendingSave, href: pendingSave ? "/bienvenida" : pending.guest ? "/diagnostico?invitado=1" : "/diagnostico",
   } : undefined;
   return <Dashboard diagnostic={diagnostic}
     state={state} profile={accountMatches ? learning.profile : null} neutral={!accountMatches}
-    learningLoading={learning.loading || !accountMatches} learningError={accountMatches ? learning.error : ""}
+    learningLoading={learning.loading || !accountMatches || pending?.owner !== owner} learningError={accountMatches ? learning.error : ""}
     examSessions={accountMatches ? exams : undefined}
     notice={accountMatches && learning.error && <LearningError message={learning.error} retry={() => void learning.refresh()} />} />;
 }

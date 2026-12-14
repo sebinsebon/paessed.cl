@@ -12,11 +12,12 @@ export const dynamic = "force-dynamic";
 const email = z.string().trim().email().max(254);
 const password = z.string().min(8).max(128);
 const captcha = { captchaToken: z.string().max(4096).optional() };
+const entry = { ...captcha, diagnostic: z.literal(true).optional() };
 const schemas = {
-  login: z.object({ email, password, ...captcha }).strict(),
-  register: z.object({ email, password, name: z.string().trim().min(2).max(80), ...captcha }).strict(),
+  login: z.object({ email, password, ...entry }).strict(),
+  register: z.object({ email, password, name: z.string().trim().min(2).max(80), ...entry }).strict(),
   recover: z.object({ email, ...captcha }).strict(),
-  google: z.object(captcha).strict(),
+  google: z.object(entry).strict(),
   "link-google": z.object({}).strict(),
   reauth: z.object({ password, ...captcha }).strict(),
   "reauth-google": z.object({ ...captcha, setupPassword: z.literal(true).optional() }).strict(),
@@ -84,11 +85,11 @@ export async function POST(request: Request, context: { params: Promise<{ action
       const input = schemas.login.parse(value); captchaRequired(input.captchaToken);
       const { data, error } = await client.auth.signInWithPassword({ email: input.email, password: input.password, options: { captchaToken: input.captchaToken } }); failAuth(error);
       if (!data.user?.email_confirmed_at) throw new HttpError(403, "Verifica tu correo antes de iniciar sesión.");
-      return json({ ok: true, redirect: "/bienvenida" });
+      return json({ ok: true, redirect: input.diagnostic ? "/bienvenida?diagnostico=1" : "/bienvenida" });
     }
     if (action === "register") {
       const input = schemas.register.parse(value); captchaRequired(input.captchaToken);
-      const redirect = await beginAuthFlow("signup");
+      const redirect = await beginAuthFlow("signup", { diagnostic: input.diagnostic });
       const { data, error } = await client.auth.signUp({ email: input.email, password: input.password, options: { emailRedirectTo: redirect, captchaToken: input.captchaToken, data: { display_name: input.name } } }); failAuth(error);
       if (data.session) await client.auth.signOut({ scope: "local" });
       return json({ ok: true, message: "Revisa tu correo para verificar la cuenta. Abre el enlace en este navegador." });
@@ -105,7 +106,7 @@ export async function POST(request: Request, context: { params: Promise<{ action
     }
     if (action === "google") {
       const input = schemas.google.parse(value); await verifyOAuthCaptcha(input.captchaToken);
-      const redirectTo = await beginAuthFlow("signin");
+      const redirectTo = await beginAuthFlow("signin", { diagnostic: input.diagnostic });
       const { data, error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo, scopes: "openid email profile", skipBrowserRedirect: true, queryParams: { prompt: "select_account" } } }); failAuth(error);
       return json({ url: data.url });
     }
@@ -133,14 +134,14 @@ export async function POST(request: Request, context: { params: Promise<{ action
       const input = schemas["reauth-google"].parse(value);
       if (input.setupPassword && !canSetGooglePassword(account.user)) throw new HttpError(409, "Usa la recuperación por correo para cambiar tu contraseña.");
       await verifyOAuthCaptcha(input.captchaToken);
-      const redirectTo = await beginAuthFlow("reauth", account.user.id, input.setupPassword);
+      const redirectTo = await beginAuthFlow("reauth", { userId: account.user.id, setupPassword: input.setupPassword });
       const { data, error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo, scopes: "openid email profile", skipBrowserRedirect: true, queryParams: { prompt: "select_account", max_age: "0" } } }); failAuth(error);
       return json({ url: data.url });
     }
     if (action === "link-google") {
       await requireRecent(account);
       if (account.user.identities?.some(i => i.provider === "google")) throw new HttpError(400, "Google ya está vinculado a tu cuenta.");
-      const redirectTo = await beginAuthFlow("link", account.user.id);
+      const redirectTo = await beginAuthFlow("link", { userId: account.user.id });
       const { data, error } = await client.auth.linkIdentity({ provider: "google", options: { redirectTo, scopes: "openid email profile", skipBrowserRedirect: true, queryParams: { prompt: "select_account" } } }); failAuth(error);
       return json({ url: data.url });
     }

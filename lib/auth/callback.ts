@@ -1,6 +1,6 @@
 import { validFlow, verifyValue, type AuthPurpose } from "./security.ts";
 
-export type AuthCallback = { purpose: AuthPurpose; nonce: string; userId: string | null; code: string | null; flowId: string | null; cancelled: boolean; setupPassword?: true };
+export type AuthCallback = { purpose: AuthPurpose; nonce: string; userId: string | null; code: string | null; flowId: string | null; cancelled: boolean; setupPassword?: true; diagnostic?: true };
 /** Parse only fixed callback inputs. Nonce consumption is a separate atomic database update. */
 export function parseAuthCallback(url: URL, cookie: string | undefined, secret: string, now = Date.now()): AuthCallback {
   const allowed = ["flow", "code", "sb_flow_id", "error", "error_code", "error_description"];
@@ -8,6 +8,7 @@ export function parseAuthCallback(url: URL, cookie: string | undefined, secret: 
   const flow = verifyValue(cookie, secret, now), nonce = url.searchParams.get("flow");
   if (!validFlow(flow, nonce) || (flow.userId !== null && flow.userId !== undefined && typeof flow.userId !== "string")) throw new Error("Invalid callback state");
   if (flow.setupPassword !== undefined && (flow.setupPassword !== true || flow.purpose !== "reauth" || !flow.userId)) throw new Error("Invalid password setup state");
+  if (flow.diagnostic !== undefined && (flow.diagnostic !== true || !["signin", "signup"].includes(flow.purpose))) throw new Error("Invalid diagnostic state");
   const code = url.searchParams.get("code"), flowId = url.searchParams.get("sb_flow_id");
   if (flowId !== null && !/^[a-f0-9]{32}$/.test(flowId)) throw new Error("Invalid PKCE flow ID");
   if (code !== null && (!code || code.length > 4096)) throw new Error("Invalid authorization code");
@@ -18,6 +19,7 @@ export function parseAuthCallback(url: URL, cookie: string | undefined, secret: 
     code,
     flowId,
     cancelled: url.searchParams.has("error") || !code,
+    ...(flow.diagnostic === true ? { diagnostic: true } : {}),
     ...(flow.setupPassword === true ? { setupPassword: true } : {}),
   };
 }

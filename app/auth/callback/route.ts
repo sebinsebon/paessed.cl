@@ -38,7 +38,7 @@ export async function GET(request: Request) {
     if (flow.purpose === "recover" || flow.purpose === "reauth") {
       await markReauthenticated(data.user.id, data.session.access_token, setupPassword ? "google-password" : flow.purpose);
     }
-    const result = NextResponse.redirect(new URL(authDestination(flow.purpose, setupPassword), authOrigin()));
+    const result = NextResponse.redirect(new URL(authDestination(flow.purpose, setupPassword, flow.diagnostic), authOrigin()));
     result.headers.set("Cache-Control", "private, no-store");
     result.headers.set("Referrer-Policy", "no-referrer");
     return result;

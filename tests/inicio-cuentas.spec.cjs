@@ -1,7 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const catalog = require("../lib/default-catalog.json");
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("paessed-dashboard-tour-seen", "1"));
+  await page.addInitScript(() => localStorage.setItem("paessed:guide:3:inicio", "1"));
 });
 async function expectDiagnosticLink(page) {
   await expect(page.getByRole("link", { name: "Empezar diagnóstico", exact: true })).toBeVisible();
@@ -558,4 +558,90 @@ test("conflicting versions are reviewed before import and diagnosis, with no wri
   await expect(page.getByRole("dialog", { name: "Tienes progreso en este dispositivo", exact: true })).toBeVisible();
   expect(resolutions).toEqual([{ choice: "current" }]);
   await expect(page.locator("dialog[open]")).toHaveCount(1);
+});
+
+test("la portada agrupa los aportes, recuerda el aviso cerrado y enlaza la versión", async ({ page }, info) => {
+  await page.goto("/");
+  const note = page.getByRole("button", { name: /Ocultar aviso/ });
+  await expect(note).toBeVisible();
+  await note.click();
+  await page.reload();
+  await expect(page.getByRole("button", {name:"Iniciar sesión",exact:true})).toBeEnabled();
+  await expect(note).toHaveCount(0);
+  const footer = page.locator("footer");
+  await expect(footer.getByRole("link", { name: "Colaboradores" })).toHaveAttribute("href", /paessed.cl\/graphs\/contributors$/);
+  await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/sebinsebon/paessed.cl");
+  for (const width of [1280, 390, 320]) {
+    await page.setViewportSize({width, height:850});
+    await footer.scrollIntoViewIfNeeded();
+    const support = page.locator("main").getByRole("link", { name: "Apoyar" });
+    await expect(support).toHaveAttribute("href", "https://fintoc.me/sebinsebon");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const repo = await page.getByRole("link", { name: /Star en GitHub/ }).boundingBox();
+    expect((await support.boundingBox()).y).toBeCloseTo(repo.y, 0);
+    await page.screenshot({path: info.outputPath(`footer-${width}.png`)});
+  }
+  const version = footer.getByRole("link", { name: /Novedades de Paessed/ });
+  const label = await version.innerText();
+  await version.click();
+  await expect(page.locator("main")).toContainText(label.trim());
+});
+
+test.describe("diagnóstico desde el teléfono", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width:390, height:780 } });
+  test("al iniciar sesión por correo desde la portada vuelve a la pregunta de la cuenta", async ({page}) => {
+    await activateDev(page);
+    await registerTestAccount(page);
+    await page.getByRole("link", {name:"Empezar diagnóstico"}).tap();
+    await page.getByRole("button", {name:"Empezar diagnóstico"}).tap();
+    await page.getByTestId("question-tour-panel").getByRole("button", {name:"Omitir"}).tap();
+    await page.getByRole("radio").first().tap();
+    await page.getByTestId("mobile-review-dock").getByRole("button", {name:"Continuar"}).tap();
+    await expect(page.getByText("2/16", {exact:true})).toBeVisible();
+    await page.evaluate(() => localStorage.setItem("paessed:guide:3:perfil", "1"));
+    await page.goto("/app/perfil?seccion=cuenta");
+    await expect(page.locator("main").getByRole("link", {name:"Apoyar"})).toHaveAttribute("href", "https://fintoc.me/sebinsebon");
+    await page.getByRole("button", {name:"Cerrar sesión", exact:true}).tap();
+    await expect(page).toHaveURL(/\/login$/);
+    await page.goto("/");
+    await page.getByRole("button", {name:"Empezar mi diagnóstico"}).tap();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", {name:"Iniciar sesión"}).tap();
+    await dialog.getByRole("button", {name:"Continuar con correo"}).tap();
+    await dialog.getByLabel("Correo", {exact:true}).fill("estudiante@example.test");
+    await dialog.getByLabel("Contraseña", {exact:true}).fill("never-save-this-password");
+    await dialog.getByRole("button", {name:"Entrar"}).tap();
+    await expect(page.getByText("2/16", {exact:true})).toBeVisible();
+    await expect(page.getByTestId("mobile-floating-pencil")).toHaveAttribute("aria-pressed","false");
+    await page.evaluate(() => localStorage.removeItem("paessed:guide:3:inicio"));
+    await page.getByRole("button", {name:"Guardar y cerrar sesión"}).tap();
+    const resume = page.getByRole("link", {name:"Retomar diagnóstico"});
+    await expect(resume).toBeVisible();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("paessed:guide:3:inicio"))).toBe("1");
+    await expect(page.locator("dialog.walk[open]")).toHaveCount(0);
+    await resume.tap();
+    await expect(page.getByText("2/16", {exact:true})).toBeVisible();
+  });
+
+  test("retoma el borrador de invitado tras el acceso y vuelve a la pregunta guardada", async ({page, context}) => {
+    await page.addInitScript(() => localStorage.setItem("paessed:guide:3:skip", "1"));
+    await activateDev(page);
+    await page.goto("/diagnostico");
+    await page.getByRole("button", { name:"Empezar diagnóstico" }).tap();
+    await page.getByRole("radio").first().tap();
+    await page.getByTestId("mobile-review-dock").getByRole("button", {name:"Continuar"}).tap();
+    await expect(page.getByText("2/16", {exact:true})).toBeVisible();
+    await page.getByRole("button", {name:"Guardar y cerrar sesión"}).tap();
+    await page.getByRole("button", {name:"Empezar mi diagnóstico"}).tap();
+    await page.getByRole("button", {name:"Continuar con Google"}).tap();
+    await expect(page).toHaveURL(/\/diagnostico\?invitado=1$/);
+    await expect(page.getByText("2/16", {exact:true})).toBeVisible();
+    const tab = await context.newPage();
+    await tab.goto("/bienvenida?diagnostico=1");
+    await expect(tab.getByText("2/16", {exact:true})).toBeVisible();
+    await tab.getByRole("button", {name:"Guardar y cerrar sesión"}).tap();
+    await tab.getByRole("link", {name:"Retomar diagnóstico"}).tap();
+    await expect(tab.getByText("2/16", {exact:true})).toBeVisible();
+    await expect(tab.getByTestId("mobile-floating-pencil")).toHaveAttribute("aria-pressed","false");
+  });
 });

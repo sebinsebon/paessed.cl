@@ -2,19 +2,19 @@
 
 import { Brand } from "@/components/culpeo";
 import Link from "next/link";
-import { takeAuthReturnTo } from "@/lib/auth/return-to";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-provider";
 import { getSyncIdentity, guestDiagnosticHandoff, initializeSyncIdentity, readCompletedDiagnostic, readOnboardingStatus, submitGuestDiagnostic, synchronize, watchSyncIdentity } from "@/lib/sync/client";
 import { useSyncIdentity } from "./use-sync-identity";
-import { clearAccountDiagnosticDraft, readLearningState } from "@/lib/learning/repository";
+import { clearAccountDiagnosticDraft, readDiagnosticState, readLearningState } from "@/lib/learning/repository";
 import type { OnboardingSubmission } from "@/lib/sync/contracts";
 import styles from "./learning/diagnostic-flow.module.css";
 
 export function OnboardingHandoff({ ownerId }: { ownerId: string }) {
   const router = useRouter();
+  const diagnosticRequested = useSearchParams().get("diagnostico") === "1";
   const activeIdentity = useSyncIdentity();
   const ownsHandoff = activeIdentity.status === "verified" && activeIdentity.owner === ownerId;
   const [ask, setAsk] = useState(false);
@@ -37,14 +37,28 @@ export function OnboardingHandoff({ ownerId }: { ownerId: string }) {
       const own = await readCompletedDiagnostic(ownerId);
       const value = own ?? await readCompletedDiagnostic();
       assertOwner();
-      if (!value) { router.replace(takeAuthReturnTo()); return; }
+      const destination = diagnosticRequested ? "/diagnostico" : "/app/inicio";
+      if (!value) {
+        // Keep a partial guest attempt in the guest store, as the dashboard does.
+        if (diagnosticRequested && !(await readDiagnosticState(ownerId)).diagnostic) {
+          const guest = (await readDiagnosticState()).diagnostic;
+          if (guest && !guest.completedAt && !await guestDiagnosticHandoff(guest.id)) {
+            assertOwner();
+            router.replace("/diagnostico?invitado=1");
+            return;
+          }
+        }
+        assertOwner();
+        router.replace(destination);
+        return;
+      }
       const id = value.diagnostic.id;
       let handoff = own ? undefined : await guestDiagnosticHandoff(id);
       assertOwner();
-      if (handoff && (handoff.owner !== ownerId || handoff.confirmed)) { router.replace(takeAuthReturnTo()); return; }
+      if (handoff && (handoff.owner !== ownerId || handoff.confirmed)) { router.replace(destination); return; }
       // Save a manual choice before any network request that could fail.
       if (!own && choice !== undefined) handoff = await guestDiagnosticHandoff(id, { owner: ownerId, choice });
-      if (handoff && handoff.owner !== ownerId) { router.replace(takeAuthReturnTo()); return; }
+      if (handoff && handoff.owner !== ownerId) { router.replace(destination); return; }
       await synchronize(true);
       assertOwner();
       let status = await readOnboardingStatus(ownerId);
@@ -55,7 +69,7 @@ export function OnboardingHandoff({ ownerId }: { ownerId: string }) {
         if (needsChoice()) { setAsk(true); return; }
         if (!own) {
           handoff = await guestDiagnosticHandoff(id, { owner: ownerId, choice: includeEvidence });
-          if (handoff?.owner !== ownerId || handoff.confirmed) { router.replace(takeAuthReturnTo()); return; }
+          if (handoff?.owner !== ownerId || handoff.confirmed) { router.replace(destination); return; }
           includeEvidence = handoff.choice;
         }
         status = await submitGuestDiagnostic(ownerId, { ...value, includeEvidence });
@@ -71,11 +85,10 @@ export function OnboardingHandoff({ ownerId }: { ownerId: string }) {
       }
       if (own) await clearAccountDiagnosticDraft(ownerId);
       else await guestDiagnosticHandoff(id, { owner: ownerId, choice: includeEvidence, confirmed: true });
-      takeAuthReturnTo();
       router.replace((own || handoff?.choice === "if-empty") && saved.diagnostic?.completedAt ? "/diagnostico/resultado" : "/app/inicio");
     } catch (err) { setError(err instanceof Error ? err.message : "No se pudo preparar tu cuenta."); }
     finally { inFlight.current = false; setBusy(false); }
-  }, [ownerId, router]);
+  }, [ownerId, router, diagnosticRequested]);
   useEffect(() => {
     const stop = watchSyncIdentity();
     void load();
