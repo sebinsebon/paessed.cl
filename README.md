@@ -16,7 +16,6 @@
   <p>
     <a href="https://paessed.vercel.app"><strong>Ir a PAESSED</strong></a>
     · <a href="https://github.com/sebinsebon/paessed.cl/issues">Reportar un error</a>
-    · <a href="https://fintoc.me/sebinsebon">Apoyar el proyecto</a>
   </p>
 </div>
 
@@ -70,6 +69,6 @@ Documentación: [modo local](LOCAL.md) · [aprendizaje adaptativo](docs/APRENDER
 
 Si encuentras un error, tienes una idea o quieres mejorar el contenido, abre un [issue](https://github.com/sebinsebon/paessed.cl/issues) o un pull request. El proyecto aún está en desarrollo y no tiene una licencia de software declarada.
 
-Si PAESSED te sirve para estudiar, puedes dejar una [estrella en GitHub](https://github.com/sebinsebon/paessed.cl/stargazers) o hacer un [aporte voluntario](https://fintoc.me/sebinsebon).
+Si PAESSED te sirve para estudiar, puedes dejar una [estrella en GitHub](https://github.com/sebinsebon/paessed.cl/stargazers). Los aportes económicos están temporalmente deshabilitados.
 
 PAESSED es un proyecto independiente, sin afiliación oficial con el DEMRE.

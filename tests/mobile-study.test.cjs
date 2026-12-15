@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const { chromium, webkit } = require("playwright");
 const baseURL = process.env.PAESSED_LOCAL_URL || "http://127.0.0.1:3210";
 
-async function phone(t, engine = chromium) {
+async function phone(t, engine = chromium, skipGuide = true) {
   const browser = await engine.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({
@@ -13,7 +13,7 @@ async function phone(t, engine = chromium) {
   page.setDefaultTimeout(12000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.addInitScript(() => localStorage.setItem("paessed:guide:3:skip", "1"));
+  if (skipGuide) await page.addInitScript(() => localStorage.setItem("paessed:guide:3:skip", "1"));
   t.after(() => assert.deepEqual(errors, []));
   return page;
 }
@@ -39,6 +39,26 @@ test("the diagnosis graph fits inside the home banner and clears its action", as
     assert.ok(graph.y >= card.y && graph.y + graph.height <= card.y + card.height, String(width));
     assert.ok(card.height < 230, String(width));
   }
+});
+
+test("mobile home never opens a blocking guide automatically and keeps manual access", async t => {
+  const page = await phone(t, chromium, false);
+  await page.goto("/app/inicio");
+  await page.locator("#tour-mission[aria-busy=false] .study-cta").waitFor();
+  await page.waitForFunction(() => localStorage.getItem("paessed:guide:3:inicio") === "1");
+  assert.equal(await page.locator("dialog[open]").count(), 0);
+  assert.notEqual(await page.evaluate(() => document.documentElement.style.overflow), "hidden");
+  assert.equal(await page.locator('a[href*="fintoc.me"]').count(), 0);
+  const manual = page.locator(".study-top").getByRole("button", { name: "Guía rápida" });
+  await manual.tap();
+  await page.locator(".walk[open]").waitFor();
+  await page.getByRole("button", { name: "Cerrar guía" }).tap();
+  await page.locator(".walk").waitFor({ state: "hidden" });
+  assert.notEqual(await page.evaluate(() => document.documentElement.style.overflow), "hidden");
+  await page.locator(".study-mobile a").filter({ hasText: "Ensayos" }).tap();
+  await page.waitForURL("**/app/ensayos");
+  await page.goto("/");
+  assert.equal(await page.locator('a[href*="fintoc.me"]').count(), 0);
 });
 
 test("mobile guides keep the spotlight clear and the controls on screen", async t => {

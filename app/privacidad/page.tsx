@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>Servicios externos</h2>
-        <p>Al abrir GitHub, Fintoc o un asistente de IA, se aplica la política del servicio elegido. Los aportes se hacen en Fintoc. Paessed no pide tus claves bancarias. Revisa el contenido antes de compartir una pregunta con una IA.</p>
+        <p>Al abrir GitHub o un asistente de IA, se aplica la política del servicio elegido. Los aportes económicos están temporalmente deshabilitados. Paessed no pide tus claves bancarias. Revisa el contenido antes de compartir una pregunta con una IA.</p>
       </section>
       <section>
         <h2>Cómo gestionar tus datos</h2>

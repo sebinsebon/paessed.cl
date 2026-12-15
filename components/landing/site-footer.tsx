@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { repositoryUrl, SupportLink } from "../support-link";
+import { repositoryUrl } from "../support-link";
 import { GitBranch } from "lucide-react";
 import { Brand } from "../culpeo";
 import styles from "./site-footer.module.css";
@@ -41,7 +41,6 @@ export function SiteFooter({ version, local, canEnter, loading, onDiagnostic }: 
           <ul>
             <li><a href={repositoryUrl} target="_blank" rel="noopener noreferrer">GitHub</a></li>
             <li><a href={`${repositoryUrl}/graphs/contributors`} target="_blank" rel="noopener noreferrer">Colaboradores</a></li>
-            <li><SupportLink /></li>
           </ul>
         </nav>
       </div>
