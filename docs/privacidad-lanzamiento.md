@@ -22,7 +22,7 @@ El [texto reformado de la Ley 19.628](https://www.bcn.cl/leychile/navegar?idNorm
 - **Acceso.** El cliente usa Supabase, cookies de sesión y verificaciones de retorno. Google es opcional y Turnstile depende de la configuración. Comprobar en el despliegue las cookies, el proveedor de alojamiento y los registros que mantienen estos servicios.
 - **Sincronización.** El servidor recibe actividad y referencias de estudio. La migración de cuentas contempla depurar eventos técnicos de más de 7 días y quitar detalles de operaciones confirmadas de más de 30 días. Verificar la ejecución programada. Estos umbrales no eliminan el progreso ni determinan la vida de las copias de seguridad.
 - **Reportes.** El formulario almacena descripción, dispositivo y, si se aportan, contacto y captura. Los límites de uso emplean un identificador derivado de la IP. Comprobar quién atiende los reportes y que el formulario funcione con la base de datos de producción.
-- **Terceros.** La portada consulta las estrellas de GitHub desde el servidor. Los enlaces de GitHub y Fintoc se abren sin enviar la página de origen. El sitio no recoge información bancaria en el flujo de aporte. No se identificaron etiquetas de publicidad en el código revisado.
+- **Terceros.** La portada consulta las estrellas de GitHub desde el servidor. Los enlaces externos de GitHub se abren sin enviar la página de origen. Los aportes económicos están temporalmente deshabilitados. El sitio no recoge información bancaria. No se identificaron etiquetas de publicidad en el código revisado.
 
 ## Decisiones pendientes del responsable
 

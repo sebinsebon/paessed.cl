@@ -100,7 +100,7 @@ export function StudyGuide({request}:{request:number}){
           link.toggleAttribute("data-new",mode!==key&&!seen(mode)&&!(mode==="aprender"&&seen("setup")));
         });
         const resuming=id==="inicio" && visible("#tour-mission[data-resuming=true]");
-        if(!manual&&(interacted||resuming||!first||seen("skip")))return;
+        if(!manual&&(window.matchMedia("(max-width:1023px)").matches||interacted||resuming||!first||seen("skip")))return;
         const points=page.points.filter(([selector])=>visible(selector));
         if(points.length){setStep(0);setTour({key:id,points})}
       },manual?0:350);
@@ -115,7 +115,9 @@ export function StudyGuide({request}:{request:number}){
       document.removeEventListener("keydown",onInteraction,true);
     };
   },[path,key,request,identity.status]);
-  if(!tour)return null;
+  // Never retain a blocking top-layer dialog while the workspace is hidden.
+  useLayoutEffect(()=>{if(identity.status!=="verified")setTour(null)},[identity.status]);
+  if(!tour||identity.status!=="verified")return null;
   return <Walk points={tour.points} name={pages[tour.key].name} step={step} go={setStep} close={()=>setTour(null)}/>;
 }
 
