@@ -1,5 +1,6 @@
 "use client";
 
+import { lockPageScroll } from "@/lib/scroll-lock";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildEditedPackage, editedPackageExtension } from "@/lib/paessed-export";
 import {validatePaessed} from "@/lib/paessed-package";
@@ -104,8 +105,7 @@ export function ExamSettingsDialog({ examId, onClose, onSaved }: EditorProps) {
   }, [dirty, saving, exporting, backupBusy, onClose]);
 
   useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockPageScroll();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -116,7 +116,7 @@ export function ExamSettingsDialog({ examId, onClose, onSaved }: EditorProps) {
     };
     document.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = previous;
+      unlock();
       document.removeEventListener("keydown", onKey);
     };
   }, [dismiss, advancedPrompt, confirmRestore]);

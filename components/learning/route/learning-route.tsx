@@ -1,5 +1,6 @@
 "use client";
 
+import { lockPageScroll } from "@/lib/scroll-lock";
 import { useCallback, useState, useRef, useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
 import {
@@ -90,8 +91,7 @@ function useAccessibleDialog(isOpen: boolean, onClose: () => void) {
 
   useEffect(() => {
     if (!isOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockPageScroll();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -127,7 +127,7 @@ function useAccessibleDialog(isOpen: boolean, onClose: () => void) {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
+      unlock();
     };
   }, [isOpen, onClose]);
 
@@ -258,7 +258,7 @@ export function LearningRouteDashboard({
         <button type="button" className={styles.mapButton} onClick={() => setMapaM1Open(true)} aria-label="Calibración"><ChartNoAxesCombined size={17}/>Calibración</button>
       </header>
       <div className={styles.routeLayout}>
-      <div className={styles.routeColumn}>
+      <div className={"study-panel " + styles.routeColumn}>
         <div className="leg-title">
           <h2>Tramo {viewBlockIndex+1}</h2>
           {viewBlockIndex>currentBlockIndex && <Lock size={16}/>}
@@ -417,14 +417,14 @@ export function LearningRouteDashboard({
       </nav>
       </div>
       <aside className={styles.routeAside} aria-label="Resumen de aprendizaje">
-        {current && <section className={styles.nextCard}>
+        {current && <section className={"study-panel " + styles.nextCard}>
 
           <div className="next-axis" data-axis={current.axisId}>{axisName(current.axisId)}</div>
           <h2>{getM1Unit(current.unitId)?.name ?? current.unitId}</h2>
           <p className={styles.muted}>{current.type==="M"?"Repaso":"Refuerzo"} de 5 preguntas</p>
           <button className={styles.btnPrimary} onClick={() => setActiveDialogNode(current)}>{current.startedAt ? "Continuar" : "Empezar sesión"}<Play size={16} fill="currentColor" /></button>
         </section>}
-        <section data-guide="goal" className={styles.goalCard}>
+        <section data-guide="goal" className={"study-panel " + styles.goalCard}>
           <div className={styles.goalHeading}><h2>Hoy</h2><button onClick={() => setEditingGoal(true)} aria-label={`Meta diaria: ${stats.today} de ${stats.goal} nodos completados. Cambiar meta.`}>Cambiar meta</button></div>
           <p className={styles.goalCount}><strong>{stats.today}</strong> / {stats.goal} sesiones</p>
           <div className={styles.goalDots} aria-hidden="true">{Array.from({length:stats.goal},(_,i)=><span key={i} data-done={i < stats.today}>{i < stats.today ? <Check size={18} /> : i+1}</span>)}</div>

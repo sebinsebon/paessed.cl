@@ -307,3 +307,12 @@
 @keyframes hop{0%,35%,100%{transform:none}9%{transform:scale(1.08,.9)}19%{transform:translateY(-9px) rotate(-5deg)}29%{transform:scale(1.06,.95)}}
 @keyframes radiate{from{opacity:.9;transform:scale(.65)}to{opacity:0;transform:scale(1.65)}}
 :global(.locked-session){width:64px;height:64px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);border:1px dashed var(--border);border-radius:10px}
+
+.root .mapButton, .root .btnPrimary { border-radius: 99px; }
+.root .mapButton, .root .notice {
+  background: var(--card, var(--surface));
+  border: 1px solid var(--glass-edge, var(--border));
+  box-shadow: inset 0 1px var(--glass-shine), var(--glass-shade);
+}
+.root .notice, .root .nextIcon { border-radius: 16px; }
+.root .goalDots span { border-radius: 50%; }

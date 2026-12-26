@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./study.css";
 import "./rewards.css";
+import "./glass.css";
+import "./shortcut-motion.css";
 import "sileo/styles.css";
 import { DevPanel } from "@/components/dev-panel";
 import { devModeAvailable } from "@/lib/auth/dev-mode";

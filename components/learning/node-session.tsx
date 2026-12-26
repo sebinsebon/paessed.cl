@@ -1,5 +1,6 @@
 "use client";
 
+import { lockPageScroll } from "@/lib/scroll-lock";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, CircleCheck, Flag, RotateCcw, Trophy, X } from "lucide-react";
 import type { LearningAction, LearningNode, LearningQuestion, LearningState } from "@/lib/learning/types";
@@ -60,16 +61,7 @@ export function NodeSession({ node, state, catalog, dispatch, error, onClose }: 
   const summary = phase === "summary" || phase === "done" || correctionDone;
   const correctedCount = errors.filter((id) => node.corrections[id]?.resolved && !node.corrections[id]?.viaSolution).length;
   const reviewedCount = errors.filter((id) => node.corrections[id]?.viaSolution).length;
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    const previousGutter = document.documentElement.style.scrollbarGutter;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.scrollbarGutter = "auto";
-    return () => {
-      document.body.style.overflow = previous;
-      document.documentElement.style.scrollbarGutter = previousGutter;
-    };
-  }, []);
+  useEffect(lockPageScroll, []);
   useEffect(() => {
     scrollArea.current?.scrollTo({ top: 0, behavior: "instant" });
     heading.current?.focus({ preventScroll: true });

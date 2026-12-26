@@ -575,7 +575,7 @@ export function ExamsExperience() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: stableLayout ? -8 : 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto w-full max-w-[1460px] pb-5"
+            className="exam-library mx-auto w-full max-w-[1460px] pb-5"
           >
         <header className="mb-7 flex flex-wrap items-center gap-4 justify-between">
           <motion.div
@@ -795,7 +795,7 @@ export function ExamsExperience() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: stableLayout ? 12 : 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto w-full max-w-[1460px] pb-5"
+            className="exam-library mx-auto w-full max-w-[1460px] pb-5"
           >
             <ImportExamPanel
               embedded

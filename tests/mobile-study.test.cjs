@@ -192,6 +192,9 @@ test("one finger scrolls in reading mode, ink and two-finger pan do not answer",
   const x = Math.round(r.x + 20), y = Math.round(r.y + r.height / 2);
   await drag([{x,y,id:1}], 80, 0);
   assert.equal(await ink(), 1);
+  const drawn = await option.boundingBox();
+  assert.equal(drawn.width, r.width);
+  assert.equal(drawn.height, r.height);
   await page.touchscreen.tap(x+40,y);
   await page.touchscreen.tap(x+40,y);
   assert.equal(await ink(), 0);
@@ -201,4 +204,45 @@ test("one finger scrolls in reading mode, ink and two-finger pan do not answer",
   await page.getByTestId("mobile-review-dock").getByRole("button", {name:"Siguiente"}).tap();
   await page.getByText("2/65", {exact:true}).waitFor();
   assert.equal(await pen.getAttribute("aria-pressed"), "false");
+});
+
+test("mobile navigation stays aligned after leaving an exam and scrolling", async t => {
+  const page = await phone(t);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await openExam(page);
+  await page.getByRole("radio").first().tap();
+  await page.getByTestId("mobile-question-menu").tap();
+  await page.locator("dialog[open]").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("dialog[open]").waitFor({state:"hidden"});
+  await page.getByTestId("learning-session").locator("header button").first().tap();
+  await page.locator(".exam-list").waitFor();
+  await page.waitForFunction(() => document.documentElement.style.scrollbarGutter === "");
+  await page.waitForFunction(() => getComputedStyle(document.body).overflowY !== "hidden");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForFunction(() => window.scrollY > 50);
+  const nav = page.locator(".study-mobile");
+  for (const route of ["perfil", "inicio", "playground"]) {
+    const link = nav.locator('a[href="/app/' + route + '"]');
+    await link.tap();
+    await page.waitForURL("**/app/" + route);
+    await page.waitForFunction(() => {
+      const link = document.querySelector(".study-mobile [aria-current]");
+      const bubble = link?.querySelector(".burbuja");
+      if (!bubble) return false;
+      const box = link.getBoundingClientRect();
+      const active = bubble.getBoundingClientRect();
+      return Math.abs(box.x-active.x) < 1 && Math.abs(box.y-active.y) < 1;
+    });
+    assert.equal(await nav.locator(".burbuja").count(), 1);
+    if (route === "inicio") {
+      await page.locator(".study-shortcuts").scrollIntoViewIfNeeded();
+      await page.locator(".study-shortcuts[data-preview]").waitFor();
+      for (const selector of [".art-practice .cursor", ".art-exam .pen"]) {
+        const art = page.locator(selector);
+        assert.ok(await art.isVisible());
+        assert.equal(await art.evaluate(el => getComputedStyle(el).animationIterationCount), "1");
+      }
+    }
+  }
 });

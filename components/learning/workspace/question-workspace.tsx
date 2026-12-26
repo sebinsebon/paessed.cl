@@ -1,5 +1,6 @@
 "use client";
 
+import { lockPageScroll } from "@/lib/scroll-lock";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import { ChevronLeft, X } from "lucide-react";
@@ -60,13 +61,7 @@ export function QuestionWorkspace({
   const random = modeLabel === "Práctica libre";
   const scrollRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
-  useEffect(() => {
-    if (document.body.style.overflow === "hidden") return;
-    const previous = document.body.style.overflow;
-    const gutter = document.documentElement.style.scrollbarGutter;
-    document.body.style.overflow = "hidden"; document.documentElement.style.scrollbarGutter = "auto";
-    return () => { document.body.style.overflow = previous; document.documentElement.style.scrollbarGutter = gutter; };
-  }, []);
+  useEffect(lockPageScroll, []);
 
   // Reseteo automático de scroll al cambiar de pregunta
   useEffect(() => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { lockPageScroll } from "@/lib/scroll-lock";
 import { PageHeadingTransition } from "@/components/app-page-transition";
 
 import { ChevronDown as FilterChevron, CalendarDays, Files } from "lucide-react";
@@ -36,7 +37,7 @@ Upload
 } from "lucide-react";
 import { AnimatePresence,motion } from "motion/react";
 import Link from "next/link";
-import { useEffect,useRef,useState } from "react";
+import { type CSSProperties, useEffect,useRef,useState } from "react";
 
 type ExamListRow = {
   id: string;
@@ -665,18 +666,13 @@ export function PlaygroundExperience() {
   // question content scrolls inside the paper, never behind its fixed footer.
   useEffect(() => {
     if (!isPracticing) return;
-    const priorOverflow = document.body.style.overflow;
-    const priorScrollbarGutter = document.documentElement.style.scrollbarGutter;
-    document.body.style.overflow = "hidden";
-    // Full-screen practice should not retain the dark scrollbar gutter from the app shell.
-    document.documentElement.style.scrollbarGutter = "auto";
+    const unlock = lockPageScroll();
     const onEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !settingsOpen && !document.querySelector("dialog[open]")) setIsPracticing(false);
     };
     window.addEventListener("keydown", onEscape);
     return () => {
-      document.body.style.overflow = priorOverflow;
-      document.documentElement.style.scrollbarGutter = priorScrollbarGutter;
+      unlock();
       window.removeEventListener("keydown", onEscape);
     };
   }, [isPracticing, settingsOpen]);
@@ -954,7 +950,7 @@ export function PlaygroundExperience() {
               {questionContentReady && current.options.length === 0 && !isRevealed ? <button type="button" className="tactile-primary min-h-12 flex-1 rounded-xl px-4 font-bold" onClick={() => setRevealed(previous => ({ ...previous, [current.id]: true }))}>Saltar pregunta</button> : !isRevealed ? <button type="button" aria-label={checking ? "Guardando…" : pendingAction === "check" ? "Confirmar respuesta" : "Comprobar respuesta"} disabled={!selectedAnswer || !sheetReady || !questionContentReady || checking || drawing} onClick={() => void confirmAnswer()} className="tactile-primary min-h-12 flex-1 rounded-xl px-4 font-bold disabled:opacity-40"><PendingLabel pending={checking} label="Guardando…">{pendingAction === "check" ? "Confirmar" : current.correct === null ? "Registrar respuesta" : "Comprobar"}</PendingLabel></button> : <button type="button" disabled={drawing} className="tactile-primary min-h-12 flex-1 rounded-xl px-4 font-bold disabled:opacity-40" onClick={advanceQuestion}>Siguiente</button>}
             </div>}
           /> : <div className="mx-auto max-w-[1060px] p-5"><QuestionLoading /></div>}
-          {settingsOpen && <QuestionDialog title="Ajustes de la práctica" wide onClose={() => setSettingsOpen(false)}><div ref={settingsRef}>
+          {settingsOpen && <QuestionDialog title="Ajustes de la práctica" wide paperStyle={{ "--pg-bg": "var(--surface)", "--pg-fg": "var(--text)", "--pg-border": "var(--line)" } as CSSProperties} onClose={() => setSettingsOpen(false)}><div ref={settingsRef}>
                       <AiHelpSettings settings={aiSettings} onChange={updateAiSettings} />
                       <div className="mt-4 border-t border-[var(--border)] pt-4">
                         <h3 className="text-[12px] font-extrabold">Filtros de preguntas</h3>

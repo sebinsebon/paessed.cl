@@ -83,10 +83,10 @@ function StudyProgress({ learning, stats }: {
         <div className="mt-2 flex flex-wrap gap-1.5">{([1, 2, 3] as const).map(goal => {
           const selected = (state.pendingGoal?.goal ?? stats.goal) === goal;
           return <motion.button key={goal} type="button" aria-pressed={selected} whileTap={{ scale: .94 }}
-            className="relative isolate min-h-11 rounded-xl border border-[var(--border)] px-3 text-sm font-bold transition-colors hover:bg-[var(--surface-2)] aria-pressed:border-transparent aria-pressed:text-orange-800 [html.dark_&]:aria-pressed:text-orange-300"
+            className="relative isolate min-h-11 rounded-full border border-[var(--border)] px-3 text-sm font-bold transition-colors hover:bg-[var(--surface-2)] aria-pressed:border-transparent aria-pressed:text-orange-800 [html.dark_&]:aria-pressed:text-orange-300"
             onClick={() => void learning.dispatch({ type: "set-goal", goal })}>
             {selected && <motion.span layoutId="profile-goal-selection" aria-hidden="true" transition={{ type: "spring", stiffness: 410, damping: 30 }}
-              className="pointer-events-none absolute -inset-px -z-10 rounded-xl border border-orange-400 bg-[var(--primary-soft)]" />}
+              className="pointer-events-none absolute -inset-px -z-10 rounded-full border border-orange-400 bg-[var(--primary-soft)]" />}
             {goal} {goal === 1 ? "sesión" : "sesiones"}
           </motion.button>;
         })}</div>
@@ -120,12 +120,12 @@ export function LearningProfilePage() {
           <div className="study-profile-days">{stats?.streak ?? "–"} {stats?.streak === 1 ? "día" : "días"} de racha</div>
         </div>
       </header>
-      <nav aria-label="Secciones del perfil" className="my-4 flex gap-1 border-b border-[var(--border)] sm:my-5 sm:gap-3">
+      <nav aria-label="Secciones del perfil" className="profile-tabs my-4 flex gap-1 p-1 sm:my-5">
         {sections.map(({ id, title, icon: Icon, href }) => <Link key={id} href={href} scroll={false} aria-current={id === section.id ? "page" : undefined}
-          className="relative inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-t-lg px-1 text-xs font-bold text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)] aria-[current=page]:text-[var(--text)] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
+          className="relative isolate inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full px-1 text-xs font-bold text-[var(--muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)] aria-[current=page]:text-[var(--text)] sm:flex-none sm:gap-2 sm:px-4 sm:text-sm">
           <Icon size={16} aria-hidden />{title}
           {id === section.id && <motion.span layoutId="profile-section-indicator" aria-hidden="true" transition={{ type: "spring", stiffness: 390, damping: 32 }}
-            className="pointer-events-none absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[var(--primary)]" />}
+            className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-[var(--primary-soft)] ring-1 ring-inset ring-[var(--primary)]/25" />}
         </Link>)}
       </nav>
       <div key={section.id} className={styles.panelEnter}>

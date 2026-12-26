@@ -23,8 +23,19 @@ test("local study saves a diagnosis and an exam without remote sessions", async 
   assert.equal(page.url(), baseURL + "/app/inicio");
   await page.locator(".walk input").check();
   await page.locator(".walk").getByText("Omitir").click();
+  await page.locator(".study-user").click();
+  await page.waitForURL("**/app/perfil");
+  const user = page.locator(".study-user");
+  const profile = await user.boundingBox();
+  const side = await page.locator(".study-side").boundingBox();
+  assert.ok(side.y + side.height - profile.y - profile.height >= 10);
+  assert.deepEqual(await user.locator(".burbuja").boundingBox(), profile);
+  await page.locator(".study-utils a").click();
+  await page.waitForURL("**/app/perfil?seccion=cuenta");
+  await page.locator('.study-side a[href="/app/inicio"]').last().click();
+  await page.waitForURL("**/app/inicio");
   await button("Modo demo").click();
-  await link("Ver mi ruta").click();
+  await button("Ver mi ruta").click();
   await button("Abrir cofre del tramo 1").click();
   await page.locator(".foil-wheel canvas").waitFor();
   await button("Sobre siguiente").click();
@@ -45,7 +56,7 @@ test("local study saves a diagnosis and an exam without remote sessions", async 
   assert.equal(await page.locator(".xp-result strong").innerText(), amount);
   await button("Continuar").click();
   await button("Salir de demo").click();
-  await link("Empezar diagnóstico").waitFor();
+  await button("Empezar diagnóstico").waitFor();
   await button("Usar tema claro").click();
   await page.reload();
   await button("Usar tema oscuro").click();
@@ -57,7 +68,8 @@ test("local study saves a diagnosis and an exam without remote sessions", async 
   await button("Mostrar menú").click();
   await page.getByRole("button", {name: /Números/}).click();
   await button("Cerrar detalle").click();
-  await link("Empezar diagnóstico").click();
+  await button("Empezar diagnóstico").click();
+  await page.waitForURL("**/diagnostico");
   await button("Empezar diagnóstico").click();
 
   for (let index = 0; index < 16; index++) {
@@ -69,7 +81,7 @@ test("local study saves a diagnosis and an exam without remote sessions", async 
     if (index === 0) {
       await page.goto("/");
       await page.getByText(/1 de 16 preguntas/).waitFor();
-      await link("Retomar diagnóstico").click();
+      await button("Retomar diagnóstico").click();
     }
   }
   await button("Guardar y ver resultados").click();
@@ -94,6 +106,8 @@ test("local study saves a diagnosis and an exam without remote sessions", async 
   await figure.waitFor();
   await figure.click();
   await button("Cerrar ampliar figura").click();
+  const sizes = () => page.getByRole("radio").evaluateAll(items => items.map(el => [el.offsetWidth, el.offsetHeight]));
+  const beforeInk = await sizes();
   const box = await figure.boundingBox();
   await page.mouse.move(box.x+30,box.y+20);
   await page.mouse.down();
@@ -103,6 +117,7 @@ test("local study saves a diagnosis and an exam without remote sessions", async 
     const canvas=document.querySelector("[data-ink-ready] canvas");
     return canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data.filter(value=>value!==0).length>500;
   });
+  assert.deepEqual(await sizes(), beforeInk);
   const widths = await page.getByRole("radio").evaluateAll(items=>items.map(el=>el.offsetWidth));
   assert.equal(new Set(widths).size,1);
   await page.getByRole("radio").first().click();

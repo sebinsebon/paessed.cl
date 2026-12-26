@@ -39,6 +39,7 @@
     "@noble/hashes": "1.8.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.0",
+    "glisse": "1.0.2",
     "jszip": "^3.10.1",
     "lucide-react": "1.47.0",
     "motion": "^12.23.0",

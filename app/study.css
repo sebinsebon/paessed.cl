@@ -27,7 +27,7 @@
 .study-user strong { display: block; color: var(--text); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .study-user div { min-width: 0; flex: 1; }
 .study-user small, .study-resume small { color: var(--muted); font-size: 12px; display: block; line-height: 1.5; font-weight: 500; }
-.study-user > span { border-radius: 50%; background: var(--surface-3); color: var(--text); width: 36px; height: 36px; display: grid; place-items: center; font-weight: 800; }
+.study-user > span:not(.burbuja) { border-radius: 50%; background: var(--surface-3); color: var(--text); width: 36px; height: 36px; display: grid; place-items: center; font-weight: 800; }
 .study-resume { font-weight: 700; font-size: 13px; margin-top: 24px; border-top: 1px solid var(--line); padding: 20px 14px; }
 .study-resume svg { float: right; }
 .study-mobile { display: none; }

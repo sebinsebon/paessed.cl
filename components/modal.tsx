@@ -1,5 +1,6 @@
 "use client";
 
+import { lockPageScroll } from "@/lib/scroll-lock";
 import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./modal.module.css";
 
@@ -10,14 +11,13 @@ export function Modal({ children, labelledBy, describedBy, onDismiss, className 
     const dialog = ref.current;
     if (!dialog) return;
     const previous = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
     dialog.showModal();
     // Start on the explanation, rather than selecting a decision for the user.
     (dialog.querySelector<HTMLElement>("[data-modal-heading], h1, h2") ?? dialog).focus({ preventScroll: true });
-    document.body.style.overflow = "hidden";
+    const unlock = lockPageScroll();
     return () => {
       dialog.close();
-      document.body.style.overflow = overflow;
+      unlock();
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);

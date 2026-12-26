@@ -1,10 +1,14 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { DevelopmentNote } from "./development-note";
 
+import { Button } from "glisse";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Chest } from "./learning/reward";
 import { StudyScene } from "./culpeo";
+import { ExamArt, PracticeArt } from "./shortcut-art";
 import { getLearningStats, hasCompletedInitialDiagnostic, localDate } from "@/lib/learning/engine";
 import { getM1Unit } from "@/lib/m1-curriculum";
 
@@ -217,7 +221,18 @@ export function Dashboard({ diagnostic, state, profile, examSessions, learningLo
   const description = ready ? next ? "5 preguntas y una revisión de tus errores." : "Revisa las sesiones que completaste."
     : saving ? "Guarda tus respuestas para empezar tu ruta." : answered ? `${answered} de 16 preguntas respondidas.` : "16 preguntas para medir tu nivel en cada eje.";
   const completedCount = state?.nodes.filter(n=>n.state==="completed").length ?? 0;
+  const router = useRouter();
   const cta = ready ? "Ver mi ruta" : saving ? "Guardar diagnóstico" : answered ? "Retomar diagnóstico" : "Empezar diagnóstico";
+  const shortcuts = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = shortcuts.current;
+    if (!row || !window.matchMedia("(hover: none)").matches) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      row.toggleAttribute("data-preview", entry.intersectionRatio >= 0.65);
+    }, { threshold: 0.65 });
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
   return (
     <MotionConfig reducedMotion="user"><div className="paessed-home">
       <main className="lg:pl-[var(--sidebar-width)] transition-[padding-left] duration-200">
@@ -234,9 +249,9 @@ export function Dashboard({ diagnostic, state, profile, examSessions, learningLo
               {ready && next && <strong className="session-caption">Sesión {next.position+1} · {axes.find(a=>a.id===next.axisId)?.name}</strong>}
               <h1>{learningLoading || learningError ? "Matemática M1" : title}</h1>
               <p>{learningLoading ? "Cargando tu avance…" : learningError || description}</p>
-              {!learningLoading && !learningError && <Link className="tactile-primary study-cta" aria-label={cta} href={ready ? "/app/aprender" : diagnostic?.href ?? "/diagnostico"}>
+              {!learningLoading && !learningError && <Button variant="filled" tint="#ff822d" size="lg" className="study-cta" aria-label={cta} onClick={() => router.push(ready ? "/app/aprender" : diagnostic?.href ?? "/diagnostico")}>
                 {ready ? <>{cta}<ArrowRight size={17} aria-hidden="true" /></> : <span>{saving ? "Guardar" : answered ? "Retomar" : "Empezar"}<span className="hidden sm:inline"> diagnóstico</span></span>}
-              </Link>}
+              </Button>}
             </div>
           </section>
           <div className="study-columns">
@@ -265,16 +280,11 @@ export function Dashboard({ diagnostic, state, profile, examSessions, learningLo
 
             </div>
           </div>
-              <div className="study-shortcuts">
+              <div ref={shortcuts} className="study-shortcuts">
                 <Link id="tour-learn" href="/app/playground"><Shapes size={20}/>Práctica libre
-                  <svg aria-hidden="true" viewBox="0 0 180 110" className="shortcut-art">
-                    <g transform="rotate(-15 95 56)"><path d="M30 93L91 12l60 81Z"/><circle cx="90" cy="65" r="29"/><path d="M30 93l122-40M91 12v81" strokeDasharray="4 5"/><path d="M28 93h125" strokeWidth="3"/></g>
-                  </svg></Link>
+                  <PracticeArt /></Link>
                 <div className="exam-shortcut"><Link id="tour-exams" href="/app/ensayos"><Files size={20}/>Ensayos
-                  <svg aria-hidden="true" viewBox="0 0 180 110" className="shortcut-art">
-                    <g transform="rotate(14 92 55)"><path d="M44 24H32v98h86v-9M49 12h86v106H49Z"/><path d="M62 27h40" strokeWidth="4"/>
-                    {[43,62,81,100].map((y,i)=><g key={y}>{[0,1,2,3].map(j=><circle key={j} cx={64+j*18} cy={y} r="5" fill={j===[1,3,0,2][i]?"currentColor":"none"}/>)}</g>)}</g>
-                  </svg></Link>
+                  <ExamArt /></Link>
                 {!!completed?.length && <button onClick={()=>setRecentOpen(true)}>Últimos ensayos</button>}</div>
               </div>
           {recentOpen && !!completed?.length && <Modal labelledBy="recent-title" onDismiss={()=>setRecentOpen(false)}><section className="study-recent">

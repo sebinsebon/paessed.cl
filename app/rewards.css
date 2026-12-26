@@ -12,7 +12,7 @@
  .study-shortcuts {margin-top:3.5vh}
  .study-recent {margin-top:18px}
 }
-@media(max-width:740px){.study-shortcuts .shortcut-art{display:none}.study-shortcuts a{font-size:14px;gap:7px}}
+@media(max-width:740px){.study-shortcuts a{font-size:14px;gap:7px}}
 .filter-field {position:relative;display:flex;align-items:center}
 .filter-field svg {position:absolute;left:14px;color:var(--muted);pointer-events:none}
 .filter-field svg:last-child {left:auto;right:14px}
@@ -137,15 +137,15 @@ dialog .study-recent {margin:0}
 .question-index footer span{font-size:11px}
 .question-index footer span:nth-child(-n+2):before{content:"";width:10px;height:10px;border:1px solid var(--pg-border);border-radius:3px;background:var(--pg-soft)}
 .question-index footer span:first-child:before{background:var(--pg-good);border-color:#38a37c}
-.sheet-menu>button {display:flex;align-items:center;gap:13px;width:100%;padding:11px 10px;font-size:14px;font-weight:600;border-radius:6px}
+.sheet-menu>button {display:flex;align-items:center;gap:13px;width:100%;padding:12px;font-size:14px;font-weight:600;border-radius:14px}
 .sheet-menu>button:hover {background:var(--pg-soft)}
 .sheet-menu>button svg {width:17px;height:17px;color:var(--pg-muted)}
 .sheet-menu hr {margin:8px 0;border-color:var(--pg-border)}
 .sheet-menu small,.clock-toggle {margin-left:auto;color:var(--pg-muted)}
-.clock-toggle {width:32px;height:18px;padding:3px;border-radius:12px;background:var(--pg-muted)}
-.clock-toggle:before {content:"";display:block;width:12px;height:12px;background:var(--pg-bg);border-radius:100%;transition:transform .18s}
+.clock-toggle {width:38px;height:23px;padding:3px;border-radius:12px;background:var(--pg-muted);box-shadow:inset 0 1px 3px #0002}
+.clock-toggle:before {content:"";display:block;width:17px;height:17px;background:white;box-shadow:0 1px 4px #0003;border-radius:100%;transition:transform .18s}
 [aria-pressed=true] .clock-toggle {background:var(--primary)}
-[aria-pressed=true] .clock-toggle:before {transform:translateX(14px)}
+[aria-pressed=true] .clock-toggle:before {transform:translateX(15px)}
 .sheet-menu .extra-actions {border-top:1px solid var(--pg-border);margin-top:10px;padding-top:14px}
 .extra-actions button {font-size:14px;min-height:40px;width:100%;border-color:var(--pg-border);border-radius:6px}
 
