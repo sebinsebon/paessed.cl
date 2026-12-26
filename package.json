@@ -1,6 +1,6 @@
 {
   "name": "paessed-dashboard-prototype",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "verify:mvp": "node --experimental-strip-types scripts/verify-mvp.mjs",
