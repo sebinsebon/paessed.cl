@@ -190,3 +190,67 @@ dialog .study-recent {margin:0}
   .pack-body .replay { margin-top:12px; }
   .pack-body:has(.xp-result) { overflow:clip; overflow-clip-margin:12px; }
 }
+
+/* The wheel mounts behind the chest so it can initialize during the reveal. */
+.chest:not(.earned) { filter:grayscale(1) brightness(.87); }
+.chest:not(.earned) .chest-body { opacity:.82; }
+.chest-inside,.chest-loot,.chest-stars { opacity:0; }
+.chest.earned .chest-stars { opacity:1; }
+.chest-intro { display:none; }
+.chest-body { transform-origin:80px 127px; }
+.chest-lid,.chest-inside { transform-origin:80px 73px; }
+.chest[data-opening=true] .chest-lid { opacity:0; }
+.chest[data-opening=true] :is(.chest-inside,.chest-loot) { opacity:1; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .chest-intro {
+    display:grid; place-items:center; position:absolute; inset:0; pointer-events:none;
+    animation:chest-exit 1.65s both;
+  }
+  .chest-intro .chest { width:min(72vw,43dvh,330px); height:auto; overflow:visible; }
+  .chest-intro ~ :is(h2,.foil-wheel,.wheel-controls) { animation:chest-enter .32s 1.42s both; }
+  .chest-intro .chest-body { animation:chest-bounce 1s both; }
+  .chest-intro .chest-lid { animation:chest-fold .19s .33s both; }
+  .chest-intro .chest-inside { animation:chest-unfold .38s .51s both; }
+  .chest-intro .chest-loot { animation:chest-pop .58s .55s both; }
+  .chest-intro .chest-stars { animation:chest-shine .65s .63s both; transform-origin:80px 65px; }
+}
+@keyframes chest-bounce {
+  16% { transform:rotate(-4deg); }
+  25% { transform:rotate(4deg); }
+  34% { transform:scale(1.07,.88); }
+  55% { transform:translateY(-11px) scale(.96,1.05); }
+  72% { transform:scale(1.04,.96); }
+  89% { transform:scale(.99,1.02); }
+}
+@keyframes chest-fold {
+  from { opacity:1; transform:scaleY(1); }
+  99% { opacity:1; }
+  to { opacity:0; transform:scaleY(0); }
+}
+@keyframes chest-unfold {
+  from { opacity:0; transform:scaleY(0); }
+  2% { opacity:1; }
+  68% { transform:scaleY(1.08); }
+  to { transform:scaleY(1); }
+}
+@keyframes chest-pop {
+  0% { opacity:0; transform:translateY(28px); }
+  35% { opacity:1; transform:translateY(-14px); }
+  65% { transform:translateY(2px); }
+  82% { transform:translateY(-3px); }
+  100% { transform:translateY(0); }
+}
+@keyframes chest-shine {
+  from { opacity:0; transform:scale(.45) rotate(-12deg); }
+  55% { opacity:1; transform:scale(1.09); }
+  to { transform:scale(1); }
+}
+@keyframes chest-exit {
+  0%,82% { opacity:1; }
+  100% { opacity:0; visibility:hidden; transform:scale(.84); }
+}
+@keyframes chest-enter {
+  from { opacity:0; visibility:hidden; }
+  to { opacity:1; visibility:visible; }
+}

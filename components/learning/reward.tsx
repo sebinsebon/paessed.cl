@@ -1,15 +1,63 @@
-export function Chest({ earned }: {earned:boolean}) {
-  return <svg aria-hidden="true" viewBox="0 0 80 68" width="65" height="56" className={earned?"chest earned":"chest"}>
-    <g stroke="#422716" strokeWidth="3" strokeLinejoin="round">
-      <path fill="#b9521b" d="M8 31h64v26l-6 6H14l-6-6z"/>
-      <path fill="#f78723" d="M8 32V21q0-11 11-11h42q11 0 11 11v11z"/>
-      <path fill="#ffce57" d="M14 11h8v48h-8zm44 0h8v48h-8z"/>
-      <path fill="#ffce57" d="M6 28h68v9H6z"/>
-      <path fill="#ffe49a" d="M30 26h20v16l-10 6-10-6z"/>
-      <path d="M40 33v7" strokeWidth="5" strokeLinecap="round"/>
-    </g>
-    {earned && <path d="M66 0l3 8 9 3-9 3-3 8-3-8-9-3 9-3z" fill="#ffe490"/>}
-  </svg>;
+import { useId } from "react";
+
+export function Chest({ earned, opening = false }: { earned: boolean; opening?: boolean }) {
+  const id = useId();
+  const orange = `url(#${id}-orange)`;
+  const gold = `url(#${id}-gold)`;
+  return (
+    <svg aria-hidden="true" viewBox="0 0 160 144" width="65" height="56"
+      className={earned ? "chest earned" : "chest"} data-opening={opening}>
+      <defs>
+        <linearGradient id={`${id}-orange`} x2="0" y2="1">
+          <stop stopColor="#ffb352"/>
+          <stop offset=".5" stopColor="#ff8a1c"/>
+          <stop offset="1" stopColor="#e86608"/>
+        </linearGradient>
+        <linearGradient id={`${id}-gold`} x2=".25" y2="1">
+          <stop stopColor="#fff5ac"/>
+          <stop offset=".48" stopColor="#ffdb53"/>
+          <stop offset="1" stopColor="#ffae0b"/>
+        </linearGradient>
+        <radialGradient id={`${id}-glow`}>
+          <stop stopColor="#fff6ac"/>
+          <stop offset="1" stopColor="#ffb72b" stopOpacity="0"/>
+        </radialGradient>
+        <g id={`${id}-coin`}>
+          <circle r="16" cy="2" fill="#f39308"/>
+          <circle r="16" fill={gold}/>
+          <circle r="12" fill="none" stroke="#f8b522" strokeWidth="1.5"/>
+          <path d="M2-10-7 2h6l-1 8L7-2H1z" fill="#d9890d"/>
+        </g>
+      </defs>
+      <ellipse cx="80" cy="129" rx="55" ry="6" fill="#140b04" opacity=".18"/>
+      <g className="chest-body">
+        <g className="chest-inside">
+          <path fill={orange} d="M31 76l5-43Q39 9 62 9h36q23 0 26 24l5 43Z"/>
+          <path fill="#963b09" d="M41 74l4-39q2-15 18-15h34q16 0 18 15l4 39Z"/>
+        </g>
+        <g className="chest-loot">
+          <ellipse cx="80" cy="63" rx="77" ry="60" fill={`url(#${id}-glow)`}/>
+          <use href={`#${id}-coin`} transform="translate(59 70) rotate(-28)"/>
+          <use href={`#${id}-coin`} transform="translate(98 64) rotate(30)"/>
+          <use href={`#${id}-coin`} transform="translate(77 61) rotate(8)"/>
+          <use href={`#${id}-coin`} transform="translate(90 80) rotate(-20)"/>
+        </g>
+        <g className="chest-lid">
+          <path fill={orange} d="M28 75V52q0-24 24-24h56q24 0 24 24v23Z"/>
+          <path fill="#ffe3a2" d="M43 75V29l12-1v47zm62 0V28l12 1v46z"/>
+          <path d="M36 50Q39 35 54 35h25" stroke="#fff" opacity=".48" strokeWidth="5" fill="none" strokeLinecap="round"/>
+        </g>
+        <path fill={orange} d="M28 72h104v39q0 16-16 16H44q-16 0-16-16Z"/>
+        <path fill="#ffe3a2" d="M43 76h12v51H43zm62 0h12v51h-12z"/>
+        <path fill="#af4309" opacity=".21" d="M28 78h104v7H28z"/>
+        <rect x="23" y="69" width="114" height="13" rx="5" fill="#ffcd72"/>
+        <rect x="23" y="69" width="114" height="8" rx="4" fill="#fff0b7"/>
+        <rect x="65" y="63" width="30" height="34" rx="7" fill={gold}/>
+        <path fill="#793507" d="M83 67 70 82h8l-2 11 14-16h-8z"/>
+        <path className="chest-stars" fill="#ffe495" d="M19 29q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10M139 9q1 11 12 12-11 1-12 12-1-11-12-12 11-1 12-12M35 4q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6"/>
+      </g>
+    </svg>
+  );
 }
 
 export function Medal({block}:{block:number}) {

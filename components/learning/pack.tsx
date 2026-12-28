@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useState, type CSSProperties, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, Rotate3D, Zap, X } from "lucide-react";
+import { Chest } from "./reward";
 import { Modal } from "../modal";
 import type { LearningState } from "@/lib/learning/types";
 
@@ -82,6 +83,7 @@ function Carousel({open,opening}:{open:()=>void;opening:boolean}){
     return ()=>{live=false;wheelRef.current?.dispose();wheelRef.current=null};
   },[]);
   return <>
+    <div className="chest-intro"><Chest earned opening /></div>
     <h2 id="pack-title" tabIndex={-1}>{opening?"Recompensa":focused?"Corta el sello de lado a lado":"Elige tu sobre"}</h2>
     <div className="foil-wheel" data-focus={focused} data-opening={opening} ref={mount}>
       {focused&&!opening&&<span className="rip-guide"/>}
