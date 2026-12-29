@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Checkbox } from "glisse";
 import { Check, ChevronDown, Minus, X } from "lucide-react";
 import { M1_AXES, M1_UNITS, toggleM1AxisSelection, toggleM1UnitSelection, type M1UnitId } from "@/lib/m1-curriculum";
 
@@ -308,17 +309,24 @@ export function PlaygroundTopicPicker({ selected, onChange, questionCounts, comp
   );
 }
 
+/** Casilla de Glisse; es solo la imagen, el botón que la contiene guarda el estado. */
+function TopicCheck({ checked, indeterminate = false }: { checked: boolean; indeterminate?: boolean }) {
+  return <i className="topic-check" data-on={checked || indeterminate || undefined} aria-hidden="true">
+    <Checkbox checked={checked} indeterminate={indeterminate} readOnly tabIndex={-1} />
+  </i>;
+}
+
 export function TopicAxis({axis,selected,onChange}: Pick<TopicPickerProps,'selected'|'onChange'> & {axis: typeof M1_AXES[number]}) {
   const selectedSet = new Set(selected);
   const n = axis.units.filter(unit=>selectedSet.has(unit.id)).length;
   return <section data-axis={axis.id}>
     <header>
       <button onClick={()=>onChange(toggleM1AxisSelection(selected,axis.id))} aria-pressed={n===0?false:n===axis.units.length?true:"mixed"}>
-        <span>{n===axis.units.length?<Check size={14}/>:n>0?<Minus size={14}/>:null}</span>{axis.name}
+        <TopicCheck checked={n===axis.units.length} indeterminate={n>0&&n<axis.units.length}/>{axis.name}
       </button>
       <button onClick={()=>onChange(axis.units.map(unit=>unit.id))}>Solo este eje</button>
     </header>
     <div>{axis.units.map(unit=><button key={unit.id} aria-pressed={selectedSet.has(unit.id)}
-      onClick={()=>onChange(toggleM1UnitSelection(selected,unit.id))}><span>{selectedSet.has(unit.id)&&<Check size={14}/>}</span>{unit.name}</button>)}</div>
+      onClick={()=>onChange(toggleM1UnitSelection(selected,unit.id))}><TopicCheck checked={selectedSet.has(unit.id)}/>{unit.name}</button>)}</div>
   </section>
 }

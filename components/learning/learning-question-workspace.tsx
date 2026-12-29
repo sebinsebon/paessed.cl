@@ -46,7 +46,9 @@ function readSavedIds(): string[] {
   return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
 }
 
-export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selected, checkedAnswer, onSelect, locked, revealSolution, onReady, number, total, progress, progressMax, subtitle, onClose, busy, footer, feedback, notices, steps, showAiHelp, onAiHelp, source, context = "learn", tools: extraTools, aiHelp: customAiHelp, initialStrokes, onStrokesChange, renderAiHelp }: {
+export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selected, checkedAnswer, onSelect, locked, revealSolution, onReady, number, total, progress, progressMax, subtitle, onClose, busy, footer, feedback, notices, steps, showAiHelp, onAiHelp, source, context = "learn", tools: extraTools, aiHelp: customAiHelp, initialStrokes, onStrokesChange, renderAiHelp, embedded = false }: {
+  /** Dentro de la portada: sin recorrido, sin tomar el foco, con mapa y hoja según el tema del sitio. */
+  embedded?: boolean;
   meta: LearningQuestion; scratchpadKey: string; timerKey?: string; selected: string; checkedAnswer?: string; onSelect: (answer: string) => void; locked: boolean; revealSolution: boolean; onReady: (ready: boolean) => void;
   number: number; total: number; progress: number; progressMax: number; subtitle: string; onClose: () => void; busy: boolean;
   footer: (drawing: boolean, aiHelp: ReactNode) => ReactNode; feedback?: ReactNode; notices?: ReactNode; steps: Step[];
@@ -107,7 +109,7 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
   const topic = source ? source.question.topic || undefined : getM1Unit(meta.unitId)?.name;
   useEffect(() => { onReadyRef.current(ready && sheetReady); }, [ready, sheetReady]);
   useEffect(() => {
-    if (ready && sheetReady) stemRef.current?.focus({ preventScroll: true });
+    if (ready && sheetReady && !embedded) stemRef.current?.focus({ preventScroll: true });
   }, [ready, sheetReady]);
   useEffect(() => {
     const footerElement = footerRef.current;
@@ -134,7 +136,7 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
     return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener("resize", sync); };
   }, [showAiHelp, checkedAnswer, drawing.drawingEnabled, !!renderAiHelp, !!customAiHelp]);
   useEffect(() => {
-    setTheme(readQuestionPaperTheme());
+    if (!embedded) setTheme(readQuestionPaperTheme());
     const syncSaved = () => {
       void listSavedQuestions().then(ids => {setMarks(ids);setSaved(ids.includes(meta.id))})
         .catch(() => setStorageError("No se pudieron leer tus preguntas guardadas."));
@@ -207,13 +209,13 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
     <MobilePenButton enabled={drawing.drawingEnabled} disabled={!sheetReady || busy} mode={tool} onActivate={() => { setTool("pen"); drawing.setDrawingEnabled(true); }} onDeactivate={() => { drawing.setDrawingEnabled(false); setPanel(null); }} onErase={() => setTool(current => current === "eraser" ? "pen" : "eraser")} onSettings={() => setPanel(previous=>previous==="drawing"?null:"drawing")} />
     <button type="button" data-testid="desktop-question-menu" aria-label="Abrir menú de la pregunta" className={buttonTone(panel === "menu")} onClick={() => setPanel(previous=>previous==="menu"?null:"menu")}><Menu size={20}/></button>
     <button type="button" aria-label={saved ? "Quitar pregunta de guardadas" : "Guardar esta pregunta"} aria-pressed={saved} onClick={toggleSaved} className={buttonTone(saved)}><Bookmark size={18} fill={saved ? "currentColor" : "none"} /></button>
-    {context==="exam" && <button type="button" aria-label="Abrir mapa de preguntas" onClick={() => setPanel(previous=>previous==="map"?null:"map")} className={buttonTone(panel === "map")}><Grid3X3 size={18} /></button>}
+    {(context==="exam" || embedded) && <button type="button" aria-label="Abrir mapa de preguntas" onClick={() => setPanel(previous=>previous==="map"?null:"map")} className={buttonTone(panel === "map")}><Grid3X3 size={18} /></button>}
     <button type="button" aria-label="Ajustes de apariencia de la hoja" onClick={() => setPanel(previous=>previous==="appearance"?null:"appearance")} className={buttonTone(panel === "appearance")}><Settings size={18} /></button>
   </>;
   const panels = <>
     {panel && <QuestionDialog returnFocusRef={panelTrigger} animatedEntrance={panel === "drawing"} title={{ menu: context==="exam"?"Ensayo":"Opciones", appearance: "Apariencia de la hoja", map: "Mapa de preguntas", info: "Información de la pregunta", drawing: "Herramientas de dibujo" }[panel]} onClose={() => setPanel(null)} paperStyle={paperStyle(theme)}>
       {panel === "menu" && <div className="sheet-menu">
-        {mobileInk && context==="exam" && <button onClick={()=>setPanel("map")}><Grid3X3/>Mapa de preguntas</button>}
+        {mobileInk && (context==="exam" || embedded) && <button onClick={()=>setPanel("map")}><Grid3X3/>Mapa de preguntas</button>}
         {mobileInk && <button aria-pressed={saved} onClick={toggleSaved}><Bookmark/>{saved?"Quitar de guardadas":"Guardar pregunta"}</button>}
         <button onClick={timer.toggle} aria-pressed={timer.enabled}><Clock/>Cronómetro<span className="clock-toggle"/></button>
         <button onClick={()=>setPanel("appearance")}><Settings/>Apariencia<small>{THEMES.find(item=>item.value===theme)?.title}</small></button>
@@ -221,13 +223,13 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
         {mobileInk && <button onClick={()=>{setTool("eraser");drawing.setDrawingEnabled(true);setPanel(null)}}><Eraser/>Goma de borrar</button>}
         <hr/>
         <button onClick={()=>setPanel("info")}><Info/>Sobre esta pregunta</button>
-        <button onClick={()=>{setPanel(null);setTourReplay(value=>value+1)}}><CircleHelp/>Recorrido de ayuda</button>
+        {!embedded && <button onClick={()=>{setPanel(null);setTourReplay(value=>value+1)}}><CircleHelp/>Recorrido de ayuda</button>}
         {mobileInk && context==="exam" && <div className={styles.menuNavigation}>{footer(false,null)}</div>}
         {extraTools && <div className="extra-actions" onClick={event=>{if((event.target as HTMLElement).closest("button"))setPanel(null)}}>{extraTools}</div>}
       </div>}
       {panel === "appearance" && THEMES.map(item => <button type="button" key={item.value} className={styles.menuButton} aria-pressed={theme === item.value} onClick={() => { setTheme(item.value); try { saveQuestionPaperTheme(item.value); } catch { setStorageError("No se pudo guardar la apariencia."); } setPanel(null); }}>{item.title}{theme === item.value && <Check size={18} />}</button>)}
       {panel === "info" && <div className="space-y-3 text-base leading-relaxed">{!random && <p>Pregunta N.º {number}</p>}<p>{axis}</p><p>{topic}</p><p>{subtitle}</p><p>{context === "diagnostic" ? "Responde sin pistas ni corrección durante el diagnóstico. Las respuestas confirmadas se conservan." : context === "exam" ? "Puedes revisar tus respuestas antes de entregar el ensayo." : "La primera respuesta queda guardada. La ayuda posterior no cambia ese resultado."}</p></div>}
-      {panel==="map" && context==="exam" && <div className="question-index">
+      {panel==="map" && (context==="exam" || embedded) && <div className="question-index">
         <header><strong>{answeredCount} de {steps.length}</strong> respondidas
           <span><Bookmark size={14} fill="currentColor"/>{flaggedCount}</span>
         </header>
@@ -257,7 +259,7 @@ export function LearningQuestionWorkspace({ meta, scratchpadKey, timerKey, selec
       <div className={styles.figureViewport} tabIndex={0} aria-label="Figura ampliada, desplazable"><img src={figures[figure].src} alt={figures[figure].alt} style={{ width: `${zoom*100}%` }} /></div>
     </QuestionDialog>}
   </>;
-  return <div onClickCapture={event => { const target = event.target as HTMLElement; const button = target.closest<HTMLElement>("button"); if (button && !button.closest("dialog")) panelTrigger.current = button; }}><QuestionWorkspace guide={<QuestionTour ready={!!question && ready && sheetReady} mobile={mobileInk} context={context} replay={tourReplay} onVisibilityChange={setTourOpen} />} modeLabel={context === "diagnostic" ? "Diagnóstico" : context === "exam" ? "Ensayos" : context === "playground" ? "Práctica libre" : "Aprender"} number={number} total={total} axis={axis} topic={topic} subtitle={subtitle} progress={progress} progressMax={progressMax} onClose={onClose} closeDisabled={busy} tools={tools} panels={panels} footer={null} paperStyle={paperStyle(theme)} contentKey={meta.id} mobile={{
+  return <div onClickCapture={event => { const target = event.target as HTMLElement; const button = target.closest<HTMLElement>("button"); if (button && !button.closest("[data-testid=learning-session] dialog")) panelTrigger.current = button; }}><QuestionWorkspace embedded={embedded} guide={!embedded && <QuestionTour ready={!!question && ready && sheetReady} mobile={mobileInk} context={context} replay={tourReplay} onVisibilityChange={setTourOpen} />} modeLabel={context === "diagnostic" ? "Diagnóstico" : context === "exam" ? "Ensayos" : context === "playground" ? "Práctica libre" : "Aprender"} number={number} total={total} axis={axis} topic={topic} subtitle={subtitle} progress={progress} progressMax={progressMax} onClose={onClose} closeDisabled={busy} tools={tools} panels={panels} footer={null} paperStyle={paperStyle(theme)} contentKey={meta.id} mobile={{
     steps,
     compact: true,
     showAction: !!selected || !!checkedAnswer || revealSolution || (context === "playground" && question?.options.length === 0),

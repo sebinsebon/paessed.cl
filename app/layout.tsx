@@ -26,6 +26,15 @@ const plusJakarta = localFont({
 export const metadata: Metadata = {
   title: "Paessed",
   description: "Paessed - Inicio",
+  metadataBase: new URL("https://paessed.vercel.app"),
+  openGraph: {
+    title: "Paessed",
+    description: "Prepárate para la PAES de Matemática M1 a tu ritmo.",
+    siteName: "Paessed",
+    locale: "es_CL",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 const themeBootstrap = `(() => {

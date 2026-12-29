@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Files, FileText, Flame, FolderUp, MousePointer2, Shapes, Star, Waypoints, Zap } from "lucide-react";
+import { ArrowUpRight, Check, Files, Flame, Shapes, Star, Waypoints, Zap } from "lucide-react";
 import { motion, useReducedMotion, useMotionValue, useTransform, animate } from "motion/react";
-import { M1_AXES, type M1UnitId } from "@/lib/m1-curriculum";
-import { TopicAxis } from "../playground-topic-picker";
+import { ExamsPreview, ImportPreview, PracticePreview } from "./previews";
 import route from "../learning/route/route.module.css";
+import { Tilt } from "./tilt";
 import { useDevMode } from "../dev-context";
-import { repositoryUrl, SupportLink } from "../support-link";
+import { repositoryUrl } from "../support-link";
 import s from "./features.module.css";
 
 const topics = [
@@ -17,38 +17,11 @@ const topics = [
 function RoutePreview() {
   return <div className={s.route} aria-hidden="true">
     {topics.map(([title,axis,id,mode],i) =>
-      <div key={title}>
+      <motion.div key={title} initial={{ opacity: 0, x: -32 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: .8 }}
+        transition={{ type: "spring", bounce: 0, duration: .6, delay: i * .18 }}>
         <span className={`${route.tactileNode} ${[route.completedNode,route.activeNode,""][i]}`}>{i ? i+1 : <Check/>}</span>
         <div data-axis={id}><b>{title}</b><small><strong>{axis}</strong> · {mode}</small></div>
-      </div>)}
-  </div>;
-}
-
-function PracticePreview() {
-  const [selected, setSelected] = useState<M1UnitId[]>(["porcentaje", "potencias-raices-enesimas"]);
-  return <div className={`topic-board ${s.practice}`}>
-    <TopicAxis axis={M1_AXES[0]} selected={selected} onChange={setSelected}/>
-  </div>;
-}
-
-function ExamRow({title, imported = false}: {title: string; imported?: boolean}) {
-  return <div className={s.exam}>
-    <div><b>{title}</b><small>65 preguntas{imported && " · Importado"}</small></div>
-    <small>Detalles <ChevronDown size={13}/></small>
-    <span>Practicar <ArrowRight size={14}/></span>
-  </div>;
-}
-
-function ImportPreview() {
-  return <div className={s.demo} aria-hidden="true">
-    <div className={s.drop}><FolderUp size={34}/>Arrastra tu ensayo aquí</div>
-    <div className={s.file}><FileText size={22}/>Ensayo del colegio.paessed<MousePointer2 fill="currentColor"/></div>
-    <div className={s.library}>
-      <div><Files size={20}/> Mis ensayos</div>
-      <ExamRow title="Ensayo del colegio" imported/>
-      <ExamRow title="PAES M1 Invierno · Admisión 2027"/>
-      <ExamRow title="PAES M1 Invierno · Admisión 2026"/>
-    </div>
+      </motion.div>)}
   </div>;
 }
 
@@ -75,13 +48,12 @@ function Repository() {
   }, [local]);
   return <section className={s.repo}>
     <h2>Un proyecto de código público <em>y sin fines de lucro.</em></h2>
-    <p>Si Paessed te ayuda a estudiar, puedes darle una estrella en GitHub o hacer un aporte voluntario.</p>
+    <p>Si Paessed te ayuda a estudiar, puedes darle una estrella en GitHub.</p>
     <div className={s.contribute}>
       <a href={repositoryUrl} target="_blank" rel="noopener noreferrer">
         <span>sebinsebon/<b>paessed.cl</b> <ArrowUpRight size={18}/></span>
         <strong><Star size={18}/> Star en GitHub {stars !== undefined && <StarCount value={stars}/>}</strong>
       </a>
-      <SupportLink className={s.support} />
     </div>
   </section>;
 }
@@ -89,34 +61,34 @@ function Repository() {
 export function LandingFeatures() {
   return <section className={s.features} id="practica" aria-labelledby="practice-title">
     <h2 id="practice-title">Sigue tu ruta o <em>practica a tu ritmo.</em></h2>
-    <div className={s.grid}>
-      <article className={s.learn}>
+    <div role="region" aria-label="Formas de estudiar" className={s.grid}>
+      <Tilt className={s.learn}>
         <div><h3><Waypoints/>Aprender</h3>
           <p>Sigue una ruta personalizada según tu nivel en cada eje y subeje. Cada sesión combina 5 preguntas para repasar lo que ya sabes y reforzar lo que más te cuesta.</p>
           <p>Estudia cada día para mantener tu racha. Suma XP en cada sesión y abre un cofre al completar las 7 sesiones del tramo.</p>
           <div className={s.rewards}><Flame size={18}/> Racha diaria <Zap size={17}/> XP extra en cofres</div>
         </div>
         <RoutePreview/>
-      </article>
-      <article>
-        <h3><Shapes/>Práctica libre</h3>
-        <p>Elige los subejes que quieres practicar. Combina preguntas de distintos años, tus ensayos y tus guardadas.</p>
-        <PracticePreview/>
-      </article>
-      <article>
-        <h3><Files/>Ensayos</h3>
-        <p>Encuentra tus ensayos en una sola biblioteca. Empieza uno nuevo, retoma el que dejaste a medias o revisa tus respuestas.</p>
-        <div className={s.exams} aria-hidden="true">
-          {[2027,2026,2025].map(year => <ExamRow key={year} title={`PAES M1 Invierno · Admisión ${year}`}/>)}
+      </Tilt>
+      <Tilt className={s.stacked}>
+        <div><h3><Shapes/>Práctica libre</h3>
+          <p>Elige los subejes que quieres practicar. Combina preguntas de distintos años, tus ensayos y tus guardadas.</p>
         </div>
-      </article>
+        <PracticePreview/>
+      </Tilt>
+      <Tilt className={s.wide}>
+        <div><h3><Files/>Ensayos</h3>
+          <p>Encuentra tus ensayos en una sola biblioteca. Empieza uno nuevo, retoma el que dejaste a medias o revisa tus respuestas.</p>
+        </div>
+        <ExamsPreview/>
+      </Tilt>
     </div>
-    <section className={s.row}>
+    <section id="importar" className={s.row}>
       <div><h2>Trae <em>tus propios ensayos.</em></h2>
         <ol>
           <li><b>Prepara el PDF de M1.</b> Incluye el solucionario si lo tienes.</li>
           <li><b>Convierte el archivo.</b> Entrega la <a href="https://github.com/sebinsebon/paes-importer-skill" target="_blank" rel="noreferrer">skill PAES Importer <ArrowUpRight size={14}/></a> completa y tus archivos a un asistente que pueda ejecutar código. Pídele que siga SKILL.md y genere el archivo .paessed.</li>
-          <li><b>Impórtalo en Ensayos.</b> Arrastra el .paessed, revisa la vista previa y guárdalo en este navegador. También podrás usar sus preguntas en Práctica libre.</li>
+          <li><b>Impórtalo en Ensayos.</b> Selecciona el .paessed, revisa la vista previa y guárdalo en este navegador. También podrás usar sus preguntas en Práctica libre.</li>
         </ol>
       </div>
       <ImportPreview/>

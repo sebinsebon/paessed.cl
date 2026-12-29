@@ -1,0 +1,44 @@
+/* Cierre de la portada: el diagnóstico real, con los estilos originales de la app. */
+.finale { padding-top: clamp(56px, 9vw, 110px); }
+.finale > header { display: grid; justify-items: center; gap: 16px; padding-inline: 20px; text-align: center; }
+.finale > header h2 { font-size: clamp(38px, 6.4vw, 84px); font-weight: 800; letter-spacing: -.055em; line-height: 1.02; text-wrap: balance; }
+.finale > header h2 em { font-style: normal; color: var(--primary-accent); }
+.finale > header p { color: var(--muted); max-width: 560px; text-wrap: balance; }
+
+/* Margen para que un paso de rueda no deje asomar el pie al centrar la hoja. */
+.stage { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; width: min(1280px, 100% - 32px); min-height: calc(100dvh + 192px); margin: 0 auto; }
+.dock .expand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 13px; font-weight: 750; }
+.expand[data-hint] { animation: blink 1.6s ease-in-out 3; }
+@keyframes blink { 50% { box-shadow: 0 0 0 4px var(--primary-soft); border-color: var(--primary); } }
+
+.tilt { position: relative; display: flex; flex-direction: column; transform-origin: center top; }
+/* En escritorio el botón vive en la barra inferior de la hoja, que está libre a la izquierda. */
+.dock { position: absolute; left: 16px; bottom: 17px; display: flex; align-items: center; gap: 12px; }
+/* Una sola superficie: la hoja, sin caja alrededor. */
+.window { position: relative; inset: auto; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; color: inherit; height: clamp(500px, calc(100svh - 96px), 880px); overflow: hidden; border-radius: 26px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 30px 70px -40px rgb(0 0 0 / .55); }
+/* contain: el visor usa position fixed y así queda dentro de la ventana. */
+.screen { --ink-desktop-image-limit: 34svh; position: relative; width: 100%; height: 100%; contain: layout paint; }
+.screen :global([data-testid=learning-session]) { height: 100%; z-index: 0; }
+.state { display: grid; place-content: center; justify-items: center; gap: 18px; height: 100%; padding: 24px; text-align: center; }
+.state h3 { font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
+.state :is(a, button):global(.tactile-primary) { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 12px; font-weight: 800; }
+
+.window:modal { position: fixed; inset: 0; width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+.window:modal::backdrop { background: var(--surface); }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) and (max-width: 960px) {
+  .finale { padding-top: 24px; }
+  .finale > header { gap: 12px; margin-bottom: 20px; }
+  .finale > header h2 { font-size: clamp(30px, 8.5vw, 42px); line-height: 1.1; }
+  .finale > header p { font-size: 15px; line-height: 1.55; }
+  .tilt { transform: none !important; }
+  .stage { width: min(94%, 680px); min-height: 0; padding-bottom: 32px; }
+  .window { height: clamp(300px, calc(100svh - 108px), 860px); border-radius: 20px; }
+  .dock { position: static; order: -1; justify-content: center; margin-bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .expand[data-hint] { animation: none; } }
+/* Usar el mismo límite antes y después de fijar las coordenadas de la tinta. */
+.screen :global([data-testid=learning-ink-sheet]) img { max-height: var(--ink-desktop-image-limit); width: auto; object-fit: contain; }
+/* En pantallas bajas, usar el margen de la hoja antes de agregar scroll. */
+@media (min-width: 768px) and (max-height: 780px) and (not ((pointer: coarse) and (max-height: 500px) and (max-width: 960px))) {
+  .screen :global([data-testid=learning-question-scroll]) { padding-block: 8px; }
+}

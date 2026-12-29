@@ -1,5 +1,6 @@
 "use client";
 
+import { ActionGlass, DetailsButton } from "./exam-row-buttons";
 import Link from "next/link";
 import { ImportExamPanel } from "@/components/import-exam";
 import { useEffect, useRef, useState, ViewTransition, type DragEvent } from "react";
@@ -305,12 +306,10 @@ function ExamCard({ exam, expanded, onToggle, onSettings, onDelete, progress }: 
             {!isDefault && ` · ${exam.dateLabel}`}
           </p>
         </div>
-        <button type="button" aria-expanded={expanded} aria-controls={"exam-details-" + exam.id} onClick={onToggle}>
-          Detalles <ChevronDown size={16} className={expanded ? "rotate-180" : ""}/>
-        </button>
+        <DetailsButton open={expanded} aria-controls={"exam-details-" + exam.id} onClick={onToggle}/>
         <Link href={exam.kind === "example" ? exam.href + "?source=" + encodeURIComponent(exam.id) : exam.href}
           aria-label={actionLabel + ": " + exam.title}>
-          {actionLabel}<ArrowRight size={16}/>
+          <ActionGlass/>{actionLabel}<ArrowRight size={16}/>
         </Link>
       </div>
       <AnimatePresence initial={false}>
