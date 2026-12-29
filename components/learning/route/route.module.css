@@ -300,12 +300,7 @@
 :global(.waiting-chest:hover){border-color:#dfa339}
 :global(.waiting-chest strong){display:block;font-size:15px;color:var(--text)}
 :global(.waiting-chest>svg){margin-left:auto}
-:global(.waiting-chest>span){display:grid;place-items:center;position:relative;width:74px;height:68px;isolation:isolate;background:radial-gradient(circle,#ffb70a60,transparent 69%)}
-:global(.waiting-chest>span)::before,:global(.waiting-chest>span)::after{content:"";position:absolute;inset:9px 12px;background:#ffcf383d;border:1px solid #ffda5390;border-radius:50%;animation:radiate 2s infinite;z-index:-1}
-:global(.waiting-chest>span)::after{animation-delay:-1s}
-:global(.waiting-chest .chest){animation:hop 2s ease-in-out infinite;transform-origin:bottom}
-@keyframes hop{0%,35%,100%{transform:none}9%{transform:scale(1.08,.9)}19%{transform:translateY(-9px) rotate(-5deg)}29%{transform:scale(1.06,.95)}}
-@keyframes radiate{from{opacity:.9;transform:scale(.65)}to{opacity:0;transform:scale(1.65)}}
+:global(.waiting-chest>span){display:grid;place-items:center;position:relative;width:74px;height:68px;flex-shrink:0}
 :global(.locked-session){width:64px;height:64px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);border:1px dashed var(--border);border-radius:10px}
 
 .root .mapButton, .root .btnPrimary { border-radius: 99px; }

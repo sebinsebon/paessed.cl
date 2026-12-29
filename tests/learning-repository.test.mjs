@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 const require = createRequire(import.meta.url);
@@ -14,15 +14,16 @@ test("real IndexedDB: persistence, cross-tab atomicity, backup merge, notificati
     try {
       if (req.url === "/") { res.setHeader("Content-Type", "text/html"); res.end("<!doctype html><title>Learning repository test</title>"); return; }
       const path = resolve(root, `.${req.url}`);
-      if (!path.startsWith(`${root}\\lib\\`) || !path.endsWith(".ts")) { res.statusCode = 404; res.end(); return; }
+      if (!path.startsWith(resolve(root, "lib") + sep) || !path.endsWith(".ts")) { res.statusCode = 404; res.end(); return; }
       const source = await readFile(path, "utf8");
       const js = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
       res.setHeader("Content-Type", "application/javascript"); res.end(js);
     } catch (error) { res.statusCode = 500; res.end(String(error)); }
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-  const browser = await chromium.launch({ headless: true });
+  let browser;
   try {
+    browser = await chromium.launch({ headless: true, executablePath: process.env.PAESSED_CHROMIUM_PATH || undefined });
     const context = await browser.newContext();
     const one = await context.newPage(), two = await context.newPage();
     const url = `http://127.0.0.1:${server.address().port}`;
@@ -83,5 +84,5 @@ test("real IndexedDB: persistence, cross-tab atomicity, backup merge, notificati
       const open = indexedDB.open("paessed-learning", 1); open.onsuccess = () => { const req = open.result.transaction("state").objectStore("state").get("current"); req.onsuccess = () => { resolve(req.result); open.result.close(); }; };
     }));
     assert.deepEqual(raw, { broken: true }, "corrupt record is retained, never silently reset");
-  } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
+  } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }
 });

@@ -147,6 +147,7 @@ export function LearningRouteDashboard({
   const [activeDialogNode, setActiveDialogNode] = useState<LearningNode | null>(null);
   const [completedDialogNode, setCompletedDialogNode] = useState<LearningNode | null>(null);
   const [futureDialogNode, setFutureDialogNode] = useState<LearningNode | null>(null);
+  const [chestAttempt, setChestAttempt] = useState(0);
   const [rewardBlock, setRewardBlock] = useState<number|null>(null);
   const closePack = useCallback(()=>setRewardBlock(null), []);
   const [mapaM1Open, setMapaM1Open] = useState(false);
@@ -171,6 +172,7 @@ export function LearningRouteDashboard({
   const claimed = prize(storage);
   const pending = Array.from({length:Math.floor(completed.length/7)},(_,i)=>i+1).filter(i=>!prize(rewardKey(state,i)));
   const navigate = (index:number)=>{
+    setChestAttempt(0);
     setBlock(index);
     if(!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const offset=index>viewBlockIndex?16:-16;
@@ -389,10 +391,16 @@ export function LearningRouteDashboard({
         </div>)}
         {/* Hito decorativo de fin de bloque (separado de las 7 sesiones) */}
         <div className={`${styles.pathStepRow} ${styles.posMilestone}`}>
-          <button className="end-chest" data-learning-milestone disabled={completedInBlock!==7}
+          <button className="end-chest" data-learning-milestone type="button" aria-disabled={completedInBlock!==7}
             style={{marginLeft:Math.max(0,(geometry.points.at(-1)?.x ?? 36)-36)}}
-            onClick={()=>setRewardBlock(viewBlockIndex+1)}>
-            <Chest earned={completedInBlock===7}/>
+            onClick={()=>{
+              if(completedInBlock!==7) {
+                setChestAttempt(attempt=>attempt+1);
+                return;
+              }
+              setRewardBlock(viewBlockIndex+1);
+            }}>
+            <Chest key={viewBlockIndex} state={completedInBlock!==7?"locked":claimed?"open":"ready"} attempt={completedInBlock!==7?chestAttempt:0}/>
             <span>{completedInBlock!==7?"Completa el tramo para abrir":claimed?`Premio recibido  +${claimed} XP`:"Abrir cofre"}</span>
           </button>
         </div>
@@ -431,7 +439,7 @@ export function LearningRouteDashboard({
           {stats.today >= stats.goal && <p className={styles.asideNote}>Meta diaria completada.</p>}
         </section>
         {!!pending.length && <button className="waiting-chest" aria-label={`Abrir cofre del tramo ${pending[0]}`} onClick={()=>setRewardBlock(pending[0])}>
-          <span><Chest earned/></span><div><strong>{pending.length===1?"Cofre pendiente":`${pending.length} cofres pendientes`}</strong>Tramo {pending[0]}</div><ChevronRight size={18}/>
+          <span><Chest state="ready"/></span><div><strong>{pending.length===1?"Cofre pendiente":`${pending.length} cofres pendientes`}</strong>Tramo {pending[0]}</div><ChevronRight size={18}/>
         </button>}
         <details className="session-history">
           <summary><History size={18}/>Historial <span>{completed.length} sesiones</span></summary>
