@@ -27,9 +27,7 @@
 .leg-title i {height:7px;border-radius:2px;flex:1;background:var(--surface-3)}
 .leg-title [data-state=done] {background:#24ab69}
 .leg-title [data-state=active] {background:var(--primary)}
-.running-light {animation:travel 1.6s linear infinite}
-@keyframes travel {to{stroke-dashoffset:-65}}
-.route-copy {flex:1;min-width:0;background:var(--surface);padding-block:5px}
+.route-copy {flex:1;min-width:0;padding-block:5px}
 .route-copy h3 {font-size:16px;line-height:1.35;font-weight:750;letter-spacing:-.015em}
 .route-copy div {font-size:12px;line-height:1.5;color:var(--muted);margin-top:7px;gap:8px 14px;flex-wrap:wrap}
 .route-copy span:first-child,.next-axis {color:color-mix(in srgb,var(--axis) 72%,var(--text));font-weight:700;font-size:12px}
@@ -38,7 +36,7 @@
 .leg-nav button {gap:6px;font-weight:700;color:var(--text);min-height:40px}
 .leg-nav button:disabled {opacity:.28}
 .leg-nav button:enabled:hover,.claim-link {color:var(--primary-accent)}
-.end-chest {background:var(--surface);font-size:14px;font-weight:750;gap:14px;text-align:left;z-index:2}
+.end-chest {font-size:14px;font-weight:750;gap:14px;text-align:left;z-index:2}
 .end-chest svg {width:72px;flex:none}
 .end-chest[aria-disabled=true] {color:var(--muted);font-size:13px;font-weight:550}
 .session-history {border-block:1px solid var(--line);font-size:13px}
@@ -107,7 +105,7 @@ dialog:has(.foil-wheel){width:min(1080px,96vw);padding:28px 0;overflow:hidden;ba
 .pack-body .study-cta {min-width:180px;margin-top:4px}
 .pack-body .study-cta:disabled {opacity:.5}
 .replay {display:block;margin:20px auto 0;font-size:13px;color:var(--muted);text-decoration:underline}
-@media(prefers-reduced-motion:reduce){.running-light{display:none}.pack-body *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.pack-body *{animation:none!important}}
 
 .exam-shortcut {position:relative}
 .exam-shortcut>a {padding-left:10%}

@@ -29,10 +29,11 @@
 .route > div { display:flex; align-items:center; position:relative; gap:16px; font-size:15px; line-height:1.45; }
 .route > div + div { margin-top:32px; }
 .route > div:nth-child(2) { margin-left:32px; }
-.route > div > span { flex:none; width:48px; height:48px; border-radius:10px; font-size:18px; font-weight:800; z-index:1; }
-.route > div:not(:last-child)::before { content:""; position:absolute; top:50%; left:24px; height:calc(50% + 56px); border-left:3px dashed var(--border-strong); transform:skewX(21.8deg); transform-origin:top; }
+.route > div > span { flex:none; width:48px; height:48px; border-radius:50%; font-size:18px; font-weight:800; z-index:1; }
+.route > div:not(:last-child)::before { content:""; position:absolute; top:50%; left:24px; height:calc(50% + 56px); border-left:4px solid var(--surface-4); transform:skewX(21.8deg); transform-origin:top; }
 .route > div:nth-child(2)::before { transform:skewX(-21.8deg); }
 .features small { display:block; font-size:12px; font-weight:600; color:var(--muted); }
+.route > div:first-child::before { border-color:var(--success); }
 .route small { margin-top:4px; }
 .route strong { color:color-mix(in srgb,var(--axis) 72%,var(--text)); }
 .repo { margin-top:18px; text-align:center; }
