@@ -3,8 +3,8 @@ const catalog = require("../lib/default-catalog.json");
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("paessed:guide:3:inicio", "1"));
 });
-async function expectDiagnosticLink(page) {
-  await expect(page.getByRole("link", { name: "Empezar diagnóstico", exact: true })).toBeVisible();
+async function expectDiagnosticButton(page) {
+  await expect(page.getByRole("button", { name: "Empezar diagnóstico", exact: true })).toBeVisible();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
 }
 
@@ -54,7 +54,7 @@ test("dev bypass requires same-origin server opt-in and isolates browser data", 
   await page.getByRole("button", { name: "Dashboard", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/inicio$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expectDiagnosticLink(page);
+  await expectDiagnosticButton(page);
   await expect.poll(() => page.evaluate(async () => (await indexedDB.databases()).map(db => db.name))).toContain("paessed-dev:paessed-learning");
   const names = await page.evaluate(async () => (await indexedDB.databases()).map(db => db.name));
   expect(names).not.toContain("paessed-learning");
@@ -116,7 +116,7 @@ test("declining mastery contribution still unlocks Aprender without repeating di
   await page.getByRole("button", { name: "Dashboard", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/inicio$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expectDiagnosticLink(page);
+  await expectDiagnosticButton(page);
   await page.evaluate(() => new Promise((resolve, reject) => {
     const request = indexedDB.open("paessed-dev:paessed-learning", 1);
     request.onsuccess = () => {
@@ -133,25 +133,17 @@ test("declining mastery contribution still unlocks Aprender without repeating di
   await expect(page.getByRole("button", { name: "Empezar sesión", exact: true })).toBeVisible();
 });
 
-test("landing scroll draws the sample progress and keeps the diagnostic accessible", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  const preview = page.getByRole("figure");
-  for (const [width, height] of [[1440, 900], [390, 844], [375, 667]]) {
+test("landing embeds the real viewer without locking the page and keeps the diagnostic accessible", async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    await expect(preview.locator("strong")).toHaveText("36%");
-    await page.evaluate(() => window.scrollTo(0, innerHeight * .65));
-    await expect(preview.locator("strong")).toHaveText("67%");
-    await expect(preview).toBeInViewport({ ratio: .95 });
-    await expect(page.getByRole("button", { name: "Empezar mi diagnóstico" })).toBeInViewport();
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(preview.locator("strong")).toHaveText("36%");
-    await page.getByRole("link", { name: "Explorar Paessed" }).click();
-    await expect(page.getByRole("heading", { name: "Aprender", exact: true })).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Empezar mi diagnóstico" })).toBeVisible();
+    await page.locator("#visor").scrollIntoViewIfNeeded();
+    const option = page.locator("#visor").getByRole("radio").first();
+    await option.click();
+    await expect(option).toHaveAttribute("aria-checked", "true");
+    expect(await page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
   }
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(preview.locator("strong")).toHaveText("67%");
 });
 
 test("landing and account forms fit mobile and desktop without hydration failures", async ({ page }, testInfo) => {
@@ -180,7 +172,7 @@ test("landing and account forms fit mobile and desktop without hydration failure
 test("the public study modes do not open private learning data", async ({ page }) => {
   await page.goto("/");
   const modes = page.getByRole("region", { name: "Formas de estudiar" });
-  await expect(modes.getByRole("heading")).toHaveCount(3);
+  await expect(modes.getByRole("heading", { level: 3 })).toHaveCount(3);
   await expect(modes.getByRole("link")).toHaveCount(0);
   const names = await page.evaluate(async () => (await indexedDB.databases()).map(db => db.name));
   expect(names).not.toContain("paessed-learning");
@@ -191,7 +183,7 @@ async function activateDev(page, destination = "Dashboard") {
   await page.getByRole("button", { name: "DEV", exact: true }).click();
   await page.getByRole("button", { name: destination, exact: true }).click();
   await expect(page.getByRole("button", { name: "DEV · activo", exact: true })).toBeVisible();
-  if (destination === "Dashboard") await expectDiagnosticLink(page);
+  if (destination === "Dashboard") await expectDiagnosticButton(page);
 }
 async function registerTestAccount(page, email = "estudiante@example.test", name = "Estudiante", reminder = true, destination = /\/app\/inicio$/) {
   await page.goto("/registro");
@@ -202,7 +194,7 @@ async function registerTestAccount(page, email = "estudiante@example.test", name
   await page.getByLabel("Confirmar contraseña", { exact: true }).fill("never-save-this-password");
   await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
   await expect(page).toHaveURL(destination);
-  if (reminder) await expectDiagnosticLink(page);
+  if (reminder) await expectDiagnosticButton(page);
 }
 async function devAccountState(page) {
   return page.evaluate(() => new Promise((resolve, reject) => {
@@ -223,7 +215,7 @@ test("a new account explores Inicio without interruption, then resumes at the ne
   await expect(page.getByText("742 pts", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Tu próxima conquista empieza aquí." })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("dashboard-restored.png"), fullPage: true });
-  await page.getByRole("link", { name: "Empezar diagnóstico", exact: true }).click();
+  await page.getByRole("button", { name: "Empezar diagnóstico", exact: true }).click();
   await expect(page).toHaveURL(/\/diagnostico$/);
   await expect(page.getByRole("heading", { name: "Diagnóstico M1", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Empezar diagnóstico", exact: true }).click();
@@ -233,7 +225,7 @@ test("a new account explores Inicio without interruption, then resumes at the ne
   await expect(page.getByText(/2 de 16/).first()).toBeVisible();
   await page.goto("/app/inicio");
   await expect(page.getByText("1 de 16 preguntas respondidas.")).toBeVisible();
-  await page.getByRole("link", { name: "Retomar diagnóstico", exact: true }).click();
+  await page.getByRole("button", { name: "Retomar diagnóstico", exact: true }).click();
   await expect(page.getByText(/2 de 16/).first()).toBeVisible();
   for (let question = 2; question <= 16; question++) {
     await page.getByRole("radio").first().click();
@@ -245,7 +237,7 @@ test("a new account explores Inicio without interruption, then resumes at the ne
   await expect(page.getByText("Tus respuestas están guardadas.")).toBeVisible();
   await page.getByRole("link", { name: "Volver a Inicio", exact: true }).click();
   await expect(page.getByRole("link", { name: "Ver diagnóstico", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Empezar diagnóstico", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Empezar diagnóstico", exact: true })).toHaveCount(0);
 });
 
 test("one shared theme defaults to dark and survives public routes, dashboard and another tab", async ({ page, context }, info) => {
@@ -309,18 +301,18 @@ test("dev registration, logout, email login and Google simulation make no remote
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/inicio$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expectDiagnosticLink(page);
+  await expectDiagnosticButton(page);
   expect((await devAccountState(page)).goal).toBe(3);
   await page.goto("/login");
   await page.getByRole("button", { name: "Continuar con Google", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/inicio$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expectDiagnosticLink(page);
+  await expectDiagnosticButton(page);
   expect((await devAccountState(page)).goal).toBe(2);
   await page.getByRole("button", { name: "DEV · activo", exact: true }).click();
   await page.getByLabel("Cuenta de prueba", { exact: true }).selectOption(firstId);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expectDiagnosticLink(page);
+  await expectDiagnosticButton(page);
   await expect.poll(async () => (await devAccountState(page))?.goal).toBe(3);
   const saved = await page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
   expect(saved).not.toContain("never-save-this-password");
@@ -396,7 +388,7 @@ for (const include of [true, false]) test(`existing dev account ${include ? "inc
   await page.getByRole("button", { name: "Usar cuenta con progreso", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/inicio$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expectDiagnosticLink(page);
+  await expectDiagnosticButton(page);
   const before = await devAccountState(page);
   expect(before.attempts).toHaveLength(16);
   await page.goto("/diagnostico");
@@ -466,10 +458,10 @@ test("login stays centered, has a back link and copyright at the bottom left", a
   }
 });
 
-test("the diagnostic link leaves other Inicio actions available on mobile", async ({ page }) => {
+test("the diagnostic button leaves other Inicio actions available on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await activateDev(page);
-  const start = page.getByRole("link", { name: "Empezar diagnóstico", exact: true });
+  const start = page.getByRole("button", { name: "Empezar diagnóstico", exact: true });
   await expect(start).toBeInViewport();
   await start.focus();
   await page.keyboard.press("Tab");
@@ -508,9 +500,9 @@ test("progress choices require reading time, expire unchanged, then confirmation
   await page.screenshot({ path: info.outputPath("progress-confirm.png") });
   await progress.getByRole("button", { name: "CONFIRMAR", exact: true }).click();
   await expect(progress).toHaveCount(0);
-  await expectDiagnosticLink(page);
+  await expectDiagnosticButton(page);
   await page.reload();
-  await expectDiagnosticLink(page);
+  await expectDiagnosticButton(page);
   await expect(progress).toHaveCount(0);
 });
 
@@ -521,7 +513,7 @@ test("deferring progress keeps originals and asks again on another visit without
   await progress.getByRole("button", { name: "Más tarde", exact: true }).click();
   await page.clock.fastForward(5000);
   await progress.getByRole("button", { name: "CONFIRMAR", exact: true }).click();
-  await expectDiagnosticLink(page);
+  await expectDiagnosticButton(page);
   await page.goto("/app/ensayos");
   await expect(page.getByRole("heading", { name: "Tus ensayos", exact: true })).toBeVisible();
   const shellHeader = page.locator("header").first();
@@ -560,7 +552,7 @@ test("conflicting versions are reviewed before import and diagnosis, with no wri
   await expect(page.locator("dialog[open]")).toHaveCount(1);
 });
 
-test("la portada agrupa los aportes, recuerda el aviso cerrado y enlaza la versión", async ({ page }, info) => {
+test("la portada respeta la pausa de aportes, recuerda el aviso cerrado y enlaza la versión", async ({ page }, info) => {
   await page.goto("/");
   const note = page.getByRole("button", { name: /Ocultar aviso/ });
   await expect(note).toBeVisible();
@@ -568,31 +560,59 @@ test("la portada agrupa los aportes, recuerda el aviso cerrado y enlaza la versi
   await page.reload();
   await expect(page.getByRole("button", {name:"Iniciar sesión",exact:true})).toBeEnabled();
   await expect(note).toHaveCount(0);
-  const footer = page.locator("footer");
+  const footer = page.getByRole("contentinfo");
   await expect(footer.getByRole("link", { name: "Colaboradores" })).toHaveAttribute("href", /paessed.cl\/graphs\/contributors$/);
   await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/sebinsebon/paessed.cl");
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({width, height:850});
     await footer.scrollIntoViewIfNeeded();
-    const support = page.locator("main").getByRole("link", { name: "Apoyar" });
-    await expect(support).toHaveAttribute("href", "https://fintoc.me/sebinsebon");
+    await expect(page.getByRole("link", { name: "Apoyar" })).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    const repo = await page.getByRole("link", { name: /Star en GitHub/ }).boundingBox();
-    expect((await support.boundingBox()).y).toBeCloseTo(repo.y, 0);
+    await expect(page.getByRole("link", { name: /Star en GitHub/ })).toHaveAttribute("href", "https://github.com/sebinsebon/paessed.cl");
     await page.screenshot({path: info.outputPath(`footer-${width}.png`)});
   }
   const version = footer.getByRole("link", { name: /Novedades de Paessed/ });
   const label = await version.innerText();
   await version.click();
+  await expect(page).toHaveURL(/\/novedades$/);
   await expect(page.locator("main")).toContainText(label.trim());
 });
 
 test.describe("diagnóstico desde el teléfono", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width:390, height:780 } });
+  test("la barra móvil cambia de sección y el visor conserva la respuesta al girar y ampliar", async ({ page }) => {
+    await page.goto("/");
+    const viewer = page.locator("#visor");
+    await expect(viewer.getByRole("radio").first()).toBeVisible();
+    const navigation = page.getByRole("navigation", { name: "Secciones de la portada" });
+    await navigation.getByRole("link", { name: "Modos" }).tap();
+    await expect(page.locator("#practice-title")).toBeInViewport();
+    await page.locator(".lg-segmented .lg-tab").nth(1).tap();
+    await expect(page.getByRole("button", { name: "Álgebra y funciones", exact: true })).toBeVisible();
+    await navigation.getByRole("link", { name: "Diagnóstico" }).tap();
+    const answer = viewer.getByRole("radio").first();
+    await answer.tap();
+    await viewer.getByRole("button", { name: "Pantalla completa" }).tap();
+    await expect(viewer.locator("dialog:modal")).toBeVisible();
+    await expect(answer).toHaveAttribute("aria-checked", "true");
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(viewer.getByTestId("mobile-floating-pencil")).toBeInViewport();
+    await expect(viewer.getByRole("button", { name: "Continuar" })).toBeInViewport();
+    await page.setViewportSize({ width: 390, height: 780 });
+    await viewer.getByRole("button", { name: "Continuar" }).tap();
+    await expect(viewer.getByText("2/16", { exact: true })).toBeVisible();
+    await viewer.getByRole("button", { name: "Guardar y cerrar sesión" }).tap();
+    await expect(viewer.locator("dialog:modal")).toHaveCount(0);
+    expect(await page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
+    await page.reload();
+    await expect(viewer.getByText("2/16", { exact: true })).toBeVisible();
+  });
+
   test("al iniciar sesión por correo desde la portada vuelve a la pregunta de la cuenta", async ({page}) => {
     await activateDev(page);
     await registerTestAccount(page);
-    await page.getByRole("link", {name:"Empezar diagnóstico"}).tap();
+    await page.getByRole("button", { name: "Empezar diagnóstico"}).tap();
+    await expect(page).toHaveURL(/\/diagnostico$/);
     await page.getByRole("button", {name:"Empezar diagnóstico"}).tap();
     await page.getByTestId("question-tour-panel").getByRole("button", {name:"Omitir"}).tap();
     await page.getByRole("radio").first().tap();
@@ -600,7 +620,7 @@ test.describe("diagnóstico desde el teléfono", () => {
     await expect(page.getByText("2/16", {exact:true})).toBeVisible();
     await page.evaluate(() => localStorage.setItem("paessed:guide:3:perfil", "1"));
     await page.goto("/app/perfil?seccion=cuenta");
-    await expect(page.locator("main").getByRole("link", {name:"Apoyar"})).toHaveAttribute("href", "https://fintoc.me/sebinsebon");
+    await expect(page.locator("main").getByRole("link", {name:"Apoyar"})).toHaveCount(0);
     await page.getByRole("button", {name:"Cerrar sesión", exact:true}).tap();
     await expect(page).toHaveURL(/\/login$/);
     await page.goto("/");
@@ -615,7 +635,7 @@ test.describe("diagnóstico desde el teléfono", () => {
     await expect(page.getByTestId("mobile-floating-pencil")).toHaveAttribute("aria-pressed","false");
     await page.evaluate(() => localStorage.removeItem("paessed:guide:3:inicio"));
     await page.getByRole("button", {name:"Guardar y cerrar sesión"}).tap();
-    const resume = page.getByRole("link", {name:"Retomar diagnóstico"});
+    const resume = page.getByRole("button", { name: "Retomar diagnóstico"});
     await expect(resume).toBeVisible();
     await expect.poll(() => page.evaluate(() => localStorage.getItem("paessed:guide:3:inicio"))).toBe("1");
     await expect(page.locator("dialog.walk[open]")).toHaveCount(0);
@@ -640,7 +660,7 @@ test.describe("diagnóstico desde el teléfono", () => {
     await tab.goto("/bienvenida?diagnostico=1");
     await expect(tab.getByText("2/16", {exact:true})).toBeVisible();
     await tab.getByRole("button", {name:"Guardar y cerrar sesión"}).tap();
-    await tab.getByRole("link", {name:"Retomar diagnóstico"}).tap();
+    await tab.getByRole("button", { name: "Retomar diagnóstico"}).tap();
     await expect(tab.getByText("2/16", {exact:true})).toBeVisible();
     await expect(tab.getByTestId("mobile-floating-pencil")).toHaveAttribute("aria-pressed","false");
   });

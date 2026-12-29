@@ -15,8 +15,8 @@
   --glass-radius: 28px;
 }
 
-/* Toda la app (menos ensayos en curso y resultados): fondo cuadriculado, sidebar y barras de vidrio. */
-.paessed-app-canvas:has(.study-top) {
+/* Portada y toda la app (menos ensayos en curso y resultados): fondo cuadriculado, sidebar y barras de vidrio. */
+.paessed-app-canvas:has(.study-top, .paessed-cover) {
   isolation: isolate;
 
   /* Cuadrícula neutra que se desliza muy lento. */
@@ -237,7 +237,7 @@ html.dark .paessed-app-canvas:has(.paessed-home) {
 @keyframes cuadricula { to { transform: translate(-128px, -128px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .paessed-app-canvas:has(.study-top)::before { animation: none; }
+  .paessed-app-canvas:has(.study-top, .paessed-cover)::before { animation: none; }
 }
 
 /* Editor de colores (modo local): flota sin oscurecer, para ver el cambio en vivo. */
@@ -267,7 +267,7 @@ html.dark .paessed-app-canvas:has(.paessed-home) {
   .study-top:has(.demo-header) .study-width .demo-toggle { width: 26px; }
 }
 
-.paessed-app-canvas:has(.study-top) {
+.paessed-app-canvas:has(.study-top, .paessed-cover) {
   :is(.surface, .surface-raised, .practice-form, .topic-board section, .exam-row, .exam-library [role=group], .study-panel, .study-setup fieldset button, .profile-tabs) {
     background: var(--card);
     border: 1px solid var(--glass-edge);
@@ -321,3 +321,17 @@ html.dark .paessed-app-canvas:has(.paessed-home) {
   .study-top .study-counts svg { width: 16px; }
   .study-top:has(.demo-header) .study-width > button { flex: none; width: 31px; height: 31px; }
 }
+
+/* Casillas de Glisse en Práctica libre, con su aspecto original. */
+.topic-board button .topic-check { display: grid; place-items: center; flex: none; }
+.topic-board button .topic-check input { --lg-fill: var(--axis); width: 20px; height: 20px; pointer-events: none; }
+.topic-board button:active .topic-check input { scale: .92; }
+
+/* Ensayos: «Detalles» y la acción principal en vidrio de Glisse. */
+.paessed-app-canvas .exam-library .exam-line .exam-more, .paessed-app-canvas .exam-line .exam-more { justify-content: center; border-radius: 99px; padding-inline: 16px; }
+.paessed-app-canvas .exam-library .exam-line a, .paessed-app-canvas .exam-line a { position: relative; isolation: isolate; background: transparent; border-color: transparent; border-radius: 99px; }
+.paessed-app-canvas .exam-library .exam-line a:hover { background: transparent; }
+.exam-line a .exam-go { position: absolute; inset: 0; z-index: -1; border-radius: 99px; transition: transform .35s cubic-bezier(.3, 1.8, .45, 1); }
+.exam-line a:hover .exam-go { transform: scale(1.05, 1.1); }
+.exam-line a:active .exam-go { transform: scale(.95); }
+@media (prefers-reduced-motion: reduce) { .exam-go { transition: none !important; } }

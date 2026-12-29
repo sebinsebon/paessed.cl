@@ -57,7 +57,7 @@ export function LearningDiagnostic({ resultOnly = false, guestDraft = false }: {
 
 /** A diagnostic is a draft until /bienvenida confirms inclusion. In particular,
  * authenticated practice evidence cannot change while answering these 16 Qs. */
-function useDiagnosticLearning(owner: string | null, guestDraft: boolean, resultOnly: boolean) {
+export function useDiagnosticLearning(owner: string | null, guestDraft: boolean, resultOnly: boolean) {
   const scope = guestDraft ? null : owner;
   const [state, setState] = useState<LearningState | null>(null);
   const [confirmed, setConfirmed] = useState(false);

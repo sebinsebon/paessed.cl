@@ -26,6 +26,8 @@ export interface QuestionWorkspaceProps {
   paperStyle: CSSProperties;
   contentKey: string;
   modeLabel?: string;
+  /** Dentro de la portada: no bloquea el scroll de la página. */
+  embedded?: boolean;
   mobile?: { steps: { number: number; answered: boolean; current: boolean }[]; menu: ReactNode; footer: ReactNode;
     compact?: boolean; showAction?: boolean; actionKey?: string; compactAction?: ReactNode; floatingPen?: ReactNode };
 }
@@ -57,11 +59,12 @@ export function QuestionWorkspace({
   contentKey,
   mobile,
   modeLabel = "Aprender",
+  embedded = false,
 }: QuestionWorkspaceProps) {
   const random = modeLabel === "Práctica libre";
   const scrollRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
-  useEffect(lockPageScroll, []);
+  useEffect(() => embedded ? undefined : lockPageScroll(), [embedded]);
 
   // Reseteo automático de scroll al cambiar de pregunta
   useEffect(() => {
@@ -70,6 +73,7 @@ export function QuestionWorkspace({
     }
   }, [contentKey]);
 
+  const Content = embedded ? "section" : "main";
   const progressPercent = progressMax > 0 ? Math.min(100, Math.max(0, (progress / progressMax) * 100)) : 0;
   const segments = mobile && mobile.steps.length > 5 ? Array.from({ length: 5 }, (_, index) => {
     const start = Math.floor(index * mobile.steps.length / 5), end = Math.floor((index + 1) * mobile.steps.length / 5);
@@ -159,7 +163,7 @@ export function QuestionWorkspace({
       {/* ==========================================================================
           MAIN / ARTÍCULO: PAPEL FULL-BLEED (SIN CARDS, SIN BORDES REDONDOS)
           ========================================================================== */}
-      <main className="flex min-h-0 w-full flex-1 flex-col overflow-hidden" aria-label="Pregunta de aprendizaje">
+      <Content className="flex min-h-0 w-full flex-1 flex-col overflow-hidden" aria-label="Pregunta de aprendizaje">
         <article
           style={paperStyle}
           className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--pg-bg)] text-[var(--pg-fg)]"
@@ -202,7 +206,7 @@ export function QuestionWorkspace({
             </> : mobile ? mobile.footer : footer}
           </footer>
         </article>
-      </main>
+      </Content>
       {guide}
     </div>
   );

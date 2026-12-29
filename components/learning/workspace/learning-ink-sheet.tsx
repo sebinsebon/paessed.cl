@@ -49,7 +49,9 @@ export function LearningInkSheet({ storageKey, enabled, mode, color, children, o
     const parent = root?.parentElement?.parentElement;
     if (!root || !scroll || !parent) return;
     const measure = () => {
-      const top = root.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop;
+      // offsetTop ignora transformaciones: la hoja de la portada llega inclinada y escalada.
+      const offset = (element: HTMLElement | null): number => element ? element.offsetTop + offset(element.offsetParent as HTMLElement | null) : 0;
+      const top = offset(root) - offset(scroll);
       const height = Math.max(0, Math.floor(scroll.clientHeight - top - parseFloat(getComputedStyle(scroll).paddingBottom)));
       const width = parent.clientWidth;
       setPaperSpace(previous => previous.width === width && previous.height === height ? previous : { width, height });

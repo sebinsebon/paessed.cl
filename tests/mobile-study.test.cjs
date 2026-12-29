@@ -246,3 +246,38 @@ test("mobile navigation stays aligned after leaving an exam and scrolling", asyn
     }
   }
 });
+
+test("the landing viewer keeps the map and answers in place when drawing", async t => {
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ baseURL, viewport: { width: 1366, height: 768 }, reducedMotion: "reduce" });
+  // This learner starts with the world map (M1 Invierno 2027, question 11).
+  await page.addInitScript(() => { crypto.randomUUID = () => "0619fa18-4967-4acd-a57b-e246f233ad38"; });
+  await page.goto("/portada");
+  const sheet = page.locator('#visor [data-ink-ready=true]');
+  await sheet.waitFor();
+  await page.locator("#visor dialog").evaluate(el => el.scrollIntoView({ block: "center" }));
+  const measure = () => sheet.evaluate(async el => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const bounds = node => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return [x, y, width, height].map(Math.round);
+    };
+    const scroll = el.closest('[data-testid="learning-question-scroll"]');
+    return {
+      image: bounds(el.querySelector("img")),
+      answer: bounds(el.querySelector('[role="radio"]')),
+      overflow: scroll.scrollHeight - scroll.clientHeight,
+    };
+  });
+  const before = await measure();
+  assert.equal(before.overflow, 0);
+  assert.ok(await page.getByRole("contentinfo").evaluate(footer => footer.getBoundingClientRect().top > innerHeight));
+  const box = await sheet.boundingBox();
+  await page.mouse.move(box.x + box.width * .8, box.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * .85, box.y + 160, { steps: 8 });
+  await page.mouse.up();
+  await page.locator('#visor [data-ink-locked=true]').waitFor();
+  assert.deepEqual(await measure(), before);
+});
