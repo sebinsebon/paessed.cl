@@ -62,6 +62,14 @@ const ROW_POS_CLASSES = [
   styles.pos6,
 ];
 
+/** Un segmento por pregunta de la sesión en curso; se llena al responder. */
+function QuestionRing({ answered, total }: { answered: number; total: number }) {
+  return <svg className={styles.ring} viewBox="0 0 72 72" aria-hidden="true">
+    {Array.from({ length: total }, (_, i) => <circle key={i} cx="36" cy="36" r="34" pathLength={total * 10}
+      strokeDasharray={`6.4 ${total * 10 - 6.4}`} strokeDashoffset={-(i * 10 + 1.8)} data-done={i < answered}/>)}
+  </svg>;
+}
+
 /** Hook accesible de atrapado de foco y cierre con tecla Escape */
 function useAccessibleDialog(isOpen: boolean, onClose: () => void) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -302,37 +310,26 @@ export function LearningRouteDashboard({
             if (!p1 || !p2) return null;
             const isCompleted = nextNode?.state === "completed";
             const isActive = !!nextNode && nextNode.id === current?.id;
-            const gradient = isActive && node?.state === "completed" ? `route-active-${i}` : null;
-
             return (
-              <g key={`line-${i}`}>
-              {gradient && <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y}>
-                <stop offset="0%" stopColor="var(--success)"/>
-                <stop offset="100%" stopColor="var(--primary)"/>
-              </linearGradient>}
               <path
                 key={`conn-${i}`}
                 d={curveBetween(p1, p2)}
                 fill="none"
-                stroke={gradient ? `url(#${gradient})` : isCompleted ? "var(--success)" : isActive ? "var(--primary)" : "var(--border-strong)"}
-                strokeWidth={isCompleted || isActive ? 7 : 6}
+                stroke={isCompleted ? "var(--success)" : isActive && node?.state === "completed" ? "var(--primary)" : "var(--surface-4)"}
+                strokeWidth={4}
                 strokeLinecap="round"
-                strokeDasharray={isCompleted || isActive ? undefined : "6 6"}
               />
-              {(isCompleted || isActive) && <path className="running-light" d={curveBetween(p1,p2)} fill="none" stroke={gradient?`url(#${gradient})`:isActive?"#ffb969":"#a2ffcc"} strokeWidth="4" strokeLinecap="round" strokeDasharray="10 55" style={{animationDelay:`-${i*.3}s`}}/>}
-              </g>
             );
           })}
 
           {/* Segmento hacia el hito decorativo */}
           {geometry.points.length > 0 && geometry.milestone && (
             <path
-              d={curveBetween(geometry.points[geometry.points.length - 1], {...geometry.milestone,x:geometry.points[geometry.points.length - 1].x})}
+              d={curveBetween(geometry.points[geometry.points.length - 1], {x:geometry.points[geometry.points.length - 1].x,y:geometry.milestone.y - 32})}
               fill="none"
-              stroke={completedInBlock === 7 ? "var(--success)" : "var(--border-strong)"}
-              strokeWidth={completedInBlock === 7 ? 7 : 5}
+              stroke={completedInBlock === 7 ? "var(--success)" : "var(--surface-4)"}
+              strokeWidth={4}
               strokeLinecap="round"
-              strokeDasharray={completedInBlock === 7 ? undefined : "5 5"}
             />
           )}
         </svg>
@@ -342,13 +339,14 @@ export function LearningRouteDashboard({
           const isCurrent = node.id === current?.id;
           const isCompleted = node.state === "completed";
           const isFuture = !isCurrent && !isCompleted;
+          const answered = node.questionIds.filter(id => Object.hasOwn(node.answers, id)).length;
           const unit = getM1Unit(node.unitId);
           const posClass = ROW_POS_CLASSES[index % 7] ?? styles.pos3;
 
           return (
             <div key={node.id} className={`${styles.pathStepRow} ${posClass}`}>
               <div className={styles.tactileNodeWrapper}>
-                {/* Botón táctil con extrusión de 6-8px */}
+                {/* Nodo circular de la ruta */}
                 <button
                   type="button"
                   data-testid="learning-route-node"
@@ -371,9 +369,11 @@ export function LearningRouteDashboard({
                     ${isCurrent ? (node.startedAt ? "Retomar sesión" : "Comenzar nodo") : isCompleted ? "Sesión completada" : "Previsión adaptativa"}:
                     ${unit?.name ?? node.unitId}.
                     ${node.type === "M" ? "Mantenimiento" : "Refuerzo"}.
+                    ${isCurrent ? `${answered} de ${node.questionIds.length} preguntas respondidas.` : ""}
                   `}
                 >
-                  {isCompleted ? <Check size={28}/> : <strong className="text-xl">{node.position+1}</strong>}
+                  {isCurrent && <QuestionRing answered={answered} total={node.questionIds.length}/>}
+                  {isCompleted ? <Check size={24} strokeWidth={3}/> : <strong>{node.position+1}</strong>}
                 </button>
                 <div className="route-copy" data-axis={node.axisId}>
                   <h3>{unit?.name ?? node.unitId}</h3>
@@ -385,7 +385,7 @@ export function LearningRouteDashboard({
           );
         })}
 
-        {Array.from({length:7-totalInBlock},(_,i)=><div key={i} className={styles.pathStepRow}>
+        {Array.from({length:7-totalInBlock},(_,i)=><div key={i} className={`${styles.pathStepRow} ${ROW_POS_CLASSES[totalInBlock+i] ?? styles.pos3}`}>
           <div className={styles.tactileNodeWrapper}><span className="locked-session" data-route-lock><Lock size={17}/></span>
           <span className="text-sm text-[var(--muted)]">Sesión {blockStart+totalInBlock+i+1}</span></div>
         </div>)}
