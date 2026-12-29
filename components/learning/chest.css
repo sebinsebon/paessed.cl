@@ -1,0 +1,100 @@
+/* Cofre PAESSED: bloqueado, listo, apertura y abierto */
+.chest { --open: 2.4s; }
+.chest * { transform-box: view-box; }
+.chest .chest-star { transform-box: fill-box; transform-origin: center; animation: chest-twinkle 1.8s ease-in-out infinite; }
+.chest g:nth-of-type(even) > g > .chest-star { animation-delay: -.9s; }
+
+.chest .ch-rig { transform-origin: 60px 103px; }
+.chest .ch-shadow { transform-origin: 60px 107px; }
+.chest .ch-lid { transform-origin: 60px 61px; }
+.chest .ch-lid-open { transform-origin: 60px 60px; }
+.chest .ch-lock { transform-origin: 60px 55px; }
+.chest .ch-dust, .chest .ch-flash, .chest .ch-xp { opacity: 0; pointer-events: none; }
+.chest .ch-xp { font: 900 21px/1 Nunito, system-ui, sans-serif; fill: #ffc53d; stroke: #6e3206; stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
+
+/* 1. BLOQUEADO: quieto; al tocarlo intenta abrirse y no puede */
+.chest--try .ch-rig { animation: ch-denied 1s both; }
+.chest--try .ch-lock { animation: ch-denied-lock 1s both; }
+.chest--try .ch-dust { animation: ch-denied-dust 1s ease-out both; }
+
+@keyframes ch-denied {
+  0% { transform: none; } 10% { transform: scale(1.07, .91); } 22% { transform: translateY(-6px) scale(.96, 1.05); }
+  31% { transform: scale(1.1, .9); } 40% { transform: translateX(-8px) rotate(-3deg); } 50% { transform: translateX(7px) rotate(2.5deg); }
+  60% { transform: translateX(-5px) rotate(-1.5deg); } 70% { transform: translateX(3px) rotate(1deg); } 80% { transform: translateX(-1.5px); } 100% { transform: none; }
+}
+@keyframes ch-denied-lock {
+  0%, 10% { transform: none; } 22% { transform: translateY(-4px) scale(.92, 1.16); } 31% { transform: scale(1.18, .88); }
+  40% { transform: rotate(24deg); } 52% { transform: rotate(-18deg); } 64% { transform: rotate(12deg); } 76% { transform: rotate(-6deg); } 88% { transform: rotate(3deg); } 100% { transform: none; }
+}
+@keyframes ch-denied-dust { 0%, 29% { opacity: 0; transform: none; } 34% { opacity: .62; } 75%, 100% { opacity: 0; transform: translate(calc(var(--dir) * 11px), -4px); } }
+
+/* 2. LISTO: salta, cae y la tapa forcejea dejando escapar luz */
+.chest--ready .ch-rig { animation: ch-hop 2.2s infinite; }
+.chest--ready .ch-shadow { animation: ch-hop-shadow 2.2s infinite; }
+.chest--ready .ch-lid { animation: ch-hop-lid 2.2s infinite; }
+.chest--ready .ch-lock { animation: ch-hop-lock 2.2s infinite; }
+.chest--ready .ch-dust { animation: ch-hop-dust 2.2s ease-out infinite; }
+.chest--ready .ch-halo { transform-origin: 60px 55px; animation: ch-breathe 2.2s ease-in-out infinite; }
+
+@keyframes ch-hop {
+  0% { transform: none; } 9% { transform: scale(1.12, .84); } 19% { transform: translateY(-20px) scale(.92, 1.11); }
+  25% { transform: translateY(-23px) rotate(-5deg); } 34% { transform: translateY(0) scale(.95, 1.06); } 38% { transform: scale(1.13, .85); }
+  44% { transform: translateY(-5px) scale(.97, 1.03); } 50% { transform: none; }
+  55% { transform: rotate(-7deg); } 60% { transform: rotate(6deg); } 65% { transform: rotate(-5deg); } 70% { transform: rotate(4deg); } 75% { transform: rotate(-2deg); } 80%, 100% { transform: none; }
+}
+@keyframes ch-hop-shadow { 0%, 50%, 100% { transform: none; } 9%, 38% { transform: scale(1.12, 1); } 22%, 26% { transform: scale(.66, .8); } }
+@keyframes ch-hop-lid {
+  0%, 16% { transform: none; } 24% { transform: translateY(-11px); } 34% { transform: translateY(-4px); } 38% { transform: none; }
+  55% { transform: translateY(-14px) rotate(-1.5deg); } 60% { transform: translateY(-12px) rotate(1.2deg); } 65% { transform: translateY(-15px) rotate(-1deg); } 70% { transform: translateY(-13px) rotate(.6deg); } 75% { transform: translateY(-14px); } 82%, 100% { transform: none; }
+}
+@keyframes ch-hop-lock { 0%, 34% { transform: none; } 39% { transform: scale(1.14, .9); } 55% { transform: rotate(16deg) scale(1.08); } 62% { transform: rotate(-13deg) scale(1.08); } 69% { transform: rotate(8deg); } 76% { transform: rotate(-4deg); } 84%, 100% { transform: none; } }
+@keyframes ch-hop-dust { 0%, 35% { opacity: 0; transform: none; } 39% { opacity: .9; } 56%, 100% { opacity: 0; transform: translate(calc(var(--dir) * 12px), -5px); } }
+@keyframes ch-breathe { 0%, 45%, 100% { opacity: .35; transform: scale(.85); } 62%, 74% { opacity: 1; transform: scale(1.04); } }
+
+/* 3. APERTURA: se agacha, tiembla, explota y muestra el premio */
+.chest--opening .ch-rig { animation: ch-open-rig var(--open) both; }
+.chest--opening .ch-shadow { animation: ch-open-shadow var(--open) both; }
+.chest--opening .ch-lid { animation: ch-open-lid var(--open) linear both; }
+.chest--opening .ch-gap { animation: ch-open-gap var(--open) linear both; }
+.chest--opening .ch-lid-open { animation: ch-open-top var(--open) both; }
+.chest--opening .ch-loot { animation: ch-open-loot var(--open) both; }
+.chest--opening .ch-lock { animation: ch-open-lock var(--open) both; }
+.chest--opening .ch-halo { animation: ch-open-halo var(--open) both; }
+.chest--opening .ch-flash { transform-origin: 60px 52px; animation: ch-open-flash var(--open) ease-out both; }
+.chest--opening .ch-rays { transform-origin: 60px 50px; animation: ch-open-rays var(--open) linear both; }
+.chest--opening .ch-star-pop { transform-box: fill-box; transform-origin: center; animation: ch-open-star var(--open) both; }
+.chest--opening .ch-xp { animation: ch-open-xp var(--open) both; }
+
+@keyframes ch-open-rig {
+  0% { transform: none; } 6% { transform: scale(1.1, .88); } 10% { transform: rotate(-2deg); } 14% { transform: rotate(2.5deg); }
+  18% { transform: rotate(-3.5deg) scale(1.02, .98); } 22% { transform: rotate(4deg); } 25% { transform: rotate(-5deg) scale(1.04, .96); } 28% { transform: rotate(5.5deg); }
+  31% { transform: rotate(-6deg) scale(1.07, .93); } 34% { transform: rotate(5deg) scale(1.09, .9); } 39% { transform: scale(1.18, .8); }
+  45% { transform: translateY(-18px) scale(.88, 1.14); } 52% { transform: translateY(0) scale(1.12, .88); } 58% { transform: translateY(-4px) scale(.97, 1.04); } 64%, 100% { transform: none; }
+}
+@keyframes ch-open-shadow { 0%, 34%, 52%, 100% { transform: none; } 39% { transform: scale(1.15, 1); } 45% { transform: scale(.7, .8); } }
+@keyframes ch-open-lid {
+  0%, 8% { transform: none; opacity: 1; } 14% { transform: translateY(-7px) rotate(-2deg); } 18% { transform: translateY(-3px); } 22% { transform: translateY(-9px) rotate(2deg); }
+  26% { transform: translateY(-5px); } 30% { transform: translateY(-12px) rotate(-2.5deg); } 34% { transform: translateY(-9px) rotate(2deg); } 39% { transform: translateY(-4px); opacity: 1; }
+  42% { transform: translateY(-34px) scaleY(.2); opacity: 1; } 42.1%, 100% { transform: translateY(-34px) scaleY(.2); opacity: 0; }
+}
+@keyframes ch-open-gap { 0%, 41.9% { opacity: 1; } 42%, 100% { opacity: 0; } }
+@keyframes ch-open-top { 0%, 40.9% { opacity: 0; transform: scaleY(.15); } 41% { opacity: 1; transform: scaleY(.25); } 48% { opacity: 1; transform: scaleY(1.18); } 54% { transform: scaleY(.9); } 60% { transform: scaleY(1.05); } 66%, 100% { opacity: 1; transform: none; } }
+@keyframes ch-open-loot { 0%, 40.9% { opacity: 0; transform: translateY(16px); } 41% { opacity: 1; transform: translateY(16px); } 52% { opacity: 1; transform: translateY(-8px); } 60% { transform: translateY(3px); } 66%, 100% { opacity: 1; transform: none; } }
+@keyframes ch-open-lock { 0%, 8% { transform: none; } 16% { transform: rotate(9deg); } 22% { transform: rotate(-11deg); } 28% { transform: rotate(14deg); } 34% { transform: rotate(-16deg); } 39% { transform: scale(.85); } 45% { transform: translateY(-7px) scale(1.4) rotate(-18deg); } 52% { transform: rotate(14deg) scale(1.1); } 58% { transform: rotate(-7deg); } 66%, 100% { transform: none; } }
+@keyframes ch-open-halo { 0% { opacity: .2; } 34% { opacity: .75; } 40% { opacity: .5; } 45%, 100% { opacity: 1; } }
+@keyframes ch-open-flash { 0%, 39% { opacity: 0; transform: scale(.15); } 42% { opacity: .95; transform: scale(.7); } 58%, 100% { opacity: 0; transform: scale(1.75); } }
+@keyframes ch-open-rays { 0%, 40% { opacity: 0; transform: scale(.3) rotate(0); } 50% { opacity: .42; transform: scale(1) rotate(10deg); } 75% { opacity: .28; } 100% { opacity: 0; transform: scale(1.08) rotate(48deg); } }
+@keyframes ch-open-star { 0%, 46% { transform: scale(0) rotate(-90deg); } 56% { transform: scale(1.7) rotate(15deg); } 66%, 100% { transform: none; } }
+@keyframes ch-open-xp { 0%, 48% { opacity: 0; transform: translateY(30px); } 60% { opacity: 1; transform: translateY(-9px); } 66%, 86% { opacity: 1; transform: translateY(-5px); } 100% { opacity: 0; transform: translateY(-20px); } }
+
+/* 4. ABIERTO: destellos, y las monedas rebotan al pasar el mouse */
+button:enabled:hover .chest--open .ch-loot { animation: chest-coins .7s ease-out; }
+@keyframes chest-coins { 0% { transform: translateY(8px); } 55% { transform: translateY(-4px); } 100% { transform: none; } }
+@keyframes chest-twinkle { 50% { transform: scale(.55); opacity: .55; } }
+
+/* Sin movimiento: nada se desplaza; al tocar un cofre bloqueado el candado parpadea */
+@media (prefers-reduced-motion: reduce) {
+  .chest * { animation: none !important; }
+  .chest--try .ch-lock { animation: ch-lock-blink .8s both !important; }
+}
+@keyframes ch-lock-blink { 25%, 75% { opacity: .35; } 50% { opacity: 1; } }
