@@ -1,4 +1,5 @@
 "use client";
+import { trackExercise } from "@/lib/analytics/client";
 
 import { lockPageScroll } from "@/lib/scroll-lock";
 import { useEffect, useRef, useState } from "react";
@@ -47,7 +48,7 @@ export function NodeSession({ node, state, catalog, dispatch, error, onClose }: 
     saving.current = true; setBusy(true);
     try {
       const result = await dispatch({ type: phase === "correction" ? "retry" : "answer", nodeId: node.id, questionId: meta.id, answer: selected });
-      if (result) { setFeedback({ correct: selected === meta.correct, answer: selected, questionId: meta.id, round: phase === "correction" ? "correction" : "original" }); if (phase === "correction") setSelected(""); }
+      if (result) { if (phase === "original") trackExercise("learning", node.id + ":" + meta.id); setFeedback({ correct: selected === meta.correct, answer: selected, questionId: meta.id, round: phase === "correction" ? "correction" : "original" }); if (phase === "correction") setSelected(""); }
     } finally { saving.current = false; setBusy(false); }
   };
   const nextOriginal = () => { setFeedback(null); setSelected(""); const next = node.questionIds.find((id) => !node.answers[id]); if (next) { setReady(false); setDisplayId(next); } else setPhase(node.state === "completed" ? "done" : "summary"); };

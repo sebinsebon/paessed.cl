@@ -1,3 +1,5 @@
+import { queueAuthAnalytics } from "@/lib/analytics/server";
+import { callbackAuthEvent } from "@/lib/analytics/config";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { AUTH_FLOW_COOKIE, authDestination, canSetGooglePassword, nonceHash } from "@/lib/auth/security";
@@ -18,9 +20,11 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const flow = parseAuthCallback(url, jar.get(AUTH_FLOW_COOKIE)?.value, flowSecret());
     const client = await authClient();
+    let flowStartedAt = NaN;
     const data = await completeAuthCallback(flow, {
       consume: async () => {
-        const rows = await db()`update paessed.auth_flows set consumed_at=now() where nonce_hash=${nonceHash(flow.nonce)} and purpose=${flow.purpose} and expires_at>now() and consumed_at is null returning user_id,purpose`;
+        const rows = await db()`update paessed.auth_flows set consumed_at=now() where nonce_hash=${nonceHash(flow.nonce)} and purpose=${flow.purpose} and expires_at>now() and consumed_at is null returning user_id,purpose,extract(epoch from (expires_at - interval '30 minutes')) * 1000 as started_at`;
+        if (rows.length === 1) flowStartedAt = Number(rows[0].started_at);
         jar.delete(AUTH_FLOW_COOKIE);
         return rows.length === 1 ? { userId: rows[0].user_id ?? null, purpose: rows[0].purpose } : null;
       },
@@ -38,6 +42,7 @@ export async function GET(request: Request) {
     if (flow.purpose === "recover" || flow.purpose === "reauth") {
       await markReauthenticated(data.user.id, data.session.access_token, setupPassword ? "google-password" : flow.purpose);
     }
+    await queueAuthAnalytics(callbackAuthEvent(flow.purpose, data.user.created_at, flowStartedAt));
     const result = NextResponse.redirect(new URL(authDestination(flow.purpose, setupPassword, flow.diagnostic), authOrigin()));
     result.headers.set("Cache-Control", "private, no-store");
     result.headers.set("Referrer-Policy", "no-referrer");

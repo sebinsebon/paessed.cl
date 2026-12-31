@@ -150,7 +150,7 @@ export function LearningProfilePage() {
       </div>}
       {section.id === "datos" && <LocalStorageDashboard />}
       </div>
-      {!local && <footer className="mt-6 text-right"><Link href="/reportar" className="text-xs font-semibold text-[var(--muted)] underline underline-offset-4">Reportar un problema</Link></footer>}
+      {!local && <footer className="mt-6 flex flex-wrap justify-end gap-4"><Link href="/privacidad" className="text-xs font-semibold text-[var(--muted)] underline underline-offset-4">Privacidad y cookies</Link><Link href="/reportar" className="text-xs font-semibold text-[var(--muted)] underline underline-offset-4">Reportar un problema</Link></footer>}
     </div>
   </AppShell></MotionConfig>;
 }

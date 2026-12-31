@@ -1,4 +1,5 @@
 "use client";
+import { trackExam } from "@/lib/analytics/client";
 
 import { PendingLabel, QuestionLoading } from "./loading-state";
 import { AppShell } from "@/components/app-shell";
@@ -317,6 +318,7 @@ export function ImportedExamViewer({ id }: { id: string }) {
           await recordEvidence({ type: "external-attempt", questionId: meta.id, sessionId: locked.sessionId, mode: "exam", answer, assisted: helped.includes(i) });
         }
         localStorage.setItem(scopedStorageKey(PROGRESS_PREFIX + id), JSON.stringify({ ...locked, evidenceDelivered: true }));
+        trackExam("imported", locked.sessionId);
       }
       setEvidenceDelivered(true); setProgressError("");
     } catch (error) { setProgressError(error instanceof Error ? error.message : "No se pudo registrar la entrega. Reintenta para conservar tu evidencia."); }

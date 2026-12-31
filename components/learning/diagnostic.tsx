@@ -1,4 +1,5 @@
 "use client";
+import { trackExercise } from "@/lib/analytics/client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -115,7 +116,7 @@ function DiagnosticSession({ resultOnly, authenticatedOwner, guestDraft }: { res
   const confirm = async () => {
     if (!meta || !selected || !ready) return;
     const result = await save({ type: "answer-diagnostic", questionId: meta.id, answer: selected });
-    if (result) { setSelected(""); setReady(false); }
+    if (result) { if (diagnostic) trackExercise("diagnostic", diagnostic.id + ":" + meta.id); setSelected(""); setReady(false); }
   };
   const finish = async () => {
     const result = await save({ type: "complete-diagnostic" });

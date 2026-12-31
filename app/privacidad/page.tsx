@@ -24,6 +24,11 @@ export default function PrivacyPage() {
         <p>Usamos cookies para mantener y verificar tu sesión y proteger acciones de la cuenta. Bloquearlas puede impedir el acceso. El sitio no incorpora cookies publicitarias. Cuando está habilitado, Cloudflare Turnstile comprueba el navegador para prevenir accesos automatizados. Para limitar abusos se usan identificadores derivados de la dirección IP.</p>
       </section>
       <section>
+        <h2>Analítica opcional</h2>
+        <p>Si aceptas, Google Analytics 4 utiliza cookies y datos técnicos (como navegador, dispositivo, ubicación aproximada y visitas) para medir el uso del sitio. Registramos acciones generales de acceso, registro, ejercicios y ensayos, sin enviar nombres, correos, identificadores de cuenta, respuestas ni puntajes. Google puede tratar datos técnicos según su <a className="underline" href="https://policies.google.com/privacy">política de privacidad</a>. No utilizamos esta analítica con fines publicitarios.</p>
+        <p>La elección se recuerda durante 180 días. Puedes cambiarla desde «Preferencias de cookies» en esta página si la analítica está habilitada. Rechazar no limita las funciones de Paessed.</p>
+      </section>
+      <section>
         <h2>Reportes de problemas</h2>
         <p>Cuando envías un reporte, Paessed recibe la descripción y los datos del dispositivo que completaste, junto con el contacto o la captura que hayas decidido adjuntar. El equipo usa esa información para investigar el problema y responder si dejaste un contacto.</p>
       </section>

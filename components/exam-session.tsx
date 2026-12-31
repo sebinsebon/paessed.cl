@@ -1,4 +1,5 @@
 "use client";
+import { trackExam } from "@/lib/analytics/client";
 
 import { Brand } from "@/components/culpeo";
 import { AiHelpSettings,AskAiButton,useAiSettings } from "@/components/ask-ai";
@@ -139,6 +140,7 @@ export function ExamSession({ sourceId, sourceTitle = "Ensayo M1 de práctica" }
   } as CSSProperties;
 
   const finish = () => {
+    if (finishedRef.current) return;
     const correct = answers.reduce<number>((sum, value, i) => sum + (value === QUESTIONS[i].answer ? 1 : 0), 0);
     const omitted = QUESTIONS.length - answered;
     const wrong = answered - correct;
@@ -147,6 +149,7 @@ export function ExamSession({ sourceId, sourceTitle = "Ensayo M1 de práctica" }
       correct, wrong, omitted, score, secondsLeft: seconds, completedAt: new Date().toISOString(),
     }));
     finishedRef.current = true;
+    trackExam("demo", inkSessionId);
     clearDemoExamProgress();
     try { localStorage.removeItem(inkSessionKey); } catch { /* A new empty exam gets a fresh identity even if removal fails. */ }
     router.push("/app/ensayos/resultado");

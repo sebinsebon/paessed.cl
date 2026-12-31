@@ -1,4 +1,5 @@
 "use client";
+import { trackExam } from "@/lib/analytics/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -32,6 +33,7 @@ export function DefaultExamSession({id}:{id:string}) {
       const frozen=await saveExamSession(id,{...session,completedAt:session.completedAt??new Date().toISOString()});setSession(frozen);
       for(const q of questions){const answer=frozen.answers[q.id];if(answer&&q.eligible){const result=await learning.dispatch({type:"external-attempt",questionId:q.id,answer,mode:"exam",sessionId:frozen.id});if(!result)throw new Error("No se pudieron registrar tus respuestas. Reintenta la entrega.");}}
       const committed=await saveExamSession(id,{...frozen,evidenceDelivered:true});setSession(committed);setError("");
+      trackExam("default", committed.id);
     }catch(e){setError(e instanceof Error?e.message:"No se pudo finalizar.");}finally{saving.current=false;setBusy(false);}
   };
   useEffect(()=>{if(session?.completedAt&&!session.evidenceDelivered&&!learning.loading)void finish();},[session?.id,session?.completedAt,session?.evidenceDelivered,learning.loading]);

@@ -1,4 +1,5 @@
 "use client";
+import { trackExercise } from "@/lib/analytics/client";
 
 import { lockPageScroll } from "@/lib/scroll-lock";
 import { PageHeadingTransition } from "@/components/app-page-transition";
@@ -774,6 +775,7 @@ export function PlaygroundExperience() {
     try {
       await savePlaygroundSession("playground", { id: evidenceSession.current, index: position, questionIds: order, answers, confirmed: [...Object.keys(revealed).filter(id => revealed[id]), current.id] });
       await recordEvidence({type:"external-attempt",questionId:current.id,answer:selectedAnswer,mode:"playground",sessionId:evidenceSession.current});
+      trackExercise("playground", evidenceSession.current + ":" + current.id);
       setSaveError(null);
     } catch (e) { setSaveError(e instanceof Error?e.message:"No se pudo guardar la respuesta.");return; }
     finally { checkingRef.current = false; setChecking(false); }

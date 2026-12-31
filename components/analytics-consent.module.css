@@ -1,0 +1,20 @@
+.banner {
+  position: fixed; z-index: 110; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom));
+  margin: 0 auto; max-width: 640px; padding: 16px 20px; border: 1px solid var(--border);
+  border-radius: 16px; box-shadow: 0 8px 36px #0003; background: var(--surface); color: var(--text);
+  display: flex; gap: 16px; align-items: center; font-size: 13px;
+}
+.banner strong { font-size: 15px; }
+.banner p { margin: 4px 0 0; line-height: 1.5; }
+.banner a { text-decoration: underline; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+.actions button, .preferences {
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 9px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer;
+}
+.actions button:focus-visible, .preferences:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.preferences { display: block; margin: 0 auto 32px; }
+@media (max-width: 600px) {
+  .banner { flex-direction: column; align-items: stretch; }
+  .actions button { flex: 1; }
+}
