@@ -1,3 +1,4 @@
+import { queueAuthAnalytics } from "@/lib/analytics/server";
 import { z } from "zod";
 import { cookies } from "next/headers";
 import { isAuthSessionMissingError } from "@supabase/supabase-js";
@@ -85,6 +86,7 @@ export async function POST(request: Request, context: { params: Promise<{ action
       const input = schemas.login.parse(value); captchaRequired(input.captchaToken);
       const { data, error } = await client.auth.signInWithPassword({ email: input.email, password: input.password, options: { captchaToken: input.captchaToken } }); failAuth(error);
       if (!data.user?.email_confirmed_at) throw new HttpError(403, "Verifica tu correo antes de iniciar sesión.");
+      await queueAuthAnalytics("login-email");
       return json({ ok: true, redirect: input.diagnostic ? "/bienvenida?diagnostico=1" : "/bienvenida" });
     }
     if (action === "register") {

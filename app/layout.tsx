@@ -10,6 +10,8 @@ import { DevPanel } from "@/components/dev-panel";
 import { devModeAvailable } from "@/lib/auth/dev-mode";
 import { devBypassActive, localStudy, publicStudyDemo } from "@/lib/server/entry";
 import { ThemeProvider } from "@/components/theme-provider";
+import { AnalyticsConsent } from "@/components/analytics-consent";
+import { analyticsEnabled } from "@/lib/analytics/config";
 import { DevModeProvider } from "@/components/dev-context";
 
 // Session and dev-cookie decisions must be evaluated on every request, including
@@ -59,6 +61,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <ThemeProvider>
           <DevModeProvider active={devActive && !local} available={devAvailable && !local} local={local}>
             {children}
+            {analyticsEnabled() && !local && !devActive && <AnalyticsConsent />}
             {devAvailable && !local && <DevPanel active={devActive} />}
           </DevModeProvider>
         </ThemeProvider>
