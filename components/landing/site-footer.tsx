@@ -40,6 +40,7 @@ export function SiteFooter({ version, local, canEnter, loading, onDiagnostic, on
         <motion.nav aria-label="Recursos" className={styles.group} {...rise(0)}>
           <h2>Estudiar</h2>
           <ul>
+            <li><Link href="/paes/matematica-m1">Guías PAES M1</Link></li>
             <li>{canEnter
               ? <Link href="/diagnostico">Diagnóstico M1</Link>
               : <button type="button" disabled={loading} onClick={onDiagnostic}>Diagnóstico M1</button>}
