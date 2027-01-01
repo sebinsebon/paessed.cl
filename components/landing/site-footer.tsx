@@ -41,6 +41,8 @@ export function SiteFooter({ version, local, canEnter, loading, onDiagnostic, on
           <h2>Estudiar</h2>
           <ul>
             <li><Link href="/paes/matematica-m1">Guías PAES M1</Link></li>
+            <li><Link href="/paes/ejercicios-m1">Ejercicios M1 resueltos</Link></li>
+            <li><Link href="/paes/ensayos-m1">Miniensayos M1 gratis</Link></li>
             <li>{canEnter
               ? <Link href="/diagnostico">Diagnóstico M1</Link>
               : <button type="button" disabled={loading} onClick={onDiagnostic}>Diagnóstico M1</button>}

@@ -33,6 +33,18 @@ for (const path of [...indexablePaths, "/portada"]) {
   assert.ok(getMeta(html, "og:image"), path);
   assert.equal((html.match(/<h1\b/gi) || []).length, 1, path);
   for (const img of attrs(html, "img")) assert.ok("alt" in img, path + " missing image alt");
+  if (path.startsWith("/paes/")) {
+    assert.ok(html.includes("Todo esto y mucho más, gratis en PAESSED"), path + " missing study CTA");
+    assert.ok(attrs(html, "a").some(a => a.href === "/registro"), path + " missing signup link");
+    assert.ok(attrs(html, "a").some(a => a.href === "https://github.com/sebinsebon/paessed.cl"), path + " missing repository link");
+    for (const dest of ["/paes/ejercicios-m1", "/paes/formulario-m1", "/paes/ensayos-m1"]) {
+      assert.ok(attrs(html, "a").some(a => a.href === dest), path + " missing resource navigation");
+    }
+    if (path.startsWith("/paes/m1/") || ["/paes/formulario-m1", "/paes/ejercicios-m1", "/paes/ensayos-m1"].includes(path)) {
+      assert.match(html, /class="katex"/, path + " missing server-rendered formulas");
+      assert.doesNotMatch(html, /class="katex-error"/, path + " math rendering error");
+    }
+  }
   if (path === "/") {
     const schema = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.equal(JSON.parse(schema[1])["@type"], "WebSite");
