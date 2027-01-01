@@ -38,7 +38,7 @@ export function SiteFooter({ version, local, canEnter, loading, onDiagnostic, on
     <footer ref={ref} className={styles.footer}>
       <div className={`study-width ${styles.top}`}>
         <motion.nav aria-label="Recursos" className={styles.group} {...rise(0)}>
-          <h3>Estudiar</h3>
+          <h2>Estudiar</h2>
           <ul>
             <li>{canEnter
               ? <Link href="/diagnostico">Diagnóstico M1</Link>
@@ -52,7 +52,7 @@ export function SiteFooter({ version, local, canEnter, loading, onDiagnostic, on
           </ul>
         </motion.nav>
         <motion.nav aria-label="Comunidad" className={styles.group} {...rise(1)}>
-          <h3>Proyecto</h3>
+          <h2>Proyecto</h2>
           <ul>
             <li><a href={repositoryUrl} target="_blank" rel="noopener noreferrer">GitHub</a></li>
             <li><a href={`${repositoryUrl}/graphs/contributors`} target="_blank" rel="noopener noreferrer">Colaboradores</a></li>
