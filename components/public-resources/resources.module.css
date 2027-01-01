@@ -95,8 +95,11 @@
 .card:hover { transform: translateY(-2px); }
 .card svg { align-self: flex-end; }
 .rule { border-radius: 14px; padding: 14px 16px; }
-.math { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; padding: .14em .06em; line-height: 1.4; }
-.math :global(.katex) { font-size: 1.06em; }
+/* KaTeX already splits at math relations/operators. Keep it inline so the
+   struts determine line height; overflow:auto on each span causes vertical
+   scrollbars on fractions and clips descenders. */
+.math { display: inline; vertical-align: baseline; overflow: visible; }
+.math :global(.katex) { font-size: 1.15em; }
 .content > *, .lesson, .panel, .choice > span { min-width: 0; }
 .practice summary, .examAccordion > summary { cursor: pointer; border-radius: 99px; background: var(--resource-glass); border: 1px solid var(--resource-edge); box-shadow: inset 0 1px 0 var(--resource-shine), var(--resource-shadow); padding: 10px 16px; min-height: 44px; width: fit-content; max-width: 100%; margin-block: 14px 8px; color: var(--text); font-weight: 750; }
 .practice details[open] summary { color: var(--primary-accent); }
@@ -130,7 +133,6 @@
   .ctaActions { flex-direction: column; align-items: stretch; }
   .ctaActions .repoLink { justify-content: center; text-align: center; }
   .quizButton { width: 100%; }
-  .math { max-width: 100%; }
 }
 @media(prefers-reduced-motion: reduce) {
   .card, .nav a { transition: none; }
