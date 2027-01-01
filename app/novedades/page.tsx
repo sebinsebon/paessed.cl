@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { publicMetadata } from "@/lib/seo";
 import { PublicInformationPage } from "@/components/public-information-page";
 import { siteVersion } from "@/lib/site-version";
 
-export const metadata: Metadata = { title: "Novedades de Paessed" };
+export const metadata: Metadata = publicMetadata(
+  "/novedades",
+  "Novedades de PAESSED | Actualizaciones de Matemática M1",
+  "Conoce las últimas mejoras de PAESSED para preparar la PAES de Matemática M1: diseño, ejercicios, práctica libre y ensayos.",
+);
 
 export default function ReleaseNotesPage() {
   return (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteOrigin, siteTitle, siteDescription } from "@/lib/seo";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./study.css";
@@ -26,12 +27,15 @@ const plusJakarta = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Paessed",
-  description: "Paessed - Inicio",
-  metadataBase: new URL("https://paessed.vercel.app"),
+  title: siteTitle,
+  description: siteDescription,
+  metadataBase: new URL(siteOrigin),
+  // Only deliberately public content opts into indexing. This keeps account,
+  // diagnostic and draft legal pages out of search results.
+  robots: { index: false, follow: true },
   openGraph: {
-    title: "Paessed",
-    description: "Prepárate para la PAES de Matemática M1 a tu ritmo.",
+    title: siteTitle,
+    description: siteDescription,
     siteName: "Paessed",
     locale: "es_CL",
     type: "website",
