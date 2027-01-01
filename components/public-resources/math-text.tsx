@@ -6,6 +6,6 @@ import styles from "./resources.module.css";
 // interactive questions; only explicit delimiters are parsed (CLP $ is prose).
 export function MathText({ text }: { text: string }) {
   return <>{splitPublicMath(text).map((part, i) => part.math
-    ? <span key={i} className={styles.math} dangerouslySetInnerHTML={{ __html: katex.renderToString(part.text, { throwOnError: true, trust: false, output: "htmlAndMathml" }) }} />
+    ? <span key={i} className={styles.math} dangerouslySetInnerHTML={{ __html: katex.renderToString("\\displaystyle " + part.text, { throwOnError: true, trust: false, output: "htmlAndMathml" }) }} />
     : part.text)}</>;
 }

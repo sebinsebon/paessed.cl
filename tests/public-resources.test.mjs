@@ -65,7 +65,7 @@ test("every explicit LaTeX expression renders using the bundled KaTeX; CLP is pr
   let rendered = 0;
   for (const input of strings) for (const part of splitPublicMath(input)) {
     if (part.math) {
-      const markup = katex.renderToString(part.text, { throwOnError: true, trust: false });
+      const markup = katex.renderToString("\\displaystyle " + part.text, { throwOnError: true, trust: false });
       assert.match(markup, /<math/);
       assert.doesNotMatch(markup, /katex-error/);
       rendered++;
