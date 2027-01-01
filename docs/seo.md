@@ -32,3 +32,29 @@ dominio y volver a enviar el sitemap. No usar dominios que aún no se poseen.
 - Medir LCP, INP y CLS en PageSpeed Insights y Search Console; optimizar recursos
   concretos según los resultados, sin recomprimir los bancos de preguntas ni
   alterar animaciones por defecto.
+
+## Recursos públicos: intención de búsqueda
+
+Las páginas cubren búsquedas de preparación gratuita, no variaciones de
+palabras clave repetidas artificialmente:
+
+| Intención | URL |
+| --- | --- |
+| Preuniversitario PAES gratis / Matemática M1 | /paes/matematica-m1 |
+| Temario PAES M1 | /paes/temario-m1 |
+| Ensayos PAES M1 online gratis / miniensayo | /paes/ensayos-m1 |
+| Ejercicios PAES M1 resueltos con respuestas | /paes/ejercicios-m1 |
+| Formulario y fórmulas PAES M1 | /paes/formulario-m1 |
+| Simulador de puntaje / tabla de conversión PAES M1 | /paes/simulador-puntaje |
+| Ejercicios por eje y subeje | /paes/m1/{numeros,algebra,geometria,probabilidad} |
+
+Validar las consultas e impresiones reales en Rendimiento de Search Console;
+estos términos son hipótesis de intención, no volúmenes de búsqueda medidos.
+No anunciar M2 o asignaturas no implementadas, ni etiquetar el temario como
+Admisión 2028 si aún no se ha verificado la fuente correspondiente. El proyecto
+tiene código público; no declarar una licencia de software hasta que el dueño
+la elija.
+
+Las expresiones originales de las guías, el formulario y los miniensayos se
+delimitan con `\\(...\\)` y renderizan con el KaTeX ya distribuido por PAESSED,
+también en el HTML del servidor. Los signos $ de los precios no son delimitadores.

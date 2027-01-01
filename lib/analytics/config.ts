@@ -37,6 +37,7 @@ const fixedPaths = new Set([
   "/", "/portada", "/login", "/registro", "/bienvenida", "/diagnostico",
   "/diagnostico/resultado", "/novedades", "/privacidad", "/terminos", "/reportar",
   "/paes/matematica-m1", "/paes/temario-m1", "/paes/ensayos-m1", "/paes/simulador-puntaje",
+  "/paes/ejercicios-m1", "/paes/formulario-m1",
   "/paes/m1/numeros", "/paes/m1/algebra", "/paes/m1/geometria", "/paes/m1/probabilidad",
   "/app/inicio", "/app/aprender", "/app/perfil", "/app/playground", "/app/ensayos",
   "/app/ensayos/nuevo", "/app/ensayos/importar", "/app/ensayos/resultado",
