@@ -21,3 +21,11 @@ test("celebration is triggered only by a new completed streak", () => {
   assert.equal(streakCelebration(state(7,1),state(7,2)),null);
   assert.equal(streakCelebration(state(100,3),state(7,3)),null);
 });
+test("lowering the goal without completing another node does not celebrate", () => {
+  assert.equal(streakCelebration(state(7,2,3), state(7,2,2)), null);
+  assert.equal(streakCelebration(state(7,2,3), state(7,1,1)), null);
+});
+test("actual progress or a newly recorded streak day still celebrates", () => {
+  assert.equal(streakCelebration(state(7,1,2), state(7,2,2)), "warm");
+  assert.equal(streakCelebration(state(7,1,1), state(8,1,1)), "warm");
+});
