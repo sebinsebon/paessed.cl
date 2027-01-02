@@ -1,0 +1,94 @@
+@font-face {
+  font-family: "Paessed 404 Montserrat";
+  src: url("/fonts/404-montserrat-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Paessed 404 Public Sans";
+  src: url("/fonts/404-public-sans-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.page { min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--canvas); }
+.stage { flex: 1; position: relative; min-height: max(465px, calc(10vh + 6.6vw + 76px + min(17.5vw, 33vh, 356px))); isolation: isolate; overflow: hidden; }
+.grid {
+  position: absolute; inset: 0 -128px -128px 0; z-index: -1; pointer-events: none;
+  --linea: 30,25,20;
+  background:
+    linear-gradient(rgba(var(--linea),.11) 1px,transparent 1px) 0 0/128px 128px,
+    linear-gradient(90deg,rgba(var(--linea),.11) 1px,transparent 1px) 0 0/128px 128px,
+    linear-gradient(rgba(var(--linea),.06) 1px,transparent 1px) 0 0/32px 32px,
+    linear-gradient(90deg,rgba(var(--linea),.06) 1px,transparent 1px) 0 0/32px 32px;
+  opacity: .73;
+  mask-image: radial-gradient(ellipse at 22% 23%,#0006,#000 66%);
+  animation: grid-slide 32s linear infinite;
+}
+:global(html.dark) .grid { --linea: 255,255,255; }
+@keyframes grid-slide { to { transform: translate(-128px,-128px); } }
+.copy { position: absolute; top: clamp(46px,11vh,148px); left: 6vw; right: 16px; z-index: 1; pointer-events: none; }
+.copy h1 {
+  margin: 0; font-family: "Paessed 404 Public Sans", var(--font-plus-jakarta), sans-serif;
+  font-size: clamp(44px,6.1vw,112px); line-height: 1.08; font-weight: 700;
+  letter-spacing: -.055em; color: var(--primary-accent); text-wrap: balance;
+}
+:global(html.dark) .copy h1 { color: var(--primary); }
+.page .copy .home {
+  pointer-events: auto; height: clamp(52px,3.65vw,64px); min-height: 52px;
+  padding-inline: 30px; margin-top: clamp(22px,3vh,36px); border-radius: 32px;
+  font-size: clamp(16px,1.06vw,19px); font-weight: 800; color: #211810;
+  transition: translate .2s;
+}
+.home:hover { translate: 0 -2px; }
+.digits {
+  position: absolute; right: 2vw; bottom: 0; display: flex;
+  font-family: "Paessed 404 Montserrat", var(--font-plus-jakarta), sans-serif;
+  font-size: min(27vw,51vh,550px); height: .696em;
+  color: var(--primary); letter-spacing: -.04em; pointer-events: none;
+}
+.digit {
+  display: block; width: .72em; height: 1em; line-height: 1; margin-top: -.11em;
+  text-align: center; font-weight: var(--digit-weight,700); user-select: none;
+  transform-origin: 50% 82%; pointer-events: auto; cursor: pointer;
+  animation: digit-drop .95s both; transition: font-weight .22s;
+}
+.digit:nth-child(1) { animation-delay: .08s; }
+.digit:nth-child(2) { animation-delay: .29s; }
+.digit:nth-child(3) { animation-delay: .50s; }
+@keyframes digit-drop {
+  0% { transform: translateY(-130vh); animation-timing-function: ease-in; }
+  58% { transform: translateY(0) scale(1.1,.9); animation-timing-function: ease-out; }
+  76% { transform: translateY(-.15em); animation-timing-function: ease-in; }
+  100% { transform: translateY(0); }
+}
+.footer {
+  --ink: #1d1208; position: relative; display: grid;
+  grid-template-columns: minmax(0,2.7fr) minmax(0,1fr) minmax(0,1fr); gap: 24px 4vw;
+  padding: clamp(22px,1.65vw,34px) 3vw 24px; background: #ff822d; color: var(--ink);
+  border-radius: 28px 28px 0 0;
+}
+.brand { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-width: 0; }
+.brand img { display: block; width: 100%; height: auto; filter: brightness(0) opacity(.9); }
+.bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-top: 12px; border-top: 1px solid rgb(29 18 8/.25); font-size: clamp(12px,.72vw,15px); font-weight: 650; }
+.bottom small { font-size: inherit; }
+.version { margin-left: auto; font-family: ui-monospace,monospace; overflow-wrap: anywhere; }
+.footer nav { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.footer h2 { margin: 0 0 9px; font-size: 12px; font-weight: 750; opacity: .77; }
+.footer nav a { font-size: clamp(14px,.85vw,17px); line-height: clamp(24px,1.42vw,30px); font-weight: 700; }
+.footer a { color: inherit; text-decoration: none; }
+.footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.footer a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .stage { min-height: max(420px,58svh,calc(55vw + 200px)); }
+  .copy { top: clamp(42px,8svh,76px); right: 6vw; }
+  .copy h1 { font-size: clamp(40px,12.2vw,70px); line-height: 1.04; max-width: 8em; text-wrap: initial; }
+  .digits { font-size: 43vw; right: auto; left: 50%; translate: -50% 0; }
+  .footer { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); padding: 24px 5vw; gap: 22px 3vw; }
+  .brand { grid-column: 1/-1; order: 3; }
+  .footer nav a { font-size: clamp(12px,3.42vw,15px); line-height: 32px; }
+  .bottom { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid, .digit { animation: none; transition: none; }
+  .home:hover { translate: none; }
+}
